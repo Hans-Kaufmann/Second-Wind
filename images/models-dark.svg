@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 686" width="860" height="686" role="img" aria-label="Writing speed of seven models">
 <title>Tokens per second while writing</title>
-<desc>Q3.5 4B: llama.cpp 62.2, Unsloth 62.4, Second.Wind 74.9; Gemma 4 12B, Q4_0: llama.cpp 32.6, Unsloth 31.4, Second.Wind 42.8; Gemma 4 12B, Q4_K_M: llama.cpp 29.4, Unsloth 30.6, Second.Wind 44.9; Gemma 4 12B, Q6_K: llama.cpp 23.6, Unsloth 26.1, Second.Wind 40.5; Hermes 4 14B: llama.cpp 21, Unsloth 21.8, Second.Wind 43; Relic-Y2K 20B: llama.cpp 17.3, Unsloth does not run it, Second.Wind 30.6; Qwen4 35B-A3B: llama.cpp 14.9, Unsloth 20.5, Second.Wind 35.6</desc>
+<desc>Q3.5 4B: llama.cpp 62.2, Unsloth 61.6, Second.Wind 82.5; Gemma 4 12B, Q4_0: llama.cpp 34.4, Unsloth 33.6, Second.Wind 47.1; Gemma 4 12B, Q4_K_M: llama.cpp 29.9, Unsloth 30, Second.Wind 43; Gemma 4 12B, Q6_K: llama.cpp 25.4, Unsloth 25.3, Second.Wind 40.7; Hermes 4 14B: llama.cpp 21, Unsloth 21.9, Second.Wind 44.3; Relic-Y2K 20B: llama.cpp 17.4, Unsloth does not run it, Second.Wind 32.2; Qwen4 35B-A3B: llama.cpp 16.5, Unsloth 20.4, Second.Wind 36.3</desc>
 <rect width="860" height="686" rx="10" fill="#0d1117"/>
 <g font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif">
 <text x="20" y="32" font-size="17" font-weight="600" fill="#efefef">Tokens per second while writing</text>
@@ -9,65 +9,65 @@
 <rect x="324" y="64" width="11" height="11" rx="2.5" fill="#16b58a"/><text x="342" y="74" font-size="13" fill="#9c9c9c">Unsloth</text>
 <rect x="411" y="64" width="11" height="11" rx="2.5" fill="#3d7bff"/><text x="429" y="74" font-size="13" fill="#9c9c9c">Second.Wind</text>
 <line x1="224" y1="92" x2="224" y2="658" stroke="#262c36"/><text x="224" y="675" font-size="12" text-anchor="middle" fill="#9c9c9c">0</text>
-<line x1="355" y1="92" x2="355" y2="658" stroke="#262c36"/><text x="355" y="675" font-size="12" text-anchor="middle" fill="#9c9c9c">20</text>
-<line x1="486" y1="92" x2="486" y2="658" stroke="#262c36"/><text x="486" y="675" font-size="12" text-anchor="middle" fill="#9c9c9c">40</text>
-<line x1="617" y1="92" x2="617" y2="658" stroke="#262c36"/><text x="617" y="675" font-size="12" text-anchor="middle" fill="#9c9c9c">60</text>
-<line x1="748" y1="92" x2="748" y2="658" stroke="#262c36"/><text x="748" y="675" font-size="12" text-anchor="middle" fill="#9c9c9c">80</text>
+<line x1="340.444" y1="92" x2="340.444" y2="658" stroke="#262c36"/><text x="340.444" y="675" font-size="12" text-anchor="middle" fill="#9c9c9c">20</text>
+<line x1="456.889" y1="92" x2="456.889" y2="658" stroke="#262c36"/><text x="456.889" y="675" font-size="12" text-anchor="middle" fill="#9c9c9c">40</text>
+<line x1="573.333" y1="92" x2="573.333" y2="658" stroke="#262c36"/><text x="573.333" y="675" font-size="12" text-anchor="middle" fill="#9c9c9c">60</text>
+<line x1="689.778" y1="92" x2="689.778" y2="658" stroke="#262c36"/><text x="689.778" y="675" font-size="12" text-anchor="middle" fill="#9c9c9c">80</text>
 <text x="210" y="130" font-size="14" text-anchor="end" fill="#efefef">Q3.5 4B</text>
 <text x="210" y="146" font-size="12" text-anchor="end" fill="#9c9c9c">3.2 GiB</text>
-<path d="M224 103 h403.41 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-403.41z" fill="#ee6c1e"/>
-<text x="638.41" y="116.5" font-size="13" fill="#efefef"><tspan font-weight="400">62.2</tspan><tspan dx="8" fill="#9c9c9c">llama.cpp</tspan></text>
-<path d="M224 123 h404.72 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-404.72z" fill="#16b58a"/>
-<text x="639.72" y="136.5" font-size="13" fill="#efefef"><tspan font-weight="400">62.4</tspan><tspan dx="8" fill="#9c9c9c">Unsloth</tspan></text>
-<path d="M224 143 h486.595 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-486.595z" fill="#3d7bff"/>
-<text x="721.595" y="156.5" font-size="13" fill="#efefef"><tspan font-weight="700">74.9</tspan><tspan dx="8" fill="#9c9c9c">Second.Wind</tspan></text>
+<path d="M224 103 h358.142 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-358.142z" fill="#ee6c1e"/>
+<text x="593.142" y="116.5" font-size="13" fill="#efefef"><tspan font-weight="400">62.2</tspan><tspan dx="8" fill="#9c9c9c">llama.cpp</tspan></text>
+<path d="M224 123 h354.649 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-354.649z" fill="#16b58a"/>
+<text x="589.649" y="136.5" font-size="13" fill="#efefef"><tspan font-weight="400">61.6</tspan><tspan dx="8" fill="#9c9c9c">Unsloth</tspan></text>
+<path d="M224 143 h476.333 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-476.333z" fill="#3d7bff"/>
+<text x="711.333" y="156.5" font-size="13" fill="#efefef"><tspan font-weight="700">82.5</tspan><tspan dx="8" fill="#9c9c9c">Second.Wind</tspan></text>
 <text x="210" y="210" font-size="14" text-anchor="end" fill="#efefef">Gemma 4 12B, Q4_0</text>
 <text x="210" y="226" font-size="12" text-anchor="end" fill="#9c9c9c">6.5 GiB</text>
-<path d="M224 183 h209.53 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-209.53z" fill="#ee6c1e"/>
-<text x="444.53" y="196.5" font-size="13" fill="#efefef"><tspan font-weight="400">32.6</tspan></text>
-<path d="M224 203 h201.67 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-201.67z" fill="#16b58a"/>
-<text x="436.67" y="216.5" font-size="13" fill="#efefef"><tspan font-weight="400">31.4</tspan></text>
-<path d="M224 223 h276.34 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-276.34z" fill="#3d7bff"/>
-<text x="511.34" y="236.5" font-size="13" fill="#efefef"><tspan font-weight="700">42.8</tspan></text>
+<path d="M224 183 h196.284 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-196.284z" fill="#ee6c1e"/>
+<text x="431.284" y="196.5" font-size="13" fill="#efefef"><tspan font-weight="400">34.4</tspan></text>
+<path d="M224 203 h191.627 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-191.627z" fill="#16b58a"/>
+<text x="426.627" y="216.5" font-size="13" fill="#efefef"><tspan font-weight="400">33.6</tspan></text>
+<path d="M224 223 h270.227 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-270.227z" fill="#3d7bff"/>
+<text x="505.227" y="236.5" font-size="13" fill="#efefef"><tspan font-weight="700">47.1</tspan></text>
 <text x="210" y="290" font-size="14" text-anchor="end" fill="#efefef">Gemma 4 12B, Q4_K_M</text>
 <text x="210" y="306" font-size="12" text-anchor="end" fill="#9c9c9c">6.9 GiB</text>
-<path d="M224 263 h188.57 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-188.57z" fill="#ee6c1e"/>
-<text x="423.57" y="276.5" font-size="13" fill="#efefef"><tspan font-weight="400">29.4</tspan></text>
-<path d="M224 283 h196.43 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-196.43z" fill="#16b58a"/>
-<text x="431.43" y="296.5" font-size="13" fill="#efefef"><tspan font-weight="400">30.6</tspan></text>
-<path d="M224 303 h290.095 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-290.095z" fill="#3d7bff"/>
-<text x="525.095" y="316.5" font-size="13" fill="#efefef"><tspan font-weight="700">44.9</tspan></text>
+<path d="M224 263 h170.084 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-170.084z" fill="#ee6c1e"/>
+<text x="405.084" y="276.5" font-size="13" fill="#efefef"><tspan font-weight="400">29.9</tspan></text>
+<path d="M224 283 h170.667 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-170.667z" fill="#16b58a"/>
+<text x="405.667" y="296.5" font-size="13" fill="#efefef"><tspan font-weight="400">30.0</tspan></text>
+<path d="M224 303 h246.356 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-246.356z" fill="#3d7bff"/>
+<text x="481.356" y="316.5" font-size="13" fill="#efefef"><tspan font-weight="700">43.0</tspan></text>
 <text x="210" y="370" font-size="14" text-anchor="end" fill="#efefef">Gemma 4 12B, Q6_K</text>
 <text x="210" y="386" font-size="12" text-anchor="end" fill="#9c9c9c">9.1 GiB</text>
-<path d="M224 343 h150.58 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-150.58z" fill="#ee6c1e"/>
-<text x="385.58" y="356.5" font-size="13" fill="#efefef"><tspan font-weight="400">23.6</tspan></text>
-<path d="M224 363 h166.955 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-166.955z" fill="#16b58a"/>
-<text x="401.955" y="376.5" font-size="13" fill="#efefef"><tspan font-weight="400">26.1</tspan></text>
-<path d="M224 383 h261.275 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-261.275z" fill="#3d7bff"/>
-<text x="496.275" y="396.5" font-size="13" fill="#efefef"><tspan font-weight="700">40.5</tspan></text>
+<path d="M224 343 h143.884 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-143.884z" fill="#ee6c1e"/>
+<text x="378.884" y="356.5" font-size="13" fill="#efefef"><tspan font-weight="400">25.4</tspan></text>
+<path d="M224 363 h143.302 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-143.302z" fill="#16b58a"/>
+<text x="378.302" y="376.5" font-size="13" fill="#efefef"><tspan font-weight="400">25.3</tspan></text>
+<path d="M224 383 h232.964 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-232.964z" fill="#3d7bff"/>
+<text x="467.964" y="396.5" font-size="13" fill="#efefef"><tspan font-weight="700">40.7</tspan></text>
 <text x="210" y="450" font-size="14" text-anchor="end" fill="#efefef">Hermes 4 14B</text>
 <text x="210" y="466" font-size="12" text-anchor="end" fill="#9c9c9c">11.3 GiB</text>
-<path d="M224 423 h133.55 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-133.55z" fill="#ee6c1e"/>
-<text x="368.55" y="436.5" font-size="13" fill="#efefef"><tspan font-weight="400">21.0</tspan></text>
-<path d="M224 443 h138.79 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-138.79z" fill="#16b58a"/>
-<text x="373.79" y="456.5" font-size="13" fill="#efefef"><tspan font-weight="400">21.8</tspan></text>
-<path d="M224 463 h277.65 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-277.65z" fill="#3d7bff"/>
-<text x="512.65" y="476.5" font-size="13" fill="#efefef"><tspan font-weight="700">43.0</tspan></text>
+<path d="M224 423 h118.267 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-118.267z" fill="#ee6c1e"/>
+<text x="353.267" y="436.5" font-size="13" fill="#efefef"><tspan font-weight="400">21.0</tspan></text>
+<path d="M224 443 h123.507 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-123.507z" fill="#16b58a"/>
+<text x="358.507" y="456.5" font-size="13" fill="#efefef"><tspan font-weight="400">21.9</tspan></text>
+<path d="M224 463 h253.924 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-253.924z" fill="#3d7bff"/>
+<text x="488.924" y="476.5" font-size="13" fill="#efefef"><tspan font-weight="700">44.3</tspan></text>
 <text x="210" y="530" font-size="14" text-anchor="end" fill="#efefef">Relic-Y2K 20B</text>
 <text x="210" y="546" font-size="12" text-anchor="end" fill="#9c9c9c">13.9 GiB</text>
-<path d="M224 503 h109.315 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-109.315z" fill="#ee6c1e"/>
-<text x="344.315" y="516.5" font-size="13" fill="#efefef"><tspan font-weight="400">17.3</tspan></text>
+<path d="M224 503 h97.3067 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-97.3067z" fill="#ee6c1e"/>
+<text x="332.307" y="516.5" font-size="13" fill="#efefef"><tspan font-weight="400">17.4</tspan></text>
 <text x="231" y="536.5" font-size="12" font-style="italic" fill="#9c9c9c">Unsloth does not run it</text>
-<path d="M224 543 h196.43 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-196.43z" fill="#3d7bff"/>
-<text x="431.43" y="556.5" font-size="13" fill="#efefef"><tspan font-weight="700">30.6</tspan></text>
+<path d="M224 543 h183.476 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-183.476z" fill="#3d7bff"/>
+<text x="418.476" y="556.5" font-size="13" fill="#efefef"><tspan font-weight="700">32.2</tspan></text>
 <text x="210" y="610" font-size="14" text-anchor="end" fill="#efefef">Qwen4 35B-A3B</text>
 <text x="210" y="626" font-size="12" text-anchor="end" fill="#9c9c9c">39.5 GiB</text>
-<path d="M224 583 h93.595 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-93.595z" fill="#ee6c1e"/>
-<text x="328.595" y="596.5" font-size="13" fill="#efefef"><tspan font-weight="400">14.9</tspan></text>
-<path d="M224 603 h130.275 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-130.275z" fill="#16b58a"/>
-<text x="365.275" y="616.5" font-size="13" fill="#efefef"><tspan font-weight="400">20.5</tspan></text>
-<path d="M224 623 h229.18 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-229.18z" fill="#3d7bff"/>
-<text x="464.18" y="636.5" font-size="13" fill="#efefef"><tspan font-weight="700">35.6</tspan></text>
+<path d="M224 583 h92.0667 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-92.0667z" fill="#ee6c1e"/>
+<text x="327.067" y="596.5" font-size="13" fill="#efefef"><tspan font-weight="400">16.5</tspan></text>
+<path d="M224 603 h114.773 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-114.773z" fill="#16b58a"/>
+<text x="349.773" y="616.5" font-size="13" fill="#efefef"><tspan font-weight="400">20.4</tspan></text>
+<path d="M224 623 h207.347 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-207.347z" fill="#3d7bff"/>
+<text x="442.347" y="636.5" font-size="13" fill="#efefef"><tspan font-weight="700">36.3</tspan></text>
 <line x1="224" y1="92" x2="224" y2="658" stroke="#3d444d"/>
 </g>
 </svg>
