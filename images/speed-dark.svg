@@ -1,37 +1,37 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 390" width="860" height="390" role="img" aria-label="Words per second before and after">
-<title>Tokens per second while writing, Gemma 4 12B Q6_K</title>
-<desc>Plain chat: one card 24.5, two cards with the patches 40.4; With the helper file, text: one card 35, two cards with the patches 46; With the helper file, code: one card 55, two cards with the patches 73; Four chats at once, together: one card 72, two cards with the patches 97</desc>
-<rect width="860" height="390" rx="10" fill="#0d1117"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 366" width="860" height="366" role="img" aria-label="Writing speed in four kinds of use">
+<title>Plain chat, helper file, several chats</title>
+<desc>Plain chat: llama.cpp on one card 24.5, Second.Wind on two cards 40.4; With the helper file, text: llama.cpp on one card 35, Second.Wind on two cards 46; With the helper file, code: llama.cpp on one card 55, Second.Wind on two cards 73; Four chats at once, together: llama.cpp on one card 72, Second.Wind on two cards 97</desc>
+<rect width="860" height="366" rx="10" fill="#0d1117"/>
 <g font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif">
-<text x="20" y="32" font-size="17" font-weight="600" fill="#efefef">Tokens per second while writing</text>
-<text x="20" y="53" font-size="13" fill="#9c9c9c">Gemma 4 12B, Q6_K. Higher is better.</text>
-<rect x="236" y="64" width="11" height="11" rx="2.5" fill="#6b727c"/><text x="254" y="74" font-size="13" fill="#9c9c9c">one card, stock llama.cpp</text>
-<rect x="436" y="64" width="11" height="11" rx="2.5" fill="#338ced"/><text x="454" y="74" font-size="13" fill="#9c9c9c">two cards, with these patches</text>
-<line x1="236" y1="92" x2="236" y2="362" stroke="#262c36"/><text x="236" y="379" font-size="12" text-anchor="middle" fill="#9c9c9c">0</text>
-<line x1="376" y1="92" x2="376" y2="362" stroke="#262c36"/><text x="376" y="379" font-size="12" text-anchor="middle" fill="#9c9c9c">25</text>
-<line x1="516" y1="92" x2="516" y2="362" stroke="#262c36"/><text x="516" y="379" font-size="12" text-anchor="middle" fill="#9c9c9c">50</text>
-<line x1="656" y1="92" x2="656" y2="362" stroke="#262c36"/><text x="656" y="379" font-size="12" text-anchor="middle" fill="#9c9c9c">75</text>
-<line x1="796" y1="92" x2="796" y2="362" stroke="#262c36"/><text x="796" y="379" font-size="12" text-anchor="middle" fill="#9c9c9c">100</text>
-<text x="222" y="130" font-size="14" text-anchor="end" fill="#efefef">Plain chat</text>
-<path d="M236 104 h133.2 a4 4 0 0 1 4 4 v12 a4 4 0 0 1 -4 4 h-133.2z" fill="#6b727c"/>
-<text x="380.2" y="119" font-size="13" font-weight="400" fill="#efefef">24.5</text>
-<path d="M236 126 h222.24 a4 4 0 0 1 4 4 v12 a4 4 0 0 1 -4 4 h-222.24z" fill="#338ced"/>
-<text x="469.24" y="141" font-size="13" font-weight="700" fill="#efefef">40.4</text>
-<text x="222" y="196" font-size="14" text-anchor="end" fill="#efefef">With the helper file, text</text>
-<path d="M236 170 h192 a4 4 0 0 1 4 4 v12 a4 4 0 0 1 -4 4 h-192z" fill="#6b727c"/>
-<text x="439" y="185" font-size="13" font-weight="400" fill="#efefef">35</text>
-<path d="M236 192 h253.6 a4 4 0 0 1 4 4 v12 a4 4 0 0 1 -4 4 h-253.6z" fill="#338ced"/>
-<text x="500.6" y="207" font-size="13" font-weight="700" fill="#efefef">46</text>
-<text x="222" y="262" font-size="14" text-anchor="end" fill="#efefef">With the helper file, code</text>
-<path d="M236 236 h304 a4 4 0 0 1 4 4 v12 a4 4 0 0 1 -4 4 h-304z" fill="#6b727c"/>
-<text x="551" y="251" font-size="13" font-weight="400" fill="#efefef">55</text>
-<path d="M236 258 h404.8 a4 4 0 0 1 4 4 v12 a4 4 0 0 1 -4 4 h-404.8z" fill="#338ced"/>
-<text x="651.8" y="273" font-size="13" font-weight="700" fill="#efefef">73</text>
-<text x="222" y="328" font-size="14" text-anchor="end" fill="#efefef">Four chats at once, together</text>
-<path d="M236 302 h399.2 a4 4 0 0 1 4 4 v12 a4 4 0 0 1 -4 4 h-399.2z" fill="#6b727c"/>
-<text x="646.2" y="317" font-size="13" font-weight="400" fill="#efefef">72</text>
-<path d="M236 324 h539.2 a4 4 0 0 1 4 4 v12 a4 4 0 0 1 -4 4 h-539.2z" fill="#338ced"/>
-<text x="786.2" y="339" font-size="13" font-weight="700" fill="#efefef">97</text>
-<line x1="236" y1="92" x2="236" y2="362" stroke="#3d444d"/>
+<text x="20" y="32" font-size="17" font-weight="600" fill="#efefef">Plain chat, helper file, several chats</text>
+<text x="20" y="53" font-size="13" fill="#9c9c9c">Gemma 4 12B, Q6_K. Tokens per second while writing. Higher is better.</text>
+<rect x="224" y="64" width="11" height="11" rx="2.5" fill="#ee6c1e"/><text x="242" y="74" font-size="13" fill="#9c9c9c">llama.cpp, one card</text>
+<rect x="391" y="64" width="11" height="11" rx="2.5" fill="#3d7bff"/><text x="409" y="74" font-size="13" fill="#9c9c9c">Second.Wind, two cards</text>
+<line x1="224" y1="92" x2="224" y2="338" stroke="#262c36"/><text x="224" y="355" font-size="12" text-anchor="middle" fill="#9c9c9c">0</text>
+<line x1="355" y1="92" x2="355" y2="338" stroke="#262c36"/><text x="355" y="355" font-size="12" text-anchor="middle" fill="#9c9c9c">25</text>
+<line x1="486" y1="92" x2="486" y2="338" stroke="#262c36"/><text x="486" y="355" font-size="12" text-anchor="middle" fill="#9c9c9c">50</text>
+<line x1="617" y1="92" x2="617" y2="338" stroke="#262c36"/><text x="617" y="355" font-size="12" text-anchor="middle" fill="#9c9c9c">75</text>
+<line x1="748" y1="92" x2="748" y2="338" stroke="#262c36"/><text x="748" y="355" font-size="12" text-anchor="middle" fill="#9c9c9c">100</text>
+<text x="210" y="127" font-size="14" text-anchor="end" fill="#efefef">Plain chat</text>
+<path d="M224 103 h124.38 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-124.38z" fill="#ee6c1e"/>
+<text x="359.38" y="116.5" font-size="13" fill="#efefef"><tspan font-weight="400">24.5</tspan><tspan dx="8" fill="#9c9c9c">llama.cpp, one card</tspan></text>
+<path d="M224 123 h207.696 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-207.696z" fill="#3d7bff"/>
+<text x="442.696" y="136.5" font-size="13" fill="#efefef"><tspan font-weight="700">40.4</tspan><tspan dx="8" fill="#9c9c9c">Second.Wind, two cards</tspan></text>
+<text x="210" y="187" font-size="14" text-anchor="end" fill="#efefef">With the helper file, text</text>
+<path d="M224 163 h179.4 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-179.4z" fill="#ee6c1e"/>
+<text x="414.4" y="176.5" font-size="13" fill="#efefef"><tspan font-weight="400">35</tspan></text>
+<path d="M224 183 h237.04 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-237.04z" fill="#3d7bff"/>
+<text x="472.04" y="196.5" font-size="13" fill="#efefef"><tspan font-weight="700">46</tspan></text>
+<text x="210" y="247" font-size="14" text-anchor="end" fill="#efefef">With the helper file, code</text>
+<path d="M224 223 h284.2 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-284.2z" fill="#ee6c1e"/>
+<text x="519.2" y="236.5" font-size="13" fill="#efefef"><tspan font-weight="400">55</tspan></text>
+<path d="M224 243 h378.52 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-378.52z" fill="#3d7bff"/>
+<text x="613.52" y="256.5" font-size="13" fill="#efefef"><tspan font-weight="700">73</tspan></text>
+<text x="210" y="307" font-size="14" text-anchor="end" fill="#efefef">Four chats at once, together</text>
+<path d="M224 283 h373.28 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-373.28z" fill="#ee6c1e"/>
+<text x="608.28" y="296.5" font-size="13" fill="#efefef"><tspan font-weight="400">72</tspan></text>
+<path d="M224 303 h504.28 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-504.28z" fill="#3d7bff"/>
+<text x="739.28" y="316.5" font-size="13" fill="#efefef"><tspan font-weight="700">97</tspan></text>
+<line x1="224" y1="92" x2="224" y2="338" stroke="#3d444d"/>
 </g>
 </svg>
