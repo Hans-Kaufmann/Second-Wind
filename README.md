@@ -1,49 +1,48 @@
-# Two GTX 1080 Ti working as one
+<p align="center">
+  <img src="images/banner.svg" alt="Second Wind: two GTX 1080 Ti, one chat" width="100%">
+</p>
 
-Three small patches for [llama.cpp](https://github.com/ggml-org/llama.cpp) that make two GTX 1080 Ti share the work on one chat, under Windows with WSL2. Stock llama.cpp can split a model over two of these cards, but a single chat does not get faster. With the patches it does.
+<p align="center">
+  <b>Two old cards, one model, one chat. And this time the second card actually helps.</b>
+</p>
 
-**Gemma 4 12B Q6_K, one chat, tokens per second while writing:**
+<p align="center">
+  <a href="#try-it">Try it</a> &nbsp;&bull;&nbsp;
+  <a href="#the-three-patches">The patches</a> &nbsp;&bull;&nbsp;
+  <a href="docs/results.md">All results</a> &nbsp;&bull;&nbsp;
+  <a href="docs/what-we-learned.md">What went wrong</a> &nbsp;&bull;&nbsp;
+  <a href="docs/sli-bridge.md">The SLI bridge</a>
+</p>
 
-| | one card | two cards |
-| --- | ---: | ---: |
-| stock llama.cpp, best split | 24.5 | 23.7 |
-| stock llama.cpp, both cards on every layer | - | 8.0 |
-| **with these patches** | **29.6** | **40.4** |
-| with these patches and the model's MTP helper file, normal text | 37 | **46** |
-| the same, writing code | 59 | **73** |
+---
 
-The answers stay the same, see [below](#are-the-answers-still-right).
+[llama.cpp](https://github.com/ggml-org/llama.cpp) can already split a model over two GTX 1080 Ti. A single chat just doesn't get any faster from it. These three small patches change that, under Windows with WSL2, and the answers stay the same.
 
-There is no NVLink here and the SLI bridge is not used. The cards talk over PCIe, and the rest is software. What we found out about the bridge is in [docs/sli-bridge.md](docs/sli-bridge.md).
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="images/speed-dark.svg">
+    <img src="images/speed-light.svg" alt="Tokens per second, one card with stock llama.cpp against two cards with these patches. Plain chat 24.5 and 40.4, with the helper file 35 and 46 for text, 55 and 73 for code, four chats at once 72 and 97." width="760">
+  </picture>
+</p>
 
-## Who did what
+There is no NVLink, and the SLI bridge is not used. The cards talk over PCIe, and the rest is software.
 
-- The owner of this repo has the cards, set the goal, and decided what to try and what to drop.
-- **Claude, an AI by Anthropic, wrote the patches, the tests and these pages, and ran the measurements.**
-- The owner is not a programmer and cannot review the code. Nobody else has reviewed it either. Please read it before you trust it.
+> [!IMPORTANT]
+> **Claude, an AI by Anthropic, wrote the patches, the tests and these pages, and ran the measurements.** The owner of this repo has the cards, set the goal, and decided what to try and what to drop. The owner is not a programmer and cannot review the code, and nobody else has reviewed it either. Please read it before you trust it.
 
-## This builds on other people's work
+## The three patches
 
-[Kmic-68/llama.cpp](https://github.com/Kmic-68/llama.cpp/tree/p100-optimizations) did this kind of work first, for two Tesla P100 on native Linux, and documented it very well:
-
-- It tried the same two ideas as patches 1 and 2. There, neither helped plain writing, so do not expect our gains on native Linux. We think the difference is that starting a job on the card is slow under WSL2, and patch 2 is mostly about starting fewer of them.
-- The idea behind patch 3 comes from there. The code is new, for a different chip.
-
-The patches change llama.cpp, which is made by Georgi Gerganov and the ggml authors.
-
-## The patches
-
-| patch | what it does | how to switch it on |
+| | What it does | Switch |
 | --- | --- | --- |
-| [1-allreduce-on-pascal](patches/1-allreduce-on-pascal.patch) | Lets GTX 10 cards use llama.cpp's fast way of adding up the two halves. It was turned off because its waiting loop uses an instruction these cards do not have. The patch waits in a plain loop instead, and stops with an error after about half a second if the other card never answers. | on by itself with `-sm tensor`, off with `GGML_CUDA_ALLREDUCE=none` |
-| [2-cuda-graphs-on-pascal](patches/2-cuda-graphs-on-pascal.patch) | Writing one token on two cards takes about 2,650 small jobs, started one by one. CUDA graphs record them and start them in piles. llama.cpp has this, but not for GTX 10 cards. | `GGML_CUDA_GRAPHS_PASCAL=1` |
-| [3-faster-q6k-on-gtx10](patches/3-faster-q6k-on-gtx10.patch) | A new version of the main calculation for models in the Q6_K format. Eight rows share one copy of the input, and the model is read in bigger bites. Helps plain chat, not the MTP helper file and not several chats at once. | `GGML_CUDA_Q6K_STAGED=1` |
+| **[1. Faster adding up](patches/1-allreduce-on-pascal.patch)** | When both cards work on every layer, they have to add up their halves about a hundred times per token. llama.cpp has a fast way to do that, but not for GTX 10 cards, because its waiting loop uses an instruction they don't have. This one waits in a plain loop instead. | on by itself with `-sm tensor` |
+| **[2. Fewer starts](patches/2-cuda-graphs-on-pascal.patch)** | One token takes about 2,650 small jobs on two cards, started one by one. CUDA graphs record them and start them in piles. llama.cpp has this too, but not for GTX 10 cards. | `GGML_CUDA_GRAPHS_PASCAL=1` |
+| **[3. Bigger bites](patches/3-faster-q6k-on-gtx10.patch)** | A new version of the main calculation for models in the Q6_K format. Eight rows share one copy of the input, and the model is read in bigger pieces. Helps plain chat only. | `GGML_CUDA_Q6K_STAGED=1` |
 
-Patches 1 and 2 belong together. With only the first, two cards write 18 tokens per second, with only the second 12, with both 37.
+Patches 1 and 2 need each other. Two cards write 8 tokens per second without them, 18 with only the first, 12 with only the second, and 37 with both. Patch 3 makes it 40.
 
 ## Try it
 
-You need two GTX 10 cards and CUDA 12.x (newer versions dropped these cards). The patches are made for llama.cpp **b13448**.
+You need two GTX 10 cards and CUDA 12.x, because newer versions dropped these cards. The patches are made for llama.cpp **b13448**.
 
 ```sh
 git clone --depth 1 --branch b13448 https://github.com/ggml-org/llama.cpp
@@ -53,43 +52,62 @@ cmake -B build -DCMAKE_BUILD_TYPE=Release -DGGML_CUDA=ON -DCMAKE_CUDA_ARCHITECTU
 cmake --build build -j --target llama-server llama-bench llama-perplexity
 ```
 
-What works best here:
+Then start it with everything on:
 
 ```sh
 GGML_CUDA_GRAPHS_PASCAL=1 GGML_CUDA_Q6K_STAGED=1 \
 build/bin/llama-server -m model.gguf -ngl 99 -sm tensor -ts 1,1
 ```
 
-With an MTP helper file add `-md helper.gguf --spec-type draft-mtp --spec-draft-n-max 3 -ngld 99`.
-
-For long texts, `-sm layer` was faster at reading (802 against 685 tokens per second at 8,192 tokens, measured before patches 2 and 3).
+> [!TIP]
+> If your model has an MTP helper file, use it: `-md helper.gguf --spec-type draft-mtp --spec-draft-n-max 3 -ngld 99`. That was the fastest way to chat here.
+>
+> For very long texts, `-sm layer` was faster at reading: 802 against 685 tokens per second at 8,192 tokens, measured before patches 2 and 3.
 
 ## Are the answers still right?
 
-- **Number by number:** writing one token at a time, graphs and the new calculation give the same results as the same mode without them. The mean KL divergence is 0.000000 and the most likely next token is the same in 100 % of the cases, for Gemma 4 12B on one and two cards, and for 20 layers of Qwen4-35B-A3B on two cards.
+Yes, as far as we could test it. Patches 2 and 3 gave the same text for the same question, and the same most likely next token in 100 % of the cases.
+
+<details>
+<summary><b>How that was checked</b></summary>
+
+<br>
+
+- **Number by number:** writing one token at a time, the mean KL divergence against the same mode without the patches is 0.000000, for Gemma 4 12B on one and two cards, and for 20 layers of Qwen4-35B-A3B on two cards.
 - **The new calculation on its own:** identical to the last bit for every row tested.
 - **Text:** three questions in four modes gave the same text with and without patches 2 and 3.
 - **llama.cpp's own tests:** `test-backend-allreduce` 162 of 162. `test-llama-archs` with graphs on: 116 two-card cases run, 0 failed. Those tests do not cover patch 3.
 - **Nine minutes of four chats at once** with patches 1 and 2: 348 chats, no errors.
 
-Splitting a model over two cards adds up numbers in a different order than one card does, so one card and two cards can word an answer differently, and so can the MTP helper file. That is also true without the patches. By default llama.cpp also shortens big sums to 16 bits when it sends them between the cards. `GGML_CUDA_AR_BF16_THRESHOLD=0` turns that off, and the comparisons above were made that way.
+Splitting a model over two cards adds up numbers in a different order than one card does. So one card and two cards can word an answer differently, and so can the MTP helper file. That is also true without the patches. By default llama.cpp also shortens big sums to 16 bits when it sends them between the cards. `GGML_CUDA_AR_BF16_THRESHOLD=0` turns that off, and the comparisons above were made that way.
 
-## What this is not
+</details>
 
-- **Not tested on other hardware.** One PC, two 1080 Ti, Windows 11 with WSL2. Native Linux, Windows without WSL2 and other GTX 10 cards are open.
-- **Not typical cards.** They are overclocked to about 2.0 GHz and very well cooled, so take the speeds as a best case. The comparison between one card and two should matter more than the totals.
-- **Not long-tested.** In the nine-minute run the cards' memory use rose by 137 MB. Where that stops is not known.
-- **Not a maintained fork.** These are patches against one version.
+## Before you get excited
+
+> [!WARNING]
+> **One PC has seen this, yours hasn't.** Two 1080 Ti, Windows 11 with WSL2. Native Linux, Windows without WSL2 and other GTX 10 cards are not tested.
+
+- **These are not typical cards.** They are overclocked to about 2.0 GHz and very well cooled. Take the speeds as a best case, and look at the difference between one card and two.
+- **On native Linux it may do nothing.** Starting a job on the card is slow under WSL2, and patch 2 is mostly about starting fewer of them.
+- **Nine minutes is the longest run.** The cards' memory use rose by 137 MB in that time. Where that stops is not known.
+- **This is not a maintained fork.** It is three patches against one version.
+
+## Standing on other people's shoulders
+
+[**Kmic-68/llama.cpp**](https://github.com/Kmic-68/llama.cpp/tree/p100-optimizations) did this kind of work first, for two Tesla P100 on native Linux, and documented it very well. It tried the same ideas as patches 1 and 2, where neither helped plain writing. The idea behind patch 3 comes from there. The code here is new, for a different chip.
+
+The patches change llama.cpp, which is made by Georgi Gerganov and the ggml authors.
 
 ## More
 
-- [docs/results.md](docs/results.md): all the numbers and the setup
-- [docs/what-we-learned.md](docs/what-we-learned.md): what did not work, a crash in stock llama.cpp, and a card that got stuck
-- [docs/sli-bridge.md](docs/sli-bridge.md): can the SLI bridge carry data?
-- [tests/](tests): every script used for the numbers here
+| | |
+| --- | --- |
+| [Results](docs/results.md) | All the numbers and the setup |
+| [What we learned](docs/what-we-learned.md) | What didn't work, a crash in stock llama.cpp, and a card that got stuck |
+| [The SLI bridge](docs/sli-bridge.md) | Can it carry data? An open question |
+| [Tests](tests) | Every script used for the numbers here |
 
 Corrections are welcome, above all from somebody who can read CUDA.
 
-## License
-
-MIT, like llama.cpp. See [LICENSE](LICENSE).
+<sub>MIT, like llama.cpp. See [LICENSE](LICENSE).</sub>
