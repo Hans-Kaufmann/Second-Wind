@@ -4,9 +4,10 @@
 # "before" = the best that stock llama.cpp does with one chat, on one card or split by layers.
 # "after"  = both cards on every layer with all patches. A model that does not fit on one card shows "-" there.
 # PAUSE = seconds between runs (default 8), REPS = repetitions per run (default 3), EXTRA = more llama-bench arguments.
+# TS = how the work is split, for two different cards for example 3/2 (default 1/1).
 set -u
 : "${LLAMA_BIN:?set LLAMA_BIN to the folder with llama-bench}"
-PAUSE=${PAUSE:-8}; REPS=${REPS:-3}
+PAUSE=${PAUSE:-8}; REPS=${REPS:-3}; TS=${TS:-1/1}
 export LD_LIBRARY_PATH="$LLAMA_BIN:${LD_LIBRARY_PATH:-}"
 PATCHED="GGML_CUDA_GRAPHS_PASCAL=1 GGML_CUDA_STAGED_MATVEC=1"
 
@@ -27,8 +28,8 @@ echo "| model | one card, stock | one card, patched | half the layers each, stoc
 echo "| --- | ---: | ---: | ---: | ---: | ---: |"
 for m in "$@"; do
   cells=(); name=-
-  for mode in "CUDA_VISIBLE_DEVICES=0 -- -sm none" "CUDA_VISIBLE_DEVICES=0 $PATCHED -- -sm none" "A=1 -- -sm layer -ts 1/1" \
-              "GGML_CUDA_ALLREDUCE=none -- -sm tensor -ts 1/1" "$PATCHED -- -sm tensor -ts 1/1"; do
+  for mode in "CUDA_VISIBLE_DEVICES=0 -- -sm none" "CUDA_VISIBLE_DEVICES=0 $PATCHED -- -sm none" "A=1 -- -sm layer -ts $TS" \
+              "GGML_CUDA_ALLREDUCE=none -- -sm tensor -ts $TS" "$PATCHED -- -sm tensor -ts $TS"; do
     # shellcheck disable=SC2086
     IFS='|' read -r p w n <<< "$(run "$m" $mode)"
     cells+=("$w (reads $p)"); [ "$n" != - ] && name=$n

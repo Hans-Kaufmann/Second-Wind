@@ -1,0 +1,57 @@
+#!/bin/bash
+# One command that tests one model before and after the patches and prints a block to share.
+#   LLAMA_BIN=/path/to/build/bin ./share.sh /path/to/model.gguf
+# It takes about 5 minutes. Copy everything between the two lines into a new issue on GitHub.
+# The block holds the cards, the driver, the kind of system and the speeds. It leaves out the names of your PC, your
+# account and your files. Read it before you post it.
+# TS = how the work is split, for two different cards for example 3/2 (default 1/1). REPS and PAUSE as in compare.sh.
+set -u
+: "${LLAMA_BIN:?set LLAMA_BIN to the folder with llama-bench}"
+MODEL=${1:?give the path of a .gguf model}
+cd "$(dirname "$0")" || exit 1
+[ -f "$MODEL" ] || MODEL="$OLDPWD/$MODEL"
+[ -f "$MODEL" ] || { echo "model not found: $1"; exit 1; }
+[ -x "$LLAMA_BIN/llama-bench" ] || { echo "no llama-bench in $LLAMA_BIN"; exit 1; }
+command -v nvidia-smi > /dev/null || export PATH="$PATH:/usr/lib/wsl/lib"
+TMP=$(mktemp -d); S=; trap '[ -n "$S" ] && kill "$S" 2> /dev/null; rm -rf "$TMP"' EXIT
+
+ask() { nvidia-smi --query-gpu="$1" --format=csv,noheader 2> /dev/null; }
+has() { grep -qa "$1" "$LLAMA_BIN"/libggml-cuda.so* "$LLAMA_BIN/llama-bench" 2> /dev/null && echo yes || echo no; }
+if grep -qi microsoft /proc/version; then sys="WSL2"; else sys="native Linux"; fi
+distro=$(. /etc/os-release 2> /dev/null; echo "${PRETTY_NAME:-unknown}")
+
+if [ -z "${DRY:-}" ]; then
+  echo "Testing. Please leave the PC alone, videos above all. This takes about 5 minutes." >&2
+  nvidia-smi --query-gpu=index,clocks.sm,clocks.mem,temperature.gpu,power.draw --format=csv,noheader,nounits -l 1 > "$TMP/load" 2> /dev/null & S=$!
+  ./compare.sh "$MODEL" > "$TMP/table"
+  kill "$S" 2> /dev/null; wait "$S" 2> /dev/null; S=
+else
+  printf '| (no test, DRY=1) |\n' > "$TMP/table"; : > "$TMP/load"
+fi
+
+echo "----------------------------------------------------------------"
+echo "**Cards**"
+echo
+echo "| | card | memory | PCIe | highest clock in the test | hottest | most power |"
+echo "| --- | --- | --- | --- | --- | --- | --- |"
+ask index,name,memory.total,pcie.link.gen.max,pcie.link.width.current | while IFS=, read -r i name mem gen width; do
+  printf '| %s | %s | %s | %s.0 x%s | %s |\n' "$i" "${name# }" "${mem# }" "${gen# }" "${width# }" "$(awk -F', *' -v i="$i" '
+    $1 == i { if ($2 > c) { c = $2; m = $3 } if ($4 > t) t = $4; if ($5 > p) p = $5 }
+    END { if (c) printf "%d MHz, memory %d | %d C | %d W", c, m, t, p; else printf "- | - | -" }' "$TMP/load")"
+done
+echo
+echo "| | |"
+echo "| --- | --- |"
+echo "| System | $sys, $distro |"
+echo "| Driver | $(ask driver_version | head -1) |"
+echo "| Processor | $(sed -n 's/^model name[^:]*: *//p' /proc/cpuinfo | head -1) |"
+echo "| llama.cpp | $("$LLAMA_BIN/llama-bench" --version 2>&1 | sed -n 's/.*version: *//p' | head -1) |"
+echo "| Patch 2 in this build | $(has GGML_CUDA_GRAPHS_PASCAL) |"
+echo "| Patch 3 in this build | $(has GGML_CUDA_STAGED_MATVEC) |"
+echo "| Split | ${TS:-1/1} |"
+echo
+echo "**Writing speed in tokens per second, reading speed in brackets**"
+echo
+cat "$TMP/table"
+echo "----------------------------------------------------------------"
+echo "A dash in the table means that the model did not fit, or that llama.cpp stopped." >&2

@@ -6,9 +6,11 @@ The scripts change no card settings and stop only what they start. Each one expl
 | --- | --- | --- |
 | `card_health/read_speed.py` | Can each card read its own memory at full speed? Run this first. Windows, WSL2 or Linux, needs only Python. | seconds |
 | `bench.sh` | How fast is each change, on one card and on two? | 5 to 10 min |
+| `share.sh` | Everything in one command: tests one model before and after, and prints a block to share. | 5 min |
 | `compare.sh` | Before and after for any number of models, as a table. | 5 min per model |
 | `chat.sh` | The same with real chats, one or four at once, with or without an MTP helper file. A code is printed for each text, so the same code means the same text. | 10 min |
 | `answers.sh` | Do the changes give the same numbers as the code without them? | 10 min |
+| `bridge/` | Can software send bits over the SLI bridge? Native Linux and two GP102 cards only. **Not tried on real cards yet.** It closes the desktop for a minute. Read `run.sh` first. | 2 min |
 | `launch_cost.cu` | What does it cost to start many small jobs, and do CUDA graphs help? | seconds |
 | `matvec_kernels.cu` | Are the new Q6_K and Q4_K calculations faster, and identical to the last bit? | seconds |
 | `mtp_crash.sh` | Does `-sm tensor` with an MTP helper file crash? It does without patch 4. | 2 min |
