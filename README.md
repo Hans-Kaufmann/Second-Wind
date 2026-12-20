@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <b>Two old cards, one model, one chat. And this time the second card actually helps.</b>
+  <b>Two old cards, one model, one chat. And this time the second card actually winds.</b>
 </p>
 
 <p align="center">
