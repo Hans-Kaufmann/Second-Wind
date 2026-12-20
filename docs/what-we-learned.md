@@ -9,6 +9,14 @@ With `-sm tensor` both cards work on every layer and have to add up their halves
 1. **Adding up** took about half a millisecond each time. Patch 1 brings that down to about 50 microseconds.
 2. **Starting the jobs.** One token needs about 2,650 kernel launches on the two cards, and each takes the processor about 14 microseconds under WSL2. That alone is 37 ms per token, while one card needs about 40 ms for the whole thing. Patch 2 starts them in piles.
 
+## The same input, converted again and again
+
+The engine of Unsloth's app with our patches was faster than llama.cpp with our patches, by a third for the smallest model, and only on two cards. We switched parts of it off, one at a time. Seven of eight switches changed nothing. One took the speed from 88 down to 70.
+
+Before llama.cpp multiplies, it converts the input to a compact format (q8_1). Three or more calculations in a row often read the same input. llama.cpp b13448 avoids converting it again, but it arranges that in a preparation step (`graph_optimize`), and that step does not run when two cards share every layer. llama.cpp's founder had noticed the same gap in September 2026, tried to pass the step on to both cards, wrote that this alone is not correct, and closed it again ([#28999](https://github.com/ggml-org/llama.cpp/pull/28999)).
+
+Patch 5 does not touch that step. It remembers the last converted input, uses it as long as the next calculation reads the same one, and forgets it as soon as anything writes over the original. Unsloth's engine works the same way and covers more cases.
+
 ## What did not work
 
 - **A second processor thread to start the jobs.** One thread per card sounds obvious, but the driver lets only one through at a time. It was never clearly faster. `tests/launch_cost.cu` shows it.

@@ -21,11 +21,48 @@ All numbers are tokens per second, measured on 20 December 2026 on one PC, after
 
 "graphs" is patch 2, "Q6_K" is patch 3. "Generic" is the way GTX 10 cards add up the two halves today, "internal" is patch 1.
 
-## Seven models
+## Three programs, seven models
+
+The numbers on the front page. All from the same evening, 512 tokens read and 128 written. llama.cpp and Unsloth: one clean run of 5 repetitions (3 for Qwen), in the mode that had written fastest for that model in the morning. Second.Wind: both cards on every layer, the lowest of four runs. For Qwen it is the lower of two, and a third one is left out: it gave 26.4, right after the 39.5 GiB had been dropped from memory. llama.cpp and Unsloth also got their better Qwen run. The other runs are below. Writing speed in tokens per second, reading speed in brackets.
+
+| model | GiB | mode of llama.cpp and Unsloth | llama.cpp | Unsloth | Second.Wind | against llama.cpp |
+| --- | ---: | --- | ---: | ---: | ---: | ---: |
+| Q3.5 4B Q6_K | 3.2 | one card | 62.2 (1643) | 61.6 (1750) | **82.5** (2617) | x 1.3 |
+| Gemma 4 12B Q4_0 | 6.5 | one card | 34.4 (875) | 33.6 (876) | **47.1** (1216) | x 1.4 |
+| Gemma 4 12B Q4_K_M | 6.9 | one card | 29.9 (677) | 30.0 (678) | **43.0** (1011) | x 1.4 |
+| Gemma 4 12B Q6_K | 9.1 | one card | 25.4 (621) | 25.3 (615) | **40.7** (960) | x 1.6 |
+| Hermes 4 14B Q6_K | 11.3 | half the layers each | 21.0 (543) \* | 21.9 (545) | **44.3** (915) | x 2.1 |
+| Relic-Y2K 20B Q4_K_M | 13.9 | half the layers each | 17.4 (472) \* | does not know it | **32.2** (796) | x 1.9 |
+| Qwen4 35B-A3B Q4_K_S | 39.5 | half the layers each | 16.5 (212) | 20.4 (228) | **36.3** (225) | x 2.2 |
+
+\* with a workaround, see below.
+
+### What patch 5 brings
+
+Both cards on every layer. The versions took turns, three rounds of 3 repetitions each. Qwen had fewer runs, because the file takes minutes to load.
+
+| model | patches 1 to 4 | all patches | | Unsloth's engine with the patches |
+| --- | --- | --- | ---: | --- |
+| Q3.5 4B Q6_K | 67.2 (69.5, 66.5, 65.7) | 82.8 (82.5, 83.0, 82.9) | +23 % | 79.3 (88.8, 61.5, 87.5) |
+| Gemma 4 12B Q4_0 | 44.4 (47.2, 47.6, 38.4) | 48.7 (47.1, 49.7, 49.3) | +10 % | 49.2 (49.2, 49.8, 48.7) |
+| Gemma 4 12B Q4_K_M | 44.3 (42.7, 44.8, 45.5) | 46.0 (43.0, 47.7, 47.2) | +4 % | 47.2 (46.4, 48.2, 46.9) |
+| Gemma 4 12B Q6_K | 41.2 (40.9, 41.2, 41.4) | 41.8 (42.3, 40.7, 42.3) | +1 % | 42.2 (41.9, 42.4, 42.3) |
+| Hermes 4 14B Q6_K | 43.3 (42.2, 43.7, 44.0) | 44.6 (44.7, 44.3, 44.7) | +3 % | 44.3 (43.7, 44.6, 44.5) |
+| Relic-Y2K 20B Q4_K_M | 32.0 (32.0, 32.0, 32.0) | 32.5 (32.5, 32.5, 32.6) | +2 % | does not know this model |
+| Qwen4 35B-A3B Q4_K_S | 36.9 (36.9) | 36.7 (37.1, 36.3) | -1 % | not measured again (35.2 in the morning) |
+
+- **The small model gains by far the most.** Probably because its calculations are so short that everything around them counts more.
+- **Qwen4 gains nothing.** Relic and Gemma Q6_K gain so little that it could partly be chance.
+- Two runs were disturbed by something, 38.4 and 61.5. They are left in.
+- A clean run afterwards, 5 repetitions with all patches: 82.5, 49.8, 48.1, 42.2, 44.4 and 32.2 for the first six models, in the same order.
+- Reading speed does not change. One card does not change either, because llama.cpp has its own way there.
+- `GGML_CUDA_SRC1_REUSE=0` turns patch 5 off.
+
+## Every mode, before patch 5
 
 `tests/compare.sh`, 512 tokens read and 128 written, 5 repetitions (3 for Qwen). Writing speed in tokens per second, reading speed in brackets. **Bold** is the fastest way to write for each model.
 
-| model | GiB | one card, stock | one card, patched | half the layers each, stock | both on every layer, stock | both on every layer, patched | gain |
+| model | GiB | one card, stock | one card, patched | half the layers each, stock | both on every layer, stock | both on every layer, patches 1 to 4 | gain |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | Q3.5 4B Q6_K | 3.2 | 62.2 (1660) | **74.9** (1611) | 47.8 (1617) | 10.1 (1656) | 56.4 (2612) | x 1.2 |
 | Gemma 4 12B Q4_0 | 6.5 | 32.6 (872) | 37.0 (869) | 31.6 (862) | 7.4 (724) | **42.8** (1215) | x 1.3 |
@@ -35,9 +72,9 @@ All numbers are tokens per second, measured on 20 December 2026 on one PC, after
 | Relic-Y2K 20B Q4_K_M | 13.9 | does not fit | does not fit | 17.3 \* (474) | 7.3 (502) | **30.6** (660) | x 1.8 |
 | Qwen4 35B-A3B Q4_K_S | 39.5 | 5.9 (56) | 7.1 (56) | 14.9 (201) | 5.0 (205) | **35.6** (220) | x 2.4 |
 
-"Gain" compares the fastest patched way with the fastest stock way, whichever that is.
+This is from the morning of the same day. "Gain" compares the fastest patched way with the fastest stock way, whichever that is.
 
-- **Small models do not need the second card.** The 4B model writes fastest on one card with patch 3. Sharing only helps it to read.
+- **Without patch 5 a small model does not need the second card.** The 4B model wrote fastest on one card with patch 3.
 - **The bigger the model, the more sharing helps,** because stock llama.cpp can only let the two cards take turns.
 - **\* Stock llama.cpp b13448 crashes here** with `too many resources requested for launch`. This happens on GTX 10 cards with models wider than 4,096 numbers. It was already reported by others ([#34949](https://github.com/ggml-org/llama.cpp/issues/34949), [#35175](https://github.com/ggml-org/llama.cpp/issues/35175)), with fixes proposed ([#34667](https://github.com/ggml-org/llama.cpp/pull/34667), [#35224](https://github.com/ggml-org/llama.cpp/pull/35224)). We measured it with `GGML_CUDA_DISABLE_FUSION=1`, which avoids the crash. That costs a little: Gemma Q6_K went from 23.3 to 21.8 with it.
 - **Qwen4 is different.** 20.3 GiB of it is a lookup table that stays off the cards. It was read from the SSD when needed (`--load-mode mmap --lazy-mode on -ot per_layer_token_embd=CPU`, as Unsloth recommends), through the Windows drive that WSL2 sees. That is probably why it reads so slowly. On one card, llama.cpp moved most of the model to the processor.
@@ -60,7 +97,7 @@ The engine of Unsloth's app, b13171-mix-ed41b12, in their version for older card
 
 ### Unsloth's engine with our patches
 
-Patches 1, 2 and 4 go into their source as they are, patch 3 had to be adapted. `patches/unsloth` has all of it as one file. On one card the two gains add up. On two cards the versions took turns, four runs each:
+Patches 1, 2 and 4 go into their source as they are, patch 3 had to be adapted, and patch 5 is not needed there. `patches/unsloth` has all of it as one file. On one card the two gains add up. On two cards the versions took turns, four runs each, still without patch 5:
 
 | model | one card, with the patches | both cards, Second.Wind | both cards, Unsloth with the patches |
 | --- | ---: | --- | --- |
@@ -69,7 +106,7 @@ Patches 1, 2 and 4 go into their source as they are, patch 3 had to be adapted. 
 | Gemma 4 12B Q4_K_M | 39.2 | 45.2 (47.2, 45.0, 45.5, 43.1) | 48.5 (49.5, 48.2, 48.1, 48.3) |
 | Gemma 4 12B Q6_K | 31.8 | 41.6 (40.7, 41.3, 42.2, 42.3) | 43.1 (43.1, 43.2, 43.0, 42.9) |
 
-Hermes gave 44.5 and Qwen 35.2 on two cards, in one run each. We do not know yet which part of Unsloth's engine makes the difference, or why it is so large for the smallest model. Their answers stay the same with and without the patches (mean KLD 0.000000, same top token in 100 %), and the MTP helper file works.
+Hermes gave 44.5 and Qwen 35.2 on two cards, in one run each. This was before patch 5. Most of the difference was one idea, which [patch 5](#what-patch-5-brings) brings over. Their answers stay the same with and without the patches (mean KLD 0.000000, same top token in 100 %), and the MTP helper file works.
 
 Unsloth's engine can also let the cards write straight into each other's memory when they add up their halves. It was only written for newer cards. The patch opens it for GTX 10, where it passes their own check of every number. It was not faster here, with 35.5 against 36.5 us for 32 KiB, and it stays off unless it is.
 
@@ -116,7 +153,9 @@ Temperature 0, best of 2. Three questions: a fact, some Python code, a short sto
 | two cards + helper file, internal, graphs | 47.4 | 73.8 | 46.6 |
 | two cards + helper file, internal, graphs, Q6_K | 46.7 | 72.7 | 45.8 |
 
-Four chats at once, added up: one card 72.3, one card with graphs 73.2, two cards internal 64.0, two cards internal with graphs 99.6, the same with Q6_K 96.5.
+The same in the evening with patch 5 as well: two cards 40.6, 40.5 and 40.4, with the helper file 47.9, 75.6 and 47.0. One card with stock llama.cpp gave 24.7, 24.8 and 24.9 that evening, and 36.1, 55.6 and 35.8 with the helper file.
+
+Four chats at once, added up: one card 72.3, one card with graphs 73.2, two cards internal 64.0, two cards internal with graphs 99.6, the same with Q6_K 96.5. With all patches in the evening: 100.3, against 72.7 on one card.
 
 ## Comparing the answers
 
@@ -130,6 +169,19 @@ Four chats at once, added up: one card 72.3, one card with graphs 73.2, two card
 | Gemma, two cards, graphs, Q6_K | 2 | -0.000000 | 0.000051 | 100 % |
 | Gemma, one card, graphs, Q6_K | 2 | -0.000001 | 0.000060 | 100 % |
 | Qwen4-35B-A3B, first 20 of 41 layers, two cards, graphs, Q6_K | 2 | 0.000000 | 0.000004 | 100 % |
+
+Patch 5, with the reference made by the same mode without it, 2 chunks each. With one card, llama.cpp's own way was switched off, so that patch 5 had something to do:
+
+| run | mean KLD | maximum KLD | same top token |
+| --- | ---: | ---: | ---: |
+| Q3.5 4B Q6_K, two cards | -0.000000 | 0.000053 | 100 % |
+| Q3.5 4B Q6_K, one card | 0.000001 | 0.000054 | 100 % |
+| Gemma Q4_0, two cards | -0.000000 | 0.000044 | 100 % |
+| Gemma Q4_0, one card | -0.000001 | 0.000046 | 100 % |
+| Gemma Q4_K_M, two cards | 0.000000 | 0.000056 | 100 % |
+| Gemma Q4_K_M, one card | -0.000000 | 0.000050 | 100 % |
+
+Three real questions to Gemma Q6_K on two cards also gave the same text with and without patch 5, with and without the helper file.
 
 Patch 1 against the generic way, reading 512 tokens at a time, measured the day before at lower clocks. The reference is one card:
 
@@ -154,7 +206,7 @@ The last row varied with the memory clock, which was raised during the night. Fo
 
 ## Power
 
-Recorded with HWiNFO, one reading per second, during the run over several models. Only the seconds in which the cards were writing are counted. The processor's number comes from the sensor on the ASUS board. Memory, drives, fans and the losses in the power supply are not included.
+Recorded with HWiNFO, one reading per second, during the run over several models, before patch 5. Only the seconds in which the cards were writing are counted. The processor's number comes from the sensor on the ASUS board. Memory, drives, fans and the losses in the power supply are not included.
 
 | Gemma 4 12B, Q6_K | tokens per second | first card | second card | processor | together | energy per token |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
