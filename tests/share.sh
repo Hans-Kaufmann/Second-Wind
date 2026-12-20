@@ -48,6 +48,7 @@ echo "| Processor | $(sed -n 's/^model name[^:]*: *//p' /proc/cpuinfo | head -1)
 echo "| llama.cpp | $("$LLAMA_BIN/llama-bench" --version 2>&1 | sed -n 's/.*version: *//p' | head -1) |"
 echo "| Patch 2 in this build | $(has GGML_CUDA_GRAPHS_PASCAL) |"
 echo "| Patch 3 in this build | $(has GGML_CUDA_STAGED_MATVEC) |"
+echo "| Patch 5 in this build | $(has GGML_CUDA_SRC1_REUSE) |"
 echo "| Split | ${TS:-1/1} |"
 echo
 echo "**Writing speed in tokens per second, reading speed in brackets**"
