@@ -44,6 +44,8 @@ It made every two-card number wrong, because the faster card always waits for th
 ## Measuring
 
 - **A video playing in the browser costs two cards much more than one.** They wait for each other about a hundred times per token, so every interruption counts twice.
-- **With SLI switched on, `nvidia-smi` showed the same temperature for both cards** while one was busy and the other idle. Use something like HWiNFO.
+- **With SLI switched on, `nvidia-smi` showed the same temperature and memory use for both cards** while one was busy and the other idle. Use something like HWiNFO.
+- **The memory clock you set is not the one CUDA gets.** These cards are set to 1400 MHz, but HWiNFO showed 1276 MHz in every second they spent on CUDA work. Check what your card really runs at before you compare numbers.
+- **Four chats at once heat a card much more than one.** After 13 minutes the warmer card was at 87 C and slowing itself down, while the shorter tests that day never took it past 80 C.
 - **A test can pass without reaching the code.** llama.cpp's own tests passed at once with the new calculation switched on. Most of the small test cases never used it, because llama.cpp sends narrow matrices elsewhere. We counted, and added cases with the sizes of real models.
 - **A test can pass without testing anything.** An early test of ours compared zeros with zeros. Look at the numbers, not only at "0 wrong".

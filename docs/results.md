@@ -7,7 +7,7 @@ All numbers are tokens per second, measured on 20 December 2026 on one PC, after
 | | |
 | --- | --- |
 | Cards | 2x EVGA GTX 1080 Ti (one SC, one SC2), each on PCIe 3.0 x16, with an SLI HB bridge fitted and SLI switched on in the driver (the bridge carries none of this data) |
-| Clocks | overclocked, locked at about 2.0 GHz, memory at 1400 MHz on both cards (stock is 1376; `nvidia-smi` shows it as 5602 MHz) |
+| Clocks | graphics chips overclocked and locked at about 2.0 GHz. The memory is set to 1400 MHz, but with CUDA work the driver keeps it at its stock 1276 MHz: HWiNFO showed 1276 on both cards in every busy second of the day. So all numbers here were measured at 1276 |
 | Cooling | phase-change thermal pads and thermal putty, good airflow |
 | Processor | Intel Xeon E5-2690 v4, 14 cores |
 | Board | ASUS X99-A |
@@ -76,10 +76,27 @@ This is from the morning of the same day. "Gain" compares the fastest patched wa
 
 - **Without patch 5 a small model does not need the second card.** The 4B model wrote fastest on one card with patch 3.
 - **The bigger the model, the more sharing helps,** because stock llama.cpp can only let the two cards take turns.
-- **\* Stock llama.cpp b13448 crashes here** with `too many resources requested for launch`. This happens on GTX 10 cards with models wider than 4,096 numbers. It was already reported by others ([#34949](https://github.com/ggml-org/llama.cpp/issues/34949), [#35175](https://github.com/ggml-org/llama.cpp/issues/35175)), with fixes proposed ([#34667](https://github.com/ggml-org/llama.cpp/pull/34667), [#35224](https://github.com/ggml-org/llama.cpp/pull/35224)). We measured it with `GGML_CUDA_DISABLE_FUSION=1`, which avoids the crash. That costs a little: Gemma Q6_K went from 23.3 to 21.8 with it.
+- **\* Stock llama.cpp b13448 crashes here** with `too many resources requested for launch`. This happens on GTX 10 cards with models wider than 4,096 numbers. It was already reported by others ([#34949](https://github.com/ggml-org/llama.cpp/issues/34949), [#35175](https://github.com/ggml-org/llama.cpp/issues/35175)). One proposed fix, [#34667](https://github.com/ggml-org/llama.cpp/pull/34667), was merged on 20 December 2026, after b13448, and another one, [#35224](https://github.com/ggml-org/llama.cpp/pull/35224), is still open. We have not tested them. We measured it with `GGML_CUDA_DISABLE_FUSION=1`, which avoids the crash. That costs a little: Gemma Q6_K went from 23.3 to 21.8 with it.
 - **Qwen4 is different.** 20.3 GiB of it is a lookup table that stays off the cards. It was read from the SSD when needed (`--load-mode mmap --lazy-mode on -ot per_layer_token_embd=CPU`, as Unsloth recommends), through the Windows drive that WSL2 sees. That is probably why it reads so slowly. On one card, llama.cpp moved most of the model to the processor.
 - The Qwen file was converted from a 6-bit version, only to compare speeds.
 - **How steady the numbers are:** most repeat within a few percent. Sharing every layer varies more, because two cards that wait for each other notice every interruption. Where the same test was run more than once that night, the first pass and the later runs were mostly a little faster, for stock llama.cpp too. The table keeps the clean run.
+
+## The longest run
+
+All five patches, Gemma 4 12B Q6_K on both cards, four chats at once without a pause. The questions had random topics, lengths and amounts of background text. Once a minute the same question was asked on its own. The run was given low priority and four processor threads, next to an idle game server, so it is slower than the four-chat numbers above.
+
+| minutes | chats | errors | answers that made no sense | writing, four chats together | memory per card | warmer card |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 40 | 0 | 0 | 58.8 t/s | 6,399 MB | |
+| 4 | 156 | 0 | 0 | 54.5 t/s | 6,414 MB | |
+| 7 | 272 | 0 | 0 | 57.1 t/s | 6,403 MB | |
+| 10 | 376 | 0 | 0 | 53.2 t/s | 6,402 MB | |
+| 13 | 492 | 0 | 0 | 55.8 t/s | 6,402 MB | 87 C |
+
+- **No errors,** and none in the engine's log either. The memory grew by about 70 MB in the first two minutes, then stayed flat. The engine's own memory in the PC went from 1.5 to 1.8 GB in the first minute, then moved between 1.7 and 1.9 GB without growing further.
+- **We stopped after 13 minutes because of the heat.** The warmer card reached 87 C, 101 C at its hottest point, and slowed itself down from 1,949 MHz to between 1,860 and 1,890. The other one reached 79 C. The cards drew up to about 320 W each, against about 225 W with one chat at a time.
+- **The question asked on its own came back in seven wordings in 13 tries.** With several chats at once, llama.cpp does not always put a chat in the same place in its memory, and that changes the order of some sums. Stock llama.cpp on one card did the same in a short check: two wordings in three tries.
+- Memory per card is from `nvidia-smi`, which shows the same numbers for both cards with SLI on. HWiNFO showed 6,438 to 6,443 MB for the second card over the last five minutes. Temperatures are from HWiNFO.
 
 ## Unsloth's engine
 
@@ -202,7 +219,7 @@ So patch 1 changes nothing compared with the generic way. The difference from on
 | 1,300 tiny jobs on each card, started one by one / as graphs of 13 | 53 to 99 ms | 6 to 12 ms |
 | Q6_K matrix of 15,360 x 3,840, model data read per second | 267 to 297 GB/s | 329 to 359 GB/s |
 
-The last row varied with the memory clock, which was raised during the night. For small matrices the new calculation is about even, and slower for very small ones.
+The last row varied from run to run. For small matrices the new calculation is about even, and slower for very small ones.
 
 ## Power
 
