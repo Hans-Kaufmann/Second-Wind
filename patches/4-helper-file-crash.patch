@@ -1,0 +1,170 @@
+diff --git a/ggml/src/ggml-backend-meta.cpp b/ggml/src/ggml-backend-meta.cpp
+index 09c2100..c874ca1 100644
+--- a/ggml/src/ggml-backend-meta.cpp
++++ b/ggml/src/ggml-backend-meta.cpp
+@@ -417,19 +417,23 @@ struct ggml_backend_meta_simple_tensor_container {
+     }
+     ggml_backend_meta_simple_tensor_container() {}
+ };
++typedef std::shared_ptr<ggml_backend_meta_simple_tensor_container> ggml_backend_meta_simple_tensor_container_ptr;
+ 
+ struct ggml_backend_meta_buffer_context {
+     // FIXME
+     // Most tensors can simply be stored statically in their own buffer.
+     // Externally created views however also need a mapping to simple tensors but they use the buffer of the view source.
+     // If external views are simply using that buffer they will slowly deplete its memory.
+-    // Current solution: rotating set of 2 "compute" containers to hold external views, works correctly for llama.cpp.
++    // Current solution: a pool of "compute" containers to hold external views. A backend keeps a reference to the containers that its
++    //     current graph lives in, and only containers without such a reference are recycled. Two would be enough for a single backend, but
++    //     a target and its draft context (e.g. MTP) have views of the same KV cache, and each of them can reuse its graph for many evals.
+     // Long-term: tie the lifetime of external views to the meta backend executing the graph instead,
+     //     currently not possible due to graph-external operations in the backend scheduler.
+     ggml_backend_meta_simple_tensor_container stc_static;
+-    ggml_backend_meta_simple_tensor_container stc_compute[2];
+-    int stc_compute_index      = 0;
+-    int stc_compute_index_next = 0;
++    std::vector<ggml_backend_meta_simple_tensor_container_ptr> stc_compute;
++    ggml_init_params stc_compute_params;
++    size_t stc_compute_index      = 0;
++    size_t stc_compute_index_next = 0;
+     std::vector<ggml_backend_buffer_ptr> bufs;
+ 
+     // FIXME
+@@ -442,10 +446,12 @@ struct ggml_backend_meta_buffer_context {
+ 
+     ggml_backend_meta_buffer_context(
+             ggml_backend_meta_simple_tensor_container & stc_static,
+-            ggml_backend_meta_simple_tensor_container & stc_compute_0,
+-            ggml_backend_meta_simple_tensor_container & stc_compute_1,
++            const ggml_init_params & stc_compute_params,
+             const std::vector<ggml_backend_buffer_t> & bufs)
+-            : stc_static(std::move(stc_static)), stc_compute{std::move(stc_compute_0), std::move(stc_compute_1)} {
++            : stc_static(std::move(stc_static)), stc_compute_params(stc_compute_params) {
++        for (int i = 0; i < 2; i++) {
++            stc_compute.push_back(std::make_shared<ggml_backend_meta_simple_tensor_container>(stc_compute_params, bufs.size()));
++        }
+         this->bufs.reserve(bufs.size());
+         for (ggml_backend_buffer_t buf : bufs) {
+             this->bufs.emplace_back(buf);
+@@ -458,7 +464,36 @@ struct ggml_backend_meta_buffer_context {
+         if (stc_static.simple_tensors.find(tensor) != stc_static.simple_tensors.end()) {
+             return stc_static;
+         }
+-        return stc_compute[stc_compute_index];
++        return *get_compute_container(tensor);
++    }
++
++    // the container that new tensors go to, unless the tensor belongs to a graph that another container still holds
++    const ggml_backend_meta_simple_tensor_container_ptr & get_compute_container(const ggml_tensor * tensor) const {
++        const ggml_backend_meta_simple_tensor_container_ptr & current = stc_compute[stc_compute_index];
++        if (current->simple_tensors.find(tensor) == current->simple_tensors.end()) {
++            for (const ggml_backend_meta_simple_tensor_container_ptr & stc : stc_compute) {
++                if (stc.use_count() > 1 && stc->simple_tensors.find(tensor) != stc->simple_tensors.end()) {
++                    return stc;
++                }
++            }
++        }
++        return current;
++    }
++
++    // pick a container that no graph lives in for the next graph, and clear it
++    void next_compute_container() {
++        size_t i = 0;
++        while (i < stc_compute.size() && (i == stc_compute_index || stc_compute[i].use_count() > 1)) {
++            i++;
++        }
++        if (i == stc_compute.size()) {
++            stc_compute.push_back(std::make_shared<ggml_backend_meta_simple_tensor_container>(stc_compute_params, bufs.size()));
++        }
++        for (ggml_context_ptr & ctx : stc_compute[i]->ctxs) {
++            ggml_reset(ctx.get());
++        }
++        stc_compute[i]->simple_tensors.clear();
++        stc_compute_index_next = i;
+     }
+ };
+ 
+@@ -1506,7 +1541,8 @@ static enum ggml_status ggml_backend_meta_buffer_init_tensor(ggml_backend_buffer
+     GGML_ASSERT(ggml_backend_buffer_is_meta(buffer));
+     ggml_backend_meta_buffer_context * buf_ctx = (ggml_backend_meta_buffer_context *) buffer->context;
+     buf_ctx->stc_compute_index = buf_ctx->stc_compute_index_next;
+-    return ggml_backend_meta_buffer_init_tensor_impl(buf_ctx->get_simple_tensor_container(tensor), tensor);
++    const bool is_static = buf_ctx->stc_static.simple_tensors.find(tensor) != buf_ctx->stc_static.simple_tensors.end();
++    return ggml_backend_meta_buffer_init_tensor_impl(is_static ? buf_ctx->stc_static : *buf_ctx->stc_compute[buf_ctx->stc_compute_index], tensor);
+ }
+ 
+ static void ggml_backend_meta_buffer_memset_tensor(
+@@ -1919,8 +1955,6 @@ static ggml_backend_buffer_t ggml_backend_meta_buffer_type_alloc_buffer(ggml_bac
+         /*.no_alloc   =*/ true,
+     };
+     ggml_backend_meta_simple_tensor_container stc_static;
+-    ggml_backend_meta_simple_tensor_container stc_compute_0(params, n_simple_bufts);
+-    ggml_backend_meta_simple_tensor_container stc_compute_1(params, n_simple_bufts);
+ 
+     size_t max_size = 0;
+     std::vector<ggml_backend_buffer_t> bufs;
+@@ -1930,7 +1964,7 @@ static ggml_backend_buffer_t ggml_backend_meta_buffer_type_alloc_buffer(ggml_bac
+         GGML_ASSERT(bufs.back() != nullptr);
+         max_size = std::max(max_size, ggml_backend_buffer_get_size(bufs.back()));
+     }
+-    ggml_backend_meta_buffer_context * buf_ctx = new ggml_backend_meta_buffer_context(stc_static, stc_compute_0, stc_compute_1, bufs);
++    ggml_backend_meta_buffer_context * buf_ctx = new ggml_backend_meta_buffer_context(stc_static, params, bufs);
+ 
+     return ggml_backend_buffer_init(buft, ggml_backend_meta_buffer_iface, buf_ctx, max_size);
+ }
+@@ -1951,11 +1985,9 @@ static ggml_backend_buffer_t ggml_backend_meta_buffer_type_alloc_buffer_n(ggml_b
+         /*.no_alloc   =*/ true,
+     };
+     ggml_backend_meta_simple_tensor_container stc_static   (params_static,  n_simple_bufts);
+-    ggml_backend_meta_simple_tensor_container stc_compute_0(params_compute, n_simple_bufts);
+-    ggml_backend_meta_simple_tensor_container stc_compute_1(params_compute, n_simple_bufts);
+ 
+     std::vector<ggml_backend_buffer_t> bufs(n_simple_bufts, nullptr);
+-    ggml_backend_meta_buffer_context * meta_buf_ctx = new ggml_backend_meta_buffer_context(stc_static, stc_compute_0, stc_compute_1, bufs);
++    ggml_backend_meta_buffer_context * meta_buf_ctx = new ggml_backend_meta_buffer_context(stc_static, params_compute, bufs);
+ 
+     ggml_backend_buffer_t meta_buf = ggml_backend_buffer_init(buft, ggml_backend_meta_buffer_iface, meta_buf_ctx, 0);
+     for (int i = 0; i < n_tensors; i++) {
+@@ -2030,6 +2062,9 @@ struct ggml_backend_meta_context {
+     size_t                      n_subgraphs   = 0;
+     uint64_t                    uid           = 0;
+ 
++    // the containers with the tensors of the current graph, see ggml_backend_meta_buffer_context
++    std::set<ggml_backend_meta_simple_tensor_container_ptr> stc_in_use;
++
+     void *                               comm_ctx       = nullptr;
+     ggml_backend_comm_allreduce_tensor_t comm_allreduce = nullptr;
+ 
+@@ -2239,14 +2274,25 @@ static enum ggml_status ggml_backend_meta_graph_compute(ggml_backend_t backend,
+                 used_buffers.emplace(cgraph->nodes[i]->buffer);
+             }
+         }
+-        for (ggml_backend_buffer_t buf : used_buffers) {
+-            ggml_backend_meta_buffer_context * buf_ctx = (ggml_backend_meta_buffer_context *) buf->context;
+-            buf_ctx->stc_compute_index_next = buf_ctx->stc_compute_index ^ 1;
+-            ggml_backend_meta_simple_tensor_container & stc = buf_ctx->stc_compute[buf_ctx->stc_compute_index_next];
+-            for (ggml_context_ptr & ctx : stc.ctxs) {
+-                ggml_reset(ctx.get());
++        std::set<ggml_backend_meta_simple_tensor_container_ptr> stc_in_use;
++        const auto add_in_use = [&](const ggml_tensor * tensor) {
++            if (!ggml_backend_buffer_is_meta(tensor->buffer)) {
++                return;
+             }
+-            stc.simple_tensors.clear();
++            ggml_backend_meta_buffer_context * buf_ctx = (ggml_backend_meta_buffer_context *) tensor->buffer->context;
++            if (buf_ctx->stc_static.simple_tensors.find(tensor) == buf_ctx->stc_static.simple_tensors.end()) {
++                stc_in_use.insert(buf_ctx->get_compute_container(tensor));
++            }
++        };
++        for (int i = 0; i < cgraph->n_leafs; i++) {
++            add_in_use(cgraph->leafs[i]);
++        }
++        for (int i = 0; i < cgraph->n_nodes; i++) {
++            add_in_use(cgraph->nodes[i]);
++        }
++        backend_ctx->stc_in_use = std::move(stc_in_use); // lets go of the previous graph
++        for (ggml_backend_buffer_t buf : used_buffers) {
++            ((ggml_backend_meta_buffer_context *) buf->context)->next_compute_container();
+         }
+         size_t n_subgraphs  = 0;
+         size_t max_tmp_size = 0;
