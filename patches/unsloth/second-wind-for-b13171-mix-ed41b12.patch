@@ -1,0 +1,476 @@
+diff --git a/ggml/src/ggml-backend-meta.cpp b/ggml/src/ggml-backend-meta.cpp
+index cb055ae..883af1a 100644
+--- a/ggml/src/ggml-backend-meta.cpp
++++ b/ggml/src/ggml-backend-meta.cpp
+@@ -421,19 +421,23 @@ struct ggml_backend_meta_simple_tensor_container {
+     }
+     ggml_backend_meta_simple_tensor_container() {}
+ };
++typedef std::shared_ptr<ggml_backend_meta_simple_tensor_container> ggml_backend_meta_simple_tensor_container_ptr;
+ 
+ struct ggml_backend_meta_buffer_context {
+     // FIXME
+     // Most tensors can simply be stored statically in their own buffer.
+     // Externally created views however also need a mapping to simple tensors but they use the buffer of the view source.
+     // If external views are simply using that buffer they will slowly deplete its memory.
+-    // Current solution: rotating set of 2 "compute" containers to hold external views, works correctly for llama.cpp.
++    // Current solution: a pool of "compute" containers to hold external views. A backend keeps a reference to the containers that its
++    //     current graph lives in, and only containers without such a reference are recycled. Two would be enough for a single backend, but
++    //     a target and its draft context (e.g. MTP) have views of the same KV cache, and each of them can reuse its graph for many evals.
+     // Long-term: tie the lifetime of external views to the meta backend executing the graph instead,
+     //     currently not possible due to graph-external operations in the backend scheduler.
+     ggml_backend_meta_simple_tensor_container stc_static;
+-    ggml_backend_meta_simple_tensor_container stc_compute[2];
+-    int stc_compute_index      = 0;
+-    int stc_compute_index_next = 0;
++    std::vector<ggml_backend_meta_simple_tensor_container_ptr> stc_compute;
++    ggml_init_params stc_compute_params;
++    size_t stc_compute_index      = 0;
++    size_t stc_compute_index_next = 0;
+     std::vector<ggml_backend_buffer_ptr> bufs;
+ 
+     // FIXME
+@@ -446,10 +450,12 @@ struct ggml_backend_meta_buffer_context {
+ 
+     ggml_backend_meta_buffer_context(
+             ggml_backend_meta_simple_tensor_container & stc_static,
+-            ggml_backend_meta_simple_tensor_container & stc_compute_0,
+-            ggml_backend_meta_simple_tensor_container & stc_compute_1,
++            const ggml_init_params & stc_compute_params,
+             const std::vector<ggml_backend_buffer_t> & bufs)
+-            : stc_static(std::move(stc_static)), stc_compute{std::move(stc_compute_0), std::move(stc_compute_1)} {
++            : stc_static(std::move(stc_static)), stc_compute_params(stc_compute_params) {
++        for (int i = 0; i < 2; i++) {
++            stc_compute.push_back(std::make_shared<ggml_backend_meta_simple_tensor_container>(stc_compute_params, bufs.size()));
++        }
+         this->bufs.reserve(bufs.size());
+         for (ggml_backend_buffer_t buf : bufs) {
+             this->bufs.emplace_back(buf);
+@@ -462,7 +468,36 @@ struct ggml_backend_meta_buffer_context {
+         if (stc_static.simple_tensors.find(tensor) != stc_static.simple_tensors.end()) {
+             return stc_static;
+         }
+-        return stc_compute[stc_compute_index];
++        return *get_compute_container(tensor);
++    }
++
++    // the container that new tensors go to, unless the tensor belongs to a graph that another container still holds
++    const ggml_backend_meta_simple_tensor_container_ptr & get_compute_container(const ggml_tensor * tensor) const {
++        const ggml_backend_meta_simple_tensor_container_ptr & current = stc_compute[stc_compute_index];
++        if (current->simple_tensors.find(tensor) == current->simple_tensors.end()) {
++            for (const ggml_backend_meta_simple_tensor_container_ptr & stc : stc_compute) {
++                if (stc.use_count() > 1 && stc->simple_tensors.find(tensor) != stc->simple_tensors.end()) {
++                    return stc;
++                }
++            }
++        }
++        return current;
++    }
++
++    // pick a container that no graph lives in for the next graph, and clear it
++    void next_compute_container() {
++        size_t i = 0;
++        while (i < stc_compute.size() && (i == stc_compute_index || stc_compute[i].use_count() > 1)) {
++            i++;
++        }
++        if (i == stc_compute.size()) {
++            stc_compute.push_back(std::make_shared<ggml_backend_meta_simple_tensor_container>(stc_compute_params, bufs.size()));
++        }
++        for (ggml_context_ptr & ctx : stc_compute[i]->ctxs) {
++            ggml_reset(ctx.get());
++        }
++        stc_compute[i]->simple_tensors.clear();
++        stc_compute_index_next = i;
+     }
+ };
+ 
+@@ -1529,7 +1564,8 @@ static enum ggml_status ggml_backend_meta_buffer_init_tensor(ggml_backend_buffer
+     GGML_ASSERT(ggml_backend_buffer_is_meta(buffer));
+     ggml_backend_meta_buffer_context * buf_ctx = (ggml_backend_meta_buffer_context *) buffer->context;
+     buf_ctx->stc_compute_index = buf_ctx->stc_compute_index_next;
+-    return ggml_backend_meta_buffer_init_tensor_impl(buf_ctx->get_simple_tensor_container(tensor), tensor);
++    const bool is_static = buf_ctx->stc_static.simple_tensors.find(tensor) != buf_ctx->stc_static.simple_tensors.end();
++    return ggml_backend_meta_buffer_init_tensor_impl(is_static ? buf_ctx->stc_static : *buf_ctx->stc_compute[buf_ctx->stc_compute_index], tensor);
+ }
+ 
+ static void ggml_backend_meta_buffer_memset_tensor(
+@@ -1942,8 +1978,6 @@ static ggml_backend_buffer_t ggml_backend_meta_buffer_type_alloc_buffer(ggml_bac
+         /*.no_alloc   =*/ true,
+     };
+     ggml_backend_meta_simple_tensor_container stc_static;
+-    ggml_backend_meta_simple_tensor_container stc_compute_0(params, n_simple_bufts);
+-    ggml_backend_meta_simple_tensor_container stc_compute_1(params, n_simple_bufts);
+ 
+     size_t max_size = 0;
+     std::vector<ggml_backend_buffer_t> bufs;
+@@ -1953,7 +1987,7 @@ static ggml_backend_buffer_t ggml_backend_meta_buffer_type_alloc_buffer(ggml_bac
+         GGML_ASSERT(bufs.back() != nullptr);
+         max_size = std::max(max_size, ggml_backend_buffer_get_size(bufs.back()));
+     }
+-    ggml_backend_meta_buffer_context * buf_ctx = new ggml_backend_meta_buffer_context(stc_static, stc_compute_0, stc_compute_1, bufs);
++    ggml_backend_meta_buffer_context * buf_ctx = new ggml_backend_meta_buffer_context(stc_static, params, bufs);
+ 
+     return ggml_backend_buffer_init(buft, ggml_backend_meta_buffer_iface, buf_ctx, max_size);
+ }
+@@ -1974,11 +2008,9 @@ static ggml_backend_buffer_t ggml_backend_meta_buffer_type_alloc_buffer_n(ggml_b
+         /*.no_alloc   =*/ true,
+     };
+     ggml_backend_meta_simple_tensor_container stc_static   (params_static,  n_simple_bufts);
+-    ggml_backend_meta_simple_tensor_container stc_compute_0(params_compute, n_simple_bufts);
+-    ggml_backend_meta_simple_tensor_container stc_compute_1(params_compute, n_simple_bufts);
+ 
+     std::vector<ggml_backend_buffer_t> bufs(n_simple_bufts, nullptr);
+-    ggml_backend_meta_buffer_context * meta_buf_ctx = new ggml_backend_meta_buffer_context(stc_static, stc_compute_0, stc_compute_1, bufs);
++    ggml_backend_meta_buffer_context * meta_buf_ctx = new ggml_backend_meta_buffer_context(stc_static, params_compute, bufs);
+ 
+     ggml_backend_buffer_t meta_buf = ggml_backend_buffer_init(buft, ggml_backend_meta_buffer_iface, meta_buf_ctx, 0);
+     for (int i = 0; i < n_tensors; i++) {
+@@ -2053,6 +2085,9 @@ struct ggml_backend_meta_context {
+     size_t                      n_subgraphs   = 0;
+     uint64_t                    uid           = 0;
+ 
++    // the containers with the tensors of the current graph, see ggml_backend_meta_buffer_context
++    std::set<ggml_backend_meta_simple_tensor_container_ptr> stc_in_use;
++
+     void *                               comm_ctx       = nullptr;
+     ggml_backend_comm_allreduce_tensor_t comm_allreduce = nullptr;
+ 
+@@ -2262,14 +2297,25 @@ static enum ggml_status ggml_backend_meta_graph_compute(ggml_backend_t backend,
+                 used_buffers.emplace(cgraph->nodes[i]->buffer);
+             }
+         }
+-        for (ggml_backend_buffer_t buf : used_buffers) {
+-            ggml_backend_meta_buffer_context * buf_ctx = (ggml_backend_meta_buffer_context *) buf->context;
+-            buf_ctx->stc_compute_index_next = buf_ctx->stc_compute_index ^ 1;
+-            ggml_backend_meta_simple_tensor_container & stc = buf_ctx->stc_compute[buf_ctx->stc_compute_index_next];
+-            for (ggml_context_ptr & ctx : stc.ctxs) {
+-                ggml_reset(ctx.get());
++        std::set<ggml_backend_meta_simple_tensor_container_ptr> stc_in_use;
++        const auto add_in_use = [&](const ggml_tensor * tensor) {
++            if (!ggml_backend_buffer_is_meta(tensor->buffer)) {
++                return;
+             }
+-            stc.simple_tensors.clear();
++            ggml_backend_meta_buffer_context * buf_ctx = (ggml_backend_meta_buffer_context *) tensor->buffer->context;
++            if (buf_ctx->stc_static.simple_tensors.find(tensor) == buf_ctx->stc_static.simple_tensors.end()) {
++                stc_in_use.insert(buf_ctx->get_compute_container(tensor));
++            }
++        };
++        for (int i = 0; i < cgraph->n_leafs; i++) {
++            add_in_use(cgraph->leafs[i]);
++        }
++        for (int i = 0; i < cgraph->n_nodes; i++) {
++            add_in_use(cgraph->nodes[i]);
++        }
++        backend_ctx->stc_in_use = std::move(stc_in_use); // lets go of the previous graph
++        for (ggml_backend_buffer_t buf : used_buffers) {
++            ((ggml_backend_meta_buffer_context *) buf->context)->next_compute_container();
+         }
+         size_t n_subgraphs  = 0;
+         size_t max_tmp_size = 0;
+diff --git a/ggml/src/ggml-cuda/allreduce.cu b/ggml/src/ggml-cuda/allreduce.cu
+index 2d4cf9b..36ced26 100644
+--- a/ggml/src/ggml-cuda/allreduce.cu
++++ b/ggml/src/ggml-cuda/allreduce.cu
+@@ -163,6 +163,9 @@ static __global__ void ggml_cuda_ar_kernel(
+         ggml_cuda_ar_signal_set(my_slot, token);
+         __threadfence_system(); // make our signal visible system-wide
+ 
++#if !defined(GGML_USE_HIP) && __CUDA_ARCH__ < GGML_CUDA_CC_VOLTA
++        const long long wait_start = clock64();
++#endif
+         while (ggml_cuda_ar_signal_get(other_slot) != token) {
+ #ifdef GGML_USE_HIP
+             // Equals ~100ns at 2500 MHz (sleeps for n * [1,64] clock cycles)
+@@ -170,7 +173,10 @@ static __global__ void ggml_cuda_ar_kernel(
+ #elif __CUDA_ARCH__ >= GGML_CUDA_CC_VOLTA
+             __nanosleep(100);
+ #else
+-            NO_DEVICE_CODE;
++            // no __nanosleep before Volta: plain spin, bounded
++            if (clock64() - wait_start > 1000000000LL) {
++                __trap();
++            }
+ #endif // GGML_USE_HIP
+         }
+     }
+@@ -217,8 +223,8 @@ static __global__ void ggml_cuda_ar_p2p_kernel(
+         int                         token,
+         long long                   spin_limit_cycles,
+         int *                       timeout_flag) {
+-#if __CUDA_ARCH__ >= GGML_CUDA_CC_VOLTA
+-    constexpr int ELEMS_PER_VEC = ggml_cuda_get_max_cpy_bytes() / sizeof(T_wire);
++#if __CUDA_ARCH__ >= GGML_CUDA_CC_PASCAL
++    constexpr int ELEMS_PER_VEC = sizeof(int4) / sizeof(T_wire);
+     constexpr int ARRIVAL_INTS  = (int)(GGML_CUDA_AR_ARRIVAL_STRIDE / sizeof(int));
+     static_assert(ELEMS_PER_VEC * sizeof(T_wire) == sizeof(int4), "P2P AllReduce expects 16-byte vectors");
+ 
+@@ -251,9 +257,16 @@ static __global__ void ggml_cuda_ar_p2p_kernel(
+         __threadfence_system();
+ 
+         const int *     slot  = my_flag + bid * ARRIVAL_INTS;
+-        const long long start = spin_limit_cycles > 0 ? clock64() : 0;
++        const long long start = clock64();
+         while (ggml_cuda_ar_signal_get(slot) != token) {
++#if __CUDA_ARCH__ >= GGML_CUDA_CC_VOLTA
+             __nanosleep(100);
++#else
++            // no __nanosleep before Volta: plain spin, bounded
++            if (spin_limit_cycles == 0 && clock64() - start > 1000000000LL) {
++                __trap();
++            }
++#endif
+             if (spin_limit_cycles > 0 && clock64() - start > spin_limit_cycles) {
+                 *(volatile int *) timeout_flag = 1;
+                 break;
+@@ -285,7 +298,7 @@ static __global__ void ggml_cuda_ar_p2p_kernel(
+ #else
+     GGML_UNUSED_VARS(sendbuf, recvbuf, peer_inbox, my_inbox, count, peer_flag, my_flag, token, spin_limit_cycles, timeout_flag);
+     NO_DEVICE_CODE;
+-#endif // __CUDA_ARCH__ >= GGML_CUDA_CC_VOLTA
++#endif // __CUDA_ARCH__ >= GGML_CUDA_CC_PASCAL
+ }
+ 
+ // probe values are exact in fp32 sums
+@@ -857,10 +870,10 @@ ggml_cuda_ar_pipeline * ggml_cuda_ar_pipeline_init(const int * devices, size_t n
+     // __builtin_amdgcn_s_sleep (AMD).
+     for (size_t i = 0; i < n_devices; ++i) {
+         const int cc = ggml_cuda_info().devices[devices[i]].cc;
+-        if (cc < GGML_CUDA_CC_VOLTA) {
++        if (cc < GGML_CUDA_CC_PASCAL) {
+             GGML_LOG_DEBUG("%s: internal AllReduce requires compute capability >= %d "
+                            "(device %d has cc=%d); falling back\n",
+-                           __func__, GGML_CUDA_CC_VOLTA, devices[i], cc);
++                           __func__, GGML_CUDA_CC_PASCAL, devices[i], cc);
+             return nullptr;
+         }
+     }
+diff --git a/ggml/src/ggml-cuda/ggml-cuda.cu b/ggml/src/ggml-cuda/ggml-cuda.cu
+index 67b8a21..cef764c 100644
+--- a/ggml/src/ggml-cuda/ggml-cuda.cu
++++ b/ggml/src/ggml-cuda/ggml-cuda.cu
+@@ -4591,7 +4591,8 @@ static bool ggml_cuda_graph_set_enabled(ggml_backend_cuda_context * cuda_ctx, ui
+     ggml_cuda_graph * graph = cuda_ctx->cuda_graph(graph_key);
+ 
+     if (graph->instances.empty()) {
+-        if (ggml_cuda_info().devices[cuda_ctx->device].cc < GGML_CUDA_CC_VOLTA) {
++        static const int min_cc = ggml_cuda_env_flag("GGML_CUDA_GRAPHS_PASCAL") ? GGML_CUDA_CC_PASCAL : GGML_CUDA_CC_VOLTA;
++        if (ggml_cuda_info().devices[cuda_ctx->device].cc < min_cc) {
+             if (!graph->disable_due_to_gpu_arch && ggml_cuda_graph_debug_enabled()) {
+                 GGML_LOG_DEBUG("%s: disabling CUDA graphs due to GPU architecture\n", __func__);
+             }
+diff --git a/ggml/src/ggml-cuda/mmvq-staged.cuh b/ggml/src/ggml-cuda/mmvq-staged.cuh
+new file mode 100644
+index 0000000..2dd7056
+--- /dev/null
++++ b/ggml/src/ggml-cuda/mmvq-staged.cuh
+@@ -0,0 +1,157 @@
++// Q6_K and Q4_K x one vector, for GTX 10 cards (sm_61). 8 warps, one row each, share one copy of the input in shared memory; the
++// weights come in 16-byte reads, the next one is requested while this one is calculated. Same order of additions as the
++// stock kernel (2 warps, 1 row), so the result is bit-identical. Without fusion, which the CUDA backend
++// does not use on these cards. Switched on with GGML_CUDA_STAGED_MATVEC=1.
++// Idea (staging input and weights through shared memory): github.com/Kmic-68/llama.cpp, MIT. This code is new, for sm_61.
++#pragma once
++
++static __device__ __forceinline__ void q6k_staged_pair(float & t, const uint4 * xs, const int off, const int lane, const int * uq, const float2 * ud) {
++#if __CUDA_ARCH__ >= 610
++    const int e = lane >> 4, iqs = 2*(lane & 15), hf = iqs >> 4, qtr = (iqs & 15) >> 3;
++    const int o = off + e*(int) sizeof(block_q6_K), mis = o & 2, bs = mis*8;
++    const char * bq = (const char *) xs + o;
++    const unsigned * wl = (const unsigned *) (bq - mis + 4*iqs), * wh = (const unsigned *) (bq - mis + 128 + 4*(8*hf + (iqs & 7)));
++    const unsigned l0 = wl[0], l1 = wl[1], l2 = wl[2], h0 = wh[0], h1 = wh[1], h2 = wh[2];
++    const unsigned vl0 = __funnelshift_r(l0, l1, bs), vl1 = __funnelshift_r(l1, l2, bs);
++    const unsigned vh0 = __funnelshift_r(h0, h1, bs) >> (2*qtr), vh1 = __funnelshift_r(h1, h2, bs) >> (2*qtr);
++    const int8_t * sc = (const int8_t *) bq + 192 + 8*hf + ((iqs & 15) >> 2);
++    const float d = __half2float(*(const half *) (bq + 208));
++    const int b = 8*e + 4*hf + qtr;
++    const int2 u0 = *(const int2 *) &uq[8*b + (iqs & 7)], u1 = *(const int2 *) &uq[8*(b + 2) + (iqs & 7)];
++    const float2 d8 = ud[4*e + 2*hf + qtr];
++    int s0 = __dp4a((int) ((vl0 & 0x0F0F0F0F) | ((vh0 << 4) & 0x30303030)), u0.x, 0);
++    s0 = __dp4a((int) 0xE0E0E0E0, u0.x, s0);
++    s0 = __dp4a((int) ((vl1 & 0x0F0F0F0F) | ((vh1 << 4) & 0x30303030)), u0.y, s0);
++    s0 = __dp4a((int) 0xE0E0E0E0, u0.y, s0);
++    int s1 = __dp4a((int) (((vl0 >> 4) & 0x0F0F0F0F) | (vh0 & 0x30303030)), u1.x, 0);
++    s1 = __dp4a((int) 0xE0E0E0E0, u1.x, s1);
++    s1 = __dp4a((int) (((vl1 >> 4) & 0x0F0F0F0F) | (vh1 & 0x30303030)), u1.y, s1);
++    s1 = __dp4a((int) 0xE0E0E0E0, u1.y, s1);
++    float f = 0.0f;
++    f += d8.x * (s0 * (int) sc[0]);
++    f += d8.y * (s1 * (int) sc[4]);
++    t += d*f;
++#endif
++}
++
++__launch_bounds__(8*32, 1)
++static __global__ void mul_mat_vec_q6_K_staged(
++        const void * x, const block_q8_1 * y, float * dst, const int nb, const int stride_row, const int nrows) {
++    constexpr int W = 8, CH = 16; // rows per block, Q6_K blocks of input staged at a time
++    __shared__ __align__(16) int   uq[CH*64];
++    __shared__ __align__(16) float ud[CH*8];
++    __shared__ __align__(16) uint4 xs[W][28];
++    const int lane = threadIdx.x, w = threadIdx.y, tid = w*32 + lane, row = blockIdx.x*W + w;
++    const bool on = row < nrows;
++    float t0 = 0.0f, t1 = 0.0f;
++    const size_t rb = (size_t) row*stride_row*sizeof(block_q6_K), len = (size_t) nb*sizeof(block_q6_K);
++    size_t a = (size_t) x + rb;
++    const size_t ae = a + len;
++    uint4 v = make_uint4(0, 0, 0, 0);
++    const auto fetch = [&]() {
++        const size_t q = (a & ~(size_t) 15) + lane*16;
++        if (on && lane < 28 && q < ae) v = *(const uint4 *) q;
++    };
++    fetch();
++    for (int c = 0; c < nb; c += CH) {
++        const int n = min(CH, nb - c);
++        if (c) __syncthreads();
++        const int * yi = (const int *) &y[c*8];
++        for (int i = tid; i < n*72; i += W*32) { // a q8_1 block is one int of scales and 8 ints of numbers
++            const int z = yi[i], b = i/9, r = i - 9*b;
++            if (r) uq[b*8 + r - 1] = z;
++            else   ud[(b & ~7) + ((b & 4) | ((b & 1) << 1) | ((b >> 1) & 1))] = __low2float(*(const half2 *) &z);
++        }
++        __syncthreads();
++        if (!on) continue;
++        for (int k = 0; k < n; k += 2) {
++            const int off = (int) (a & 15);
++            if (lane < 28) xs[w][lane] = v;
++            a += 2*sizeof(block_q6_K);
++            fetch();
++            asm volatile("" ::: "memory"); // the warp's own writes first, then its reads
++            if (lane < 16 || k + 1 < n) {
++                const int * uk = &uq[k*64]; const float2 * dk = (const float2 *) &ud[k*8];
++                if (((c + k) >> 1) & 1) q6k_staged_pair(t1, xs[w], off, lane, uk, dk);
++                else                    q6k_staged_pair(t0, xs[w], off, lane, uk, dk);
++            }
++        }
++    }
++    if (!on) return;
++    const float sum = warp_reduce_sum<32, true>(t0 + t1);
++    if (lane == 0) dst[row] = sum;
++}
++
++// ---- Q4_K: a block is 144 bytes, so 16-byte reads always line up ----
++
++struct q4k_staged_in { int4 u; float4 r; }; // what one lane needs of the input for one block: 2 x 8 numbers; scale and sum of both halves
++
++static __device__ __forceinline__ void q4k_staged_lane(float & t, const uint4 * blk, const int l, const q4k_staged_in * in) {
++#if __CUDA_ARCH__ >= 610
++    const int p = l >> 2, l4 = l & 3, jm = 16*(p & 1);
++    const uint4 h = blk[0]; // super-block scales, then 12 bytes of 6-bit scales and mins
++    const int * q = (const int *) &blk[1 + 2*p];
++    const int v0 = q[l4], v1 = q[4 + l4];
++    const uint32_t s0 = (h.y >> jm) & 0xFFFF, s2 = (h.z >> jm) & 0xFFFF, s4 = (h.w >> jm) & 0xFFFF;
++    uint32_t a0, a1; // two scales, two mins
++    if (p >= 2) { a0 = (s4 & 0x0f0f) | ((s0 & 0xc0c0) >> 2); a1 = ((s4 >> 4) & 0x0f0f) | ((s2 & 0xc0c0) >> 2); }
++    else        { a0 = s0 & 0x3f3f;                          a1 = s2 & 0x3f3f; }
++    const int4 u = in->u; const float4 r = in->r;
++    const int d0 = __dp4a(v1 & 0x0F0F0F0F, u.y, __dp4a(v0 & 0x0F0F0F0F, u.x, 0));
++    const int d1 = __dp4a((v1 >> 4) & 0x0F0F0F0F, u.w, __dp4a((v0 >> 4) & 0x0F0F0F0F, u.z, 0));
++    float sd = 0.0f, sm = 0.0f;
++    sd += r.x * (d0 * (int) (a0 & 0xFF)); sm += r.x * (__float_as_int(r.y) * (int) (a1 & 0xFF));
++    sd += r.z * (d1 * (int) (a0 >> 8));   sm += r.z * (__float_as_int(r.w) * (int) (a1 >> 8));
++    const float2 dm = __half22float2(*(const half2 *) &h.x);
++    t += dm.x*sd - dm.y*sm;
++#endif
++}
++
++__launch_bounds__(8*32, 1)
++static __global__ void mul_mat_vec_q4_K_staged(
++        const void * x, const block_q8_1 * y, float * dst, const int nb, const int stride_row, const int nrows) {
++    constexpr int W = 8, CH = 32; // rows per block, Q4_K blocks of input staged at a time
++    __shared__ __align__(16) q4k_staged_in in[CH*16];
++    __shared__ __align__(16) uint4 xs[W][36]; // 4 weight blocks per warp
++    const int lane = threadIdx.x, w = threadIdx.y, tid = w*32 + lane, row = blockIdx.x*W + w;
++    const bool on = row < nrows;
++    float t0 = 0.0f, t1 = 0.0f;
++    const uint4 * a  = (const uint4 *) x  + (size_t) row*stride_row*9, * ae  = a  + nb*9;
++    uint4 v = make_uint4(0, 0, 0, 0), v2 = v;
++    const auto fetch = [&]() {
++        if (on && a + lane < ae) v = a[lane];
++        if (on && lane < 4 && a + 32 + lane < ae) v2 = a[32 + lane];
++    };
++    fetch();
++    for (int c = 0; c < nb; c += CH) {
++        const int n = min(CH, nb - c);
++        if (c) __syncthreads();
++        for (int i = tid; i < n*16; i += W*32) {
++            const int l4 = i & 3;
++            const int * b0 = (const int *) &y[(c*16 + (i & ~3))/2], * b1 = b0 + 9; // two q8_1 blocks of one int of scales and 8 ints of numbers
++            const int4 u = make_int4(b0[1 + l4], b0[5 + l4], b1[1 + l4], b1[5 + l4]);
++            in[i].u = u;
++            in[i].r = make_float4(__low2float(*(const half2 *) b0), __int_as_float(ggml_cuda_dp4a(0x01010101, u.y, ggml_cuda_dp4a(0x01010101, u.x, 0))),
++                                  __low2float(*(const half2 *) b1), __int_as_float(ggml_cuda_dp4a(0x01010101, u.w, ggml_cuda_dp4a(0x01010101, u.z, 0))));
++        }
++        __syncthreads();
++        if (!on) continue;
++        for (int k = 0; k < n; k += 4) {
++            xs[w][lane] = v; if (lane < 4) xs[w][32 + lane] = v2;
++            a += 36;
++            fetch();
++            asm volatile("" ::: "memory"); // the warp's own writes first, then its reads
++#pragma unroll
++            for (int f = 0; f < 4; f += 2) {
++                const int e = k + f + (lane >> 4);
++                if (e >= n) continue;
++                const int b = 9*(f + (lane >> 4)), l = lane & 15; const q4k_staged_in * ip = &in[e*16 + l];
++                if (((c + k + f) >> 1) & 1) q4k_staged_lane(t1, &xs[w][b], l, ip);
++                else                        q4k_staged_lane(t0, &xs[w][b], l, ip);
++            }
++        }
++    }
++    if (!on) return;
++    const float sum = warp_reduce_sum<32, true>(t0 + t1);
++    if (lane == 0) dst[row] = sum;
++}
+diff --git a/ggml/src/ggml-cuda/mmvq.cu b/ggml/src/ggml-cuda/mmvq.cu
+index 35f3213..6996bfd 100644
+--- a/ggml/src/ggml-cuda/mmvq.cu
++++ b/ggml/src/ggml-cuda/mmvq.cu
+@@ -2,6 +2,7 @@
+ #include "quantize.cuh"
+ #include "unary.cuh"
+ #include "vecdotq.cuh"
++#include "mmvq-staged.cuh"
+ 
+ #include <atomic>
+ #include <cstdint>
+@@ -2092,6 +2093,19 @@ static void mul_mat_vec_q_switch_ncols_dst(
+         return;
+     }
+ 
++    if constexpr (type == GGML_TYPE_Q6_K || type == GGML_TYPE_Q4_K) {
++        static const bool staged = getenv("GGML_CUDA_STAGED_MATVEC") != nullptr;
++        const bool no_fusion = fusion.gate == nullptr && fusion.x_bias == nullptr && fusion.gate_bias == nullptr && fusion.x_scale == nullptr && fusion.gate_scale == nullptr && fusion.shared_up == nullptr;
++        // Q4_K: 16-byte reads need aligned rows, and narrow matrices are faster with the stock kernel
++        const bool fits = type == GGML_TYPE_Q6_K ? !should_use_small_k(1) : (ncols_x > 2048 && ((uintptr_t) vx & 15) == 0);
++        if (staged && fits && ncols_dst == 1 && cc >= GGML_CUDA_CC_DP4A && cc < GGML_CUDA_CC_VOLTA && no_fusion && !has_ids && nchannels_dst == 1 && nsamples_dst == 1) {
++            const ggml_cuda_kernel_launch_params lp = ggml_cuda_kernel_launch_params(dim3((nrows_x + 7)/8), dim3(32, 8), 0, stream);
++            ggml_cuda_kernel_launch(type == GGML_TYPE_Q6_K ? mul_mat_vec_q6_K_staged : mul_mat_vec_q4_K_staged, lp,
++                vx, (const block_q8_1 *) vy, dst, ncols_x/QK_K, stride_row_x, nrows_x);
++            return;
++        }
++    }
++
+ #if defined(GGML_USE_HIP)
+     // GGML_HIP_MMVQ_RDNA2_LEGACY=1: one row per block at 2-8 columns on RDNA2 as before, through the small-K shape
+     // (RDNA never picks it otherwise); a row's sum does not depend on the rows per block
+diff --git a/tests/test-backend-ops.cpp b/tests/test-backend-ops.cpp
+index 8293351..f72ed20 100644
+--- a/tests/test-backend-ops.cpp
++++ b/tests/test-backend-ops.cpp
+@@ -22054,6 +22054,15 @@ static std::vector<std::unique_ptr<test_case>> make_test_cases_eval() {
+         }
+     }
+ 
++    // Single-column MMVQ with the row lengths of real models, full and partial thread blocks
++    for (ggml_type type_a : { GGML_TYPE_Q4_K, GGML_TYPE_Q6_K }) {
++        for (int k : { 1280, 2304, 2816, 3840, 4096, 5120, 8448, 15360 }) {
++            for (int m : { 7, 8, 9, 64, 1000, 3840 }) {
++                test_cases.emplace_back(new test_mul_mat(type_a, GGML_TYPE_F32, m, 1, k, { 1, 1 }, { 1, 1 }));
++            }
++        }
++    }
++
+     return test_cases;
+ }
+ #ifdef _MSC_VER
