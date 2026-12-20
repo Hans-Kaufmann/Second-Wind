@@ -47,7 +47,7 @@ Speeds vary from run to run. **We kept the lower values:** for Second.Wind this 
 <br>
 
 - **llama.cpp** is b13448, unchanged, with CUDA. Others have [measured its Vulkan version faster](https://github.com/ggml-org/llama.cpp/issues/34604) at writing than CUDA on a GTX 1080 Ti. We could not test that here, because WSL2 has no Vulkan for these cards.
-- **\*** llama.cpp b13448 stops on GTX 10 cards with these two models. We measured it with a workaround that costs about 6 %. The [results](docs/results.md#every-mode-before-patch-5) have the details.
+- **\*** llama.cpp b13448 stops on GTX 10 cards with these two models. We measured it with a workaround that costs about 6 %. A fix was merged into llama.cpp on 20 December 2026, after b13448. The [results](docs/results.md#every-mode-before-patch-5) have the details.
 - **Unsloth** is the engine of their app, b13171-mix-ed41b12, in their version for older cards. It is built on llama.cpp. It does not know Relic yet.
 - **Second.Wind** is llama.cpp b13448 with the patches below.
 - Same files, same commands, same cards. 20 GiB of the Qwen is a lookup table that stays off the cards.
@@ -59,7 +59,7 @@ With an MTP helper file, or with several chats at once:
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="images/speed-dark.svg">
-    <img src="images/speed-light.svg" alt="Gemma 4 12B Q6_K, tokens per second, llama.cpp on one card against Second.Wind on two cards. Plain chat 24.5 and 40.4, with the helper file 35 and 46 for text, 55 and 73 for code, four chats at once 72 and 97." width="760">
+    <img src="images/speed-light.svg" alt="Gemma 4 12B Q6_K, tokens per second, llama.cpp on one card against Second.Wind on two cards. Plain chat 24.8 and 40.5, with the helper file 36 and 47 for text, 56 and 76 for code, four chats at once 73 and 100." width="760">
   </picture>
 </p>
 
@@ -93,7 +93,7 @@ git clone --depth 1 --branch b13448 https://github.com/ggml-org/llama.cpp
 cd llama.cpp
 git apply /path/to/this/repo/patches/*.patch
 cmake -B build -DCMAKE_BUILD_TYPE=Release -DGGML_CUDA=ON -DCMAKE_CUDA_ARCHITECTURES=61
-cmake --build build -j --target llama-server llama-bench llama-perplexity
+cmake --build build -j 8 --target llama-server llama-bench llama-perplexity
 ```
 
 Then start it with everything on:
@@ -132,9 +132,9 @@ Yes, as far as we could test it. With patches 2, 3 and 5 the most likely next to
 - **The new calculation on its own:** identical to the last bit, for 118 matrix shapes in each of the two formats.
 - **Text:** three questions in four modes gave the same text with and without patches 2 and 3, and on two cards also with and without patch 5.
 - **llama.cpp's own tests:** `test-backend-allreduce` 162 of 162. `test-llama-archs` with everything on: 1,674 cases passed, none failed, 714 skipped. `test-backend-ops` for matrix multiplication with the new calculation on: 3,055 of 3,055, including cases with the sizes of real models that patch 3 adds.
-- **Nine minutes of four chats at once** with patches 1 and 2: 348 chats, no errors.
+- **Thirteen minutes of four chats at once** with all five patches: 492 chats, no errors, no broken answers. Before that, nine minutes with patches 1 and 2: 348 chats, no errors.
 
-Splitting a model over two cards adds up numbers in a different order than one card does. So one card and two cards can word an answer differently, and so can the MTP helper file. That is also true without the patches. By default llama.cpp also shortens big sums to 16 bits when it sends them between the cards. `GGML_CUDA_AR_BF16_THRESHOLD=0` turns that off, and the comparisons above were made that way.
+Splitting a model over two cards adds up numbers in a different order than one card does. So one card and two cards can word an answer differently, and so can the MTP helper file. With several chats at once, the same question can also come back worded differently from one time to the next. All of this happens without the patches too, and the last one even on one card. By default llama.cpp also shortens big sums to 16 bits when it sends them between the cards. `GGML_CUDA_AR_BF16_THRESHOLD=0` turns that off, and the comparisons above were made that way.
 
 </details>
 
@@ -143,9 +143,9 @@ Splitting a model over two cards adds up numbers in a different order than one c
 > [!WARNING]
 > **One PC has seen this, yours hasn't.** Two 1080 Ti, Windows 11 with WSL2. Native Linux, Windows without WSL2 and other GTX 10 cards are not tested.
 
-- **These are not typical cards.** They are overclocked to about 2.0 GHz and very well cooled. Take the speeds as a best case, and look at the difference between one card and two.
+- **These are not typical cards.** Their graphics chips are overclocked to about 2.0 GHz and well cooled. Their memory ran at its usual 1276 MHz in all the tests. Take the speeds as a best case, and look at the difference between one card and two.
 - **On native Linux it may do nothing.** Starting a job on the card is slow under WSL2, and patch 2 is mostly about starting fewer of them.
-- **Nine minutes is the longest run.** The cards' memory use rose by 137 MB in that time. Where that stops is not known.
+- **Thirteen minutes is the longest run with all patches.** The cards' memory grew by about 70 MB in the first two minutes and then stayed flat. We stopped there because the warmer card had reached 87 C. Runs of hours are not tested.
 - **This is not a maintained fork.** It is five patches against one version.
 
 ## Standing on other people's shoulders
