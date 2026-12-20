@@ -6,7 +6,7 @@ set -u
 export LD_LIBRARY_PATH="$LLAMA_BIN:${LD_LIBRARY_PATH:-}"
 HERE=$(cd "$(dirname "$0")" && pwd); PORT=${PORT:-11557}; TMP=$(mktemp -d); P=
 trap '[ -n "$P" ] && kill "$P" 2> /dev/null; rm -rf "$TMP"' EXIT
-GRAPHS=GGML_CUDA_GRAPHS_PASCAL=1; Q6K=GGML_CUDA_Q6K_STAGED=1; NOREUSE=LLAMA_GRAPH_REUSE_DISABLE=1; FIRST=CUDA_VISIBLE_DEVICES=0
+GRAPHS=GGML_CUDA_GRAPHS_PASCAL=1; STAGED=GGML_CUDA_STAGED_MATVEC=1; NOREUSE=LLAMA_GRAPH_REUSE_DISABLE=1; FIRST=CUDA_VISIBLE_DEVICES=0
 
 try() { # label, number of chats, environment variables, --, llama-server arguments
   local label=$1 chats=$2; shift 2; local e=(); while [ "$1" != -- ]; do e+=("$1"); shift; done; shift
@@ -19,7 +19,7 @@ ONE="-sm none -c 2304 -np 1"; TWO="-sm tensor -ts 1,1 -c 2304 -np 1"; FOUR="-c 3
 try "one card, stock"                        1 "$FIRST"          -- $ONE
 try "two cards, internal AllReduce"          1 A=1               -- $TWO
 try "two cards, + graphs"                    1 "$GRAPHS"         -- $TWO
-try "two cards, + graphs + Q6_K kernel"      1 "$GRAPHS" "$Q6K"  -- $TWO
+try "two cards, + graphs + new calculation"      1 "$GRAPHS" "$STAGED"  -- $TWO
 if [ -n "${DRAFT:-}" ]; then
   MTP="-md $DRAFT --spec-type draft-mtp --spec-draft-n-max 3 -ngld 99"
   try "one card, MTP"                        1 "$FIRST"          -- $ONE $MTP

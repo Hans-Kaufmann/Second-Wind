@@ -6,7 +6,7 @@ set -u
 : "${LLAMA_BIN:?set LLAMA_BIN to the folder with llama-bench}" "${MODEL:?set MODEL to a .gguf file}"
 PAUSE=${PAUSE:-5}; REPS=${REPS:-3}
 export LD_LIBRARY_PATH="$LLAMA_BIN:${LD_LIBRARY_PATH:-}"
-GRAPHS=GGML_CUDA_GRAPHS_PASCAL=1; Q6K=GGML_CUDA_Q6K_STAGED=1; GENERIC=GGML_CUDA_ALLREDUCE=none; FIRST=CUDA_VISIBLE_DEVICES=0
+GRAPHS=GGML_CUDA_GRAPHS_PASCAL=1; STAGED=GGML_CUDA_STAGED_MATVEC=1; GENERIC=GGML_CUDA_ALLREDUCE=none; FIRST=CUDA_VISIBLE_DEVICES=0
 
 run() { # label, environment variables, --, llama-bench arguments
   local label=$1; shift; local e=(); while [ "$1" != -- ]; do e+=("$1"); shift; done; shift
@@ -17,10 +17,10 @@ run() { # label, environment variables, --, llama-bench arguments
 printf "| %-46s | pp512 t/s | tg128 t/s |\n| --- | ---: | ---: |\n" mode
 run "one card, stock"                               "$FIRST"                 -- -sm none
 run "one card, graphs"                              "$FIRST" "$GRAPHS"       -- -sm none
-run "one card, graphs + Q6_K kernel"                "$FIRST" "$GRAPHS" "$Q6K" -- -sm none
+run "one card, graphs + new calculation"            "$FIRST" "$GRAPHS" "$STAGED" -- -sm none
 run "layer split, stock"                            A=1                      -- -sm layer -ts 1/1
 run "tensor split, generic AllReduce (stock)"       "$GENERIC"               -- -sm tensor -ts 1/1
 run "tensor split, generic AllReduce + graphs"      "$GENERIC" "$GRAPHS"     -- -sm tensor -ts 1/1
 run "tensor split, internal AllReduce"              A=1                      -- -sm tensor -ts 1/1
 run "tensor split, internal + graphs"               "$GRAPHS"                -- -sm tensor -ts 1/1
-run "tensor split, internal + graphs + Q6_K kernel" "$GRAPHS" "$Q6K"         -- -sm tensor -ts 1/1
+run "tensor split, internal + graphs + new calculation" "$GRAPHS" "$STAGED"         -- -sm tensor -ts 1/1

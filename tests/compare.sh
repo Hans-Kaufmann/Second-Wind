@@ -1,0 +1,37 @@
+#!/bin/bash
+# Before and after for any number of models: one line per model, ready to paste into a table.
+#   LLAMA_BIN=/path/to/build/bin ./compare.sh model1.gguf model2.gguf ...
+# "before" = the best that stock llama.cpp does with one chat, on one card or split by layers.
+# "after"  = both cards on every layer with all patches. A model that does not fit on one card shows "-" there.
+# PAUSE = seconds between runs (default 8), REPS = repetitions per run (default 3), EXTRA = more llama-bench arguments.
+set -u
+: "${LLAMA_BIN:?set LLAMA_BIN to the folder with llama-bench}"
+PAUSE=${PAUSE:-8}; REPS=${REPS:-3}
+export LD_LIBRARY_PATH="$LLAMA_BIN:${LD_LIBRARY_PATH:-}"
+PATCHED="GGML_CUDA_GRAPHS_PASCAL=1 GGML_CUDA_STAGED_MATVEC=1"
+
+run() { # model, environment variables, --, llama-bench arguments; prints "reading writing"
+  local model=$1; shift; local e=(); while [ "$1" != -- ]; do e+=("$1"); shift; done; shift
+  env "${e[@]}" "$LLAMA_BIN/llama-bench" -m "$model" -ngl 99 -p 512 -n 128 -r "$REPS" -t 4 -o jsonl ${EXTRA:-} "$@" 2> /dev/null | python3 -c '
+import json, sys
+r = {}
+for line in sys.stdin:
+    try: d = json.loads(line)
+    except ValueError: continue
+    r["p" if d["n_prompt"] else "w"] = d["avg_ts"]
+    r["name"] = "%s (%.1f GiB)" % (d["model_type"], d["model_size"] / 2**30)
+print("%s|%s|%s" % ("%.0f" % r["p"] if "p" in r else "-", "%.1f" % r["w"] if "w" in r else "-", r.get("name", "-")))'
+  sleep "$PAUSE"; }
+
+echo "| model | one card, stock | one card, patched | half the layers each, stock | both on every layer, stock | both on every layer, patched |"
+echo "| --- | ---: | ---: | ---: | ---: | ---: |"
+for m in "$@"; do
+  cells=(); name=-
+  for mode in "CUDA_VISIBLE_DEVICES=0 -- -sm none" "CUDA_VISIBLE_DEVICES=0 $PATCHED -- -sm none" "A=1 -- -sm layer -ts 1/1" \
+              "GGML_CUDA_ALLREDUCE=none -- -sm tensor -ts 1/1" "$PATCHED -- -sm tensor -ts 1/1"; do
+    # shellcheck disable=SC2086
+    IFS='|' read -r p w n <<< "$(run "$m" $mode)"
+    cells+=("$w (reads $p)"); [ "$n" != - ] && name=$n
+  done
+  printf "| %s" "$name"; printf " | %s" "${cells[@]}"; echo " |"
+done

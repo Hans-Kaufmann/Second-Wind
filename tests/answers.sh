@@ -7,7 +7,7 @@ set -u
 : "${LLAMA_BIN:?set LLAMA_BIN to the folder with llama-perplexity}" "${MODEL:?set MODEL to a .gguf file}" "${TEXT:?set TEXT to a text file}"
 export LD_LIBRARY_PATH="$LLAMA_BIN:${LD_LIBRARY_PATH:-}"
 TMP=$(mktemp -d); trap 'rm -rf "$TMP"' EXIT
-GRAPHS=GGML_CUDA_GRAPHS_PASCAL=1; Q6K=GGML_CUDA_Q6K_STAGED=1; FULL=GGML_CUDA_AR_BF16_THRESHOLD=0; FIRST=CUDA_VISIBLE_DEVICES=0
+GRAPHS=GGML_CUDA_GRAPHS_PASCAL=1; STAGED=GGML_CUDA_STAGED_MATVEC=1; FULL=GGML_CUDA_AR_BF16_THRESHOLD=0; FIRST=CUDA_VISIBLE_DEVICES=0
 
 k() { # label, environment variables, --, llama-perplexity arguments
   local label=$1; shift; local e=(); while [ "$1" != -- ]; do e+=("$1"); shift; done; shift
@@ -16,7 +16,7 @@ k() { # label, environment variables, --, llama-perplexity arguments
 
 k "one card, stock (reference)"               "$FIRST"                 -- -sm none --kl-divergence-base "$TMP/one"
 k "one card, graphs"                          "$FIRST" "$GRAPHS"       -- -sm none --kl-divergence --kl-divergence-base "$TMP/one"
-k "one card, graphs + Q6_K kernel"            "$FIRST" "$GRAPHS" "$Q6K" -- -sm none --kl-divergence --kl-divergence-base "$TMP/one"
+k "one card, graphs + new calculation"        "$FIRST" "$GRAPHS" "$STAGED" -- -sm none --kl-divergence --kl-divergence-base "$TMP/one"
 k "tensor split, internal (reference)"        "$FULL"                  -- -sm tensor -ts 1,1 --kl-divergence-base "$TMP/two"
 k "tensor split, graphs"                      "$FULL" "$GRAPHS"        -- -sm tensor -ts 1,1 --kl-divergence --kl-divergence-base "$TMP/two"
-k "tensor split, graphs + Q6_K kernel"        "$FULL" "$GRAPHS" "$Q6K" -- -sm tensor -ts 1,1 --kl-divergence --kl-divergence-base "$TMP/two"
+k "tensor split, graphs + new calculation"    "$FULL" "$GRAPHS" "$STAGED" -- -sm tensor -ts 1,1 --kl-divergence --kl-divergence-base "$TMP/two"

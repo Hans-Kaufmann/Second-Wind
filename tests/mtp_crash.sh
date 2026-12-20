@@ -1,11 +1,12 @@
 #!/bin/bash
-# Shows a crash that is already in stock llama.cpp b13448: -sm tensor with an MTP draft model stops at fattn.cu:1111 on the
-# second chat. Not using graph reuse avoids it, and so does patch 2 (CUDA graphs).
+# A crash that is in stock llama.cpp b13448: -sm tensor with an MTP draft model stops at fattn.cu:1111 on the second chat.
+# With patch 4 all three lines say ok. Without it the first one stops; no graph reuse or patch 2 (CUDA graphs) avoid it.
 #   LLAMA_BIN=/path/to/build/bin MODEL=/path/to/model.gguf DRAFT=/path/to/mtp.gguf ./mtp_crash.sh
 set -u
 : "${LLAMA_BIN:?set LLAMA_BIN to the folder with llama-server}" "${MODEL:?set MODEL to a .gguf file}" "${DRAFT:?set DRAFT to the MTP .gguf file}"
 export LD_LIBRARY_PATH="$LLAMA_BIN:${LD_LIBRARY_PATH:-}"
-ulimit -c 0; exec 2> /dev/null # no core dumps, no shell messages about the crash we are looking for
+prlimit --core=1 --pid $$ # no core dumps: WSL2 writes 4 GB per crash, and "ulimit -c 0" does not stop it
+exec 2> /dev/null        # no shell messages about the crash we are looking for
 PORT=${PORT:-11558}; TMP=$(mktemp -d); P=
 trap '[ -n "$P" ] && kill "$P" 2> /dev/null; rm -rf "$TMP"' EXIT
 ask() { curl -sf -m 60 "http://127.0.0.1:$PORT/v1/chat/completions" -H 'Content-Type: application/json' \
@@ -20,6 +21,6 @@ try() {
     else sleep 1; printf " STOPPED (%s)" "$(grep -oE '[a-z-]+\.cu[a-z]*:[0-9]+' "$TMP/log" | head -1)"; fi
     kill "$P" 2> /dev/null; wait "$P" 2> /dev/null; P=; sleep 1
   done; echo; }
-try "stock behaviour"                GGML_CUDA_ALLREDUCE=none
+try "default"                        GGML_CUDA_ALLREDUCE=none
 try "stock, no graph reuse"          GGML_CUDA_ALLREDUCE=none LLAMA_GRAPH_REUSE_DISABLE=1
 try "with CUDA graphs (patch 2)"     GGML_CUDA_GRAPHS_PASCAL=1
