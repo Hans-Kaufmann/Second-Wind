@@ -1,32 +1,40 @@
 # Can the SLI bridge carry data?
 
-This whole project started with the wish to use the SLI HB bridge between two GTX 1080 Ti for something new. **Nothing in this repo uses the bridge.** This page is what we found by reading, not by testing. If you know more, please open an issue.
+This whole project started with the wish to use the SLI HB bridge between two GTX 1080 Ti for something new. **Nothing else in this repo uses the bridge.** This page is what we found by reading. The test at the end is written, but it has not run on real cards yet. If you know more, please open an issue.
 
 ## Short answer
 
-Going by what NVIDIA has published, a card can pass on a picture that comes over the bridge, but there is no command to save it.
+- **The fast part, probably not.** The bridge carries the second card's finished picture to the first card. We have found no command that saves what arrives.
+- **The slow part, probably yes.** Next to the picture there are a few single wires, and software can set such a wire on one card and read it on the other. NVIDIA's own driver does exactly that to find out if a bridge is there.
 
-## What we found
+## The picture
 
-- **The bridge is part of the display hardware.** NVIDIA's open driver calls it a video link. CUDA has no access to it.
-- **No way to save a picture.** Pascal's published list of display commands ([cl987d.h](https://github.com/NVIDIA/open-gpu-doc/blob/master/classes/display/cl987d.h)) has nothing that writes an incoming or outgoing picture to memory.
+- **The bridge belongs to the display hardware.** NVIDIA's open driver calls it a video link. CUDA has no access to it.
+- **It carries finished pictures.** NVIDIA [says so](https://developer.nvidia.com/blog/nvidia-turing-architecture-in-depth/): the bridge lets a second GPU "transfer its final rendered frame output to the primary GPU". Pascal uses two of these links at once.
+- **No way to save a picture.** Pascal's published list of display commands ([cl987d.h](https://github.com/NVIDIA/open-gpu-doc/blob/master/classes/display/cl987d.h)) has nothing that writes an incoming picture to memory.
 - **Pictures seem to go straight through.** An NVIDIA patent ([US7796135](https://patents.google.com/patent/US7796135B1/en)) describes the pixels of the second card as "external" ones. A switch picks them, line by line, right where the picture leaves for the monitor. It was filed in 2004 and allows for other ways, so it does not prove how Pascal does it.
-- **The commands around it have names, but no content.** The open driver names calls to list and switch video links (`NV0000_CTRL_CMD_GPU_GET_VIDEO_LINKS`, `NV0080_CTRL_CMD_GPU_SET_VIDLINK`), but the code behind them is left out.
 
-## The one thing that can be saved
+## The single wires
 
-The display unit can write a checksum (CRC) of every picture into the card's memory. NVIDIA [documents this](https://nvidia.github.io/open-gpu-doc/Display-CRC/display-crc.txt) for Fermi to Pascal, and their open driver source has a call that reads it (`NVKMS_IOCTL_QUERY_DPY_CRC32`).
+To find a bridge, NVIDIA's open driver sets a wire to 1 on one card and reads it on the other, then to 0, and then the same in the other direction. It is in [kern_disp_0400.c](https://github.com/NVIDIA/open-gpu-kernel-modules/blob/main/src/nvidia/src/kernel/gpu/disp/arch/v04/kern_disp_0400.c), with the comment "Toggle GPIO on parent, and read from child". So a bit goes over the bridge and is read back, without any picture.
 
-That suggests an experiment:
+That code is for the generation after Pascal. But the pieces exist for the GTX 1080 Ti too:
 
-1. One card shows a picture we choose.
-2. The picture crosses the bridge and leaves through the other card.
-3. The other card reads its own checksum. If it follows our picture, data went over the bridge and ended up in the other card's memory.
+- NVIDIA's [list of wires in the card's BIOS](https://nvidia.github.io/open-gpu-doc/DCB/DCB-4.x-Specification.html) has number 64, "SLI Raster Sync A: This signal is carried across the SLI bus", and a few more for SLI.
+- The free Linux driver nouveau can [set and read such wires](https://github.com/torvalds/linux/blob/master/drivers/gpu/drm/nouveau/nvkm/subdev/gpio/gf119.c), and uses the same two functions for the GP102.
 
-It could fail, because we do not know if the checksum is taken before or after the two pictures join. **We have not tried it.** It needs native Linux with SLI on and a small program.
+[`tests/bridge`](../tests/bridge) does NVIDIA's check on two GP102 cards and then sends a sentence. **It has only run on two simulated cards.** It needs native Linux, root, and cards that no driver is using. It would be slow, because the processor switches the wire bit by bit.
+
+## The checksum
+
+The display unit can write a checksum (CRC) of every picture into the card's memory. NVIDIA [documents this](https://nvidia.github.io/open-gpu-doc/Display-CRC/display-crc.txt) for Fermi to Pascal. It can be taken at different points, among them before the picture is prepared for the cable (RG) and after (SOR). So one card could show a chosen picture while the other one watches both checksums. If only the later one follows, the picture joined in between. We have not tried it.
 
 ## Would it be useful?
 
-Not for speed. A checksum is 4 bytes per picture, so a few hundred bytes per second on a normal screen. These cards already read each other's memory directly over PCIe at about 10 GB/s. For pictures, an HB bridge should reach about 3 GB/s.
+Not for speed. These cards already read each other's memory directly over PCIe at about 10 GB/s, and an HB bridge should reach about 3 GB/s with pictures. The single wires are far slower still.
 
-It would show that data can be sent over an SLI bridge and read back. We have not found anybody who has done that.
+It would show that software can send its own data over an SLI bridge and read it back. Apart from the driver's own check, we have not found anybody who has published that.
+
+## Thanks
+
+Three AI research reports (Gemini, Grok and GPT) were used to look for sources, and everything on this page was then checked at the source. Grok's pointed us to NVIDIA's driver code. The contacts of the bridge were measured in 2016 by [der8auer](https://www.youtube.com/watch?v=dqTv5fDokBI): 20 of 26 go straight from card to card, and there is no chip on it.

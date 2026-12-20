@@ -13,11 +13,65 @@ All numbers are tokens per second, measured on 20 December 2026 on one PC, after
 | Board | ASUS X99-A |
 | Memory | 64 GB DDR4-2400 in eight 8 GB sticks (four channels), of which WSL2 may use 32 GB |
 | System | Windows 11, WSL2 with Ubuntu 22.04, NVIDIA driver 582.78 |
+| Running beside it | headless for most of the tests and as little as possible in the background, apart from an idle game server in WSL2 |
+| Power usage | Yes ([how much](#power)) |
 | Built with | CUDA 12.8, GCC 11.4, without NCCL |
 | llama.cpp | b13448 (3ea58b1) with the patches |
-| Model | Gemma 4 12B, Q6_K (9.1 GiB), and its MTP helper file |
+| Model | Gemma 4 12B, Q6_K (9.1 GiB), and its MTP helper file, unless it says otherwise |
 
 "graphs" is patch 2, "Q6_K" is patch 3. "Generic" is the way GTX 10 cards add up the two halves today, "internal" is patch 1.
+
+## Seven models
+
+`tests/compare.sh`, 512 tokens read and 128 written, 5 repetitions (3 for Qwen). Writing speed in tokens per second, reading speed in brackets. **Bold** is the fastest way to write for each model.
+
+| model | GiB | one card, stock | one card, patched | half the layers each, stock | both on every layer, stock | both on every layer, patched | gain |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Q3.5 4B Q6_K | 3.2 | 62.2 (1660) | **74.9** (1611) | 47.8 (1617) | 10.1 (1656) | 56.4 (2612) | x 1.2 |
+| Gemma 4 12B Q4_0 | 6.5 | 32.6 (872) | 37.0 (869) | 31.6 (862) | 7.4 (724) | **42.8** (1215) | x 1.3 |
+| Gemma 4 12B Q4_K_M | 6.9 | 29.4 (675) | 36.5 (672) | 27.4 (633) | 7.5 (640) | **44.9** (1017) | x 1.5 |
+| Gemma 4 12B Q6_K | 9.1 | 23.6 (616) | 30.6 (613) | 23.5 (617) | 7.5 (615) | **40.5** (955) | x 1.7 |
+| Hermes 4 14B Q6_K | 11.3 | does not fit | does not fit | 21.0 \* (544) | 9.7 (599) | **43.0** (908) | x 2.0 |
+| Relic-Y2K 20B Q4_K_M | 13.9 | does not fit | does not fit | 17.3 \* (474) | 7.3 (502) | **30.6** (660) | x 1.8 |
+| Qwen4 35B-A3B Q4_K_S | 39.5 | 5.9 (56) | 7.1 (56) | 14.9 (201) | 5.0 (205) | **35.6** (220) | x 2.4 |
+
+"Gain" compares the fastest patched way with the fastest stock way, whichever that is.
+
+- **Small models do not need the second card.** The 4B model writes fastest on one card with patch 3. Sharing only helps it to read.
+- **The bigger the model, the more sharing helps,** because stock llama.cpp can only let the two cards take turns.
+- **\* Stock llama.cpp b13448 crashes here** with `too many resources requested for launch`. This happens on GTX 10 cards with models wider than 4,096 numbers. It was already reported by others ([#34949](https://github.com/ggml-org/llama.cpp/issues/34949), [#35175](https://github.com/ggml-org/llama.cpp/issues/35175)), with fixes proposed ([#34667](https://github.com/ggml-org/llama.cpp/pull/34667), [#35224](https://github.com/ggml-org/llama.cpp/pull/35224)). We measured it with `GGML_CUDA_DISABLE_FUSION=1`, which avoids the crash. That costs a little: Gemma Q6_K went from 23.3 to 21.8 with it.
+- **Qwen4 is different.** 20.3 GiB of it is a lookup table that stays off the cards. It was read from the SSD when needed (`--load-mode mmap --lazy-mode on -ot per_layer_token_embd=CPU`, as Unsloth recommends), through the Windows drive that WSL2 sees. That is probably why it reads so slowly. On one card, llama.cpp moved most of the model to the processor.
+- The Qwen file was converted from a 6-bit version, only to compare speeds.
+- **How steady the numbers are:** most repeat within a few percent. Sharing every layer varies more, because two cards that wait for each other notice every interruption. Where the same test was run more than once that night, the first pass and the later runs were mostly a little faster, for stock llama.cpp too. The table keeps the clean run.
+
+## Unsloth's engine
+
+The engine of Unsloth's app, b13171-mix-ed41b12, in their version for older cards. It is built on llama.cpp and was run in the same place with the same commands. Writing speed in tokens per second, reading speed in brackets.
+
+| model | one card | half the layers each | both on every layer |
+| --- | ---: | ---: | ---: |
+| Q3.5 4B Q6_K | 62.4 (1735) | 55.7 (1712) | 11.2 (1680) |
+| Gemma 4 12B Q4_0 | 31.4 (879) | 31.0 (871) | 8.4 (740) |
+| Gemma 4 12B Q4_K_M | 30.6 (694) | 28.4 (689) | 8.2 (658) |
+| Gemma 4 12B Q6_K | 26.1 (638) | 23.9 (634) | 8.1 (637) |
+| Hermes 4 14B Q6_K | does not fit | 21.8 (544) | 10.3 (619) |
+| Relic-Y2K 20B Q4_K_M | does not know this model |  |  |
+| Qwen4 35B-A3B Q4_K_S | not tried | 20.5 (156) | 5.4 (225) |
+
+### Unsloth's engine with our patches
+
+Patches 1, 2 and 4 go into their source as they are, patch 3 had to be adapted. `patches/unsloth` has all of it as one file. On one card the two gains add up. On two cards the versions took turns, four runs each:
+
+| model | one card, with the patches | both cards, Second.Wind | both cards, Unsloth with the patches |
+| --- | ---: | --- | --- |
+| Q3.5 4B Q6_K | 77.6 | 64.0 (67.4, 68.2, 66.4, 54.0) | 89.5 (90.7, 90.5, 88.8, 87.9) |
+| Gemma 4 12B Q4_0 | 38.4 | 46.8 (44.8, 45.9, 48.4, 48.1) | 48.9 (49.4, 49.1, 51.0, 46.2) |
+| Gemma 4 12B Q4_K_M | 39.2 | 45.2 (47.2, 45.0, 45.5, 43.1) | 48.5 (49.5, 48.2, 48.1, 48.3) |
+| Gemma 4 12B Q6_K | 31.8 | 41.6 (40.7, 41.3, 42.2, 42.3) | 43.1 (43.1, 43.2, 43.0, 42.9) |
+
+Hermes gave 44.5 and Qwen 35.2 on two cards, in one run each. We do not know yet which part of Unsloth's engine makes the difference, or why it is so large for the smallest model. Their answers stay the same with and without the patches (mean KLD 0.000000, same top token in 100 %), and the MTP helper file works.
+
+Unsloth's engine can also let the cards write straight into each other's memory when they add up their halves. It was only written for newer cards. The patch opens it for GTX 10, where it passes their own check of every number. It was not faster here, with 35.5 against 36.5 us for 32 KiB, and it stays off unless it is.
 
 ## llama-bench
 
@@ -100,4 +154,26 @@ The last row varied with the memory clock, which was raised during the night. Fo
 
 ## Power
 
-About 270 W for a card working alone, about 200 W each when both share every layer, because they spend part of the time waiting for each other. The limit is 300 W.
+Recorded with HWiNFO, one reading per second, during the run over several models. Only the seconds in which the cards were writing are counted. The processor's number comes from the sensor on the ASUS board. Memory, drives, fans and the losses in the power supply are not included.
+
+| Gemma 4 12B, Q6_K | tokens per second | first card | second card | processor | together | energy per token |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| one card, stock | 23.6 | 247 W | 77 W | 85 W | 409 W | 17.3 J |
+| one card, patched | 30.6 | 288 W | 77 W | 87 W | 452 W | 14.8 J |
+| half the layers each, stock | 23.5 | 152 W | 169 W | 83 W | 404 W | 17.2 J |
+| both on every layer, stock | 7.5 | 109 W | 105 W | 84 W | 298 W | 39.7 J |
+| both on every layer, patched | 40.5 | 224 W | 224 W | 84 W | 532 W | 13.1 J |
+
+| Gemma 4 12B, Q4_K_M | tokens per second | first card | second card | processor | together | energy per token |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| one card, stock | 29.4 | 252 W | 77 W | 81 W | 410 W | 13.9 J |
+| one card, patched | 36.5 | 276 W | 75 W | 83 W | 434 W | 11.9 J |
+| half the layers each, stock | 27.4 | 157 W | 171 W | 85 W | 413 W | 15.1 J |
+| both on every layer, stock | 7.5 | 103 W | 100 W | 85 W | 288 W | 38.4 J |
+| both on every layer, patched | 44.9 | 208 W | 204 W | 86 W | 498 W | 11.1 J |
+
+Sharing every layer draws more power, but it is done so much sooner that a token costs about a fifth to a quarter less than on one card with stock llama.cpp.
+
+That comparison includes the card with nothing to do, which still takes about 75 W here because its clocks are locked. Without the lock each card idles at about 60 W on this PC, with SLI switched on. Sharing would then still need the least energy per token, but only just: 13.1 against 14.2 J for Q6_K, and 11.1 against 11.5 J for one card with the patches and Q4_K_M. If your second card idles well below that, one card with the patches may be the cheaper way.
+
+The processor hardly notices the difference. It takes about 82 W when no test is running, and 83 W on average during the tests, with a short peak of 124 W. The highest value of the night, 148 W, came from compiling the code.
