@@ -7,12 +7,14 @@ All numbers are tokens per second, measured on 20 December 2026 on one PC, after
 | | |
 | --- | --- |
 | Cards | 2x EVGA GTX 1080 Ti (one SC, one SC2), each on PCIe 3.0 x16, with an SLI HB bridge fitted and SLI switched on in the driver (the bridge carries none of this data) |
-| Clocks | overclocked, locked at about 2.0 GHz, memory slightly above stock |
+| Clocks | overclocked, locked at about 2.0 GHz, memory at 1400 MHz on both cards (stock is 1376; `nvidia-smi` shows it as 5602 MHz) |
 | Cooling | phase-change thermal pads and thermal putty, good airflow |
-| Processor | Xeon E5-2690 v4, 64 GB of memory |
+| Processor | Intel Xeon E5-2690 v4, 14 cores |
+| Board | ASUS X99-A |
+| Memory | 64 GB DDR4-2400 in eight 8 GB sticks (four channels), of which WSL2 may use 32 GB |
 | System | Windows 11, WSL2 with Ubuntu 22.04, NVIDIA driver 582.78 |
 | Built with | CUDA 12.8, GCC 11.4, without NCCL |
-| llama.cpp | b13448 (3ea58b1) with the three patches |
+| llama.cpp | b13448 (3ea58b1) with the patches |
 | Model | Gemma 4 12B, Q6_K (9.1 GiB), and its MTP helper file |
 
 "graphs" is patch 2, "Q6_K" is patch 3. "Generic" is the way GTX 10 cards add up the two halves today, "internal" is patch 1.
