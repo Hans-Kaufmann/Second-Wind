@@ -1,12 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 340" width="1280" height="340" role="img" aria-label="Second Wind">
 <style>
 .spin{animation:spin 3s linear infinite}
-.wind{stroke-dasharray:60 240;animation:wind 3.2s linear infinite}
+.wind{stroke-dasharray:80 220;animation:wind 3.2s linear infinite}
 .bolt{animation:bolt 4.5s ease-in-out infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 @keyframes wind{from{stroke-dashoffset:0}to{stroke-dashoffset:300}}
 @keyframes bolt{0%,86%,100%{opacity:.8}90%{opacity:1}93%{opacity:.35}96%{opacity:1}}
-@media (prefers-reduced-motion:reduce){.spin,.wind,.bolt{animation:none}.wind{stroke-dasharray:none;opacity:.25}}
+@media (prefers-reduced-motion:reduce){.spin,.wind,.bolt{animation:none}.wind{stroke-dasharray:none;opacity:.6}}
 </style>
 <defs>
 <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0c1017"/><stop offset="1" stop-color="#141c27"/></linearGradient>
@@ -14,7 +14,7 @@
 <linearGradient id="blade" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5a6675"/><stop offset="1" stop-color="#2f3844"/></linearGradient>
 </defs>
 <rect width="1280" height="340" rx="16" fill="url(#bg)"/>
-<path class="wind" style="animation-delay:-0s" d="M622 64 q24 -10 48 0 t48 0" fill="none" stroke="#338ced" stroke-width="2" stroke-linecap="round" opacity="0.55"/><path class="wind" style="animation-delay:-0.9s" d="M598 93 q30 -10 60 0 t60 0" fill="none" stroke="#338ced" stroke-width="2" stroke-linecap="round" opacity="0.55"/><path class="wind" style="animation-delay:-0.4s" d="M638 122 q20 -10 40 0 t40 0" fill="none" stroke="#338ced" stroke-width="2" stroke-linecap="round" opacity="0.55"/><path class="wind" style="animation-delay:-1.3s" d="M608 220 q27.5 -10 55 0 t55 0" fill="none" stroke="#338ced" stroke-width="2" stroke-linecap="round" opacity="0.55"/><path class="wind" style="animation-delay:-0.2s" d="M634 249 q21 -10 42 0 t42 0" fill="none" stroke="#338ced" stroke-width="2" stroke-linecap="round" opacity="0.55"/><path class="wind" style="animation-delay:-0.7s" d="M598 278 q30 -10 60 0 t60 0" fill="none" stroke="#338ced" stroke-width="2" stroke-linecap="round" opacity="0.55"/>
+<path class="wind" style="animation-delay:-0s" d="M622 64 q24 -10 48 0 t48 0" fill="none" stroke="#a8672f" stroke-width="4" stroke-linecap="round" opacity="0.9"/><path class="wind" style="animation-delay:-0.9s" d="M598 93 q30 -10 60 0 t60 0" fill="none" stroke="#a8672f" stroke-width="4" stroke-linecap="round" opacity="0.9"/><path class="wind" style="animation-delay:-0.4s" d="M638 122 q20 -10 40 0 t40 0" fill="none" stroke="#a8672f" stroke-width="4" stroke-linecap="round" opacity="0.9"/><path class="wind" style="animation-delay:-1.3s" d="M608 220 q27.5 -10 55 0 t55 0" fill="none" stroke="#a8672f" stroke-width="4" stroke-linecap="round" opacity="0.9"/><path class="wind" style="animation-delay:-0.2s" d="M634 249 q21 -10 42 0 t42 0" fill="none" stroke="#a8672f" stroke-width="4" stroke-linecap="round" opacity="0.9"/><path class="wind" style="animation-delay:-0.7s" d="M598 278 q30 -10 60 0 t60 0" fill="none" stroke="#a8672f" stroke-width="4" stroke-linecap="round" opacity="0.9"/>
 <rect x="742" y="34" width="440" height="118" rx="12" fill="url(#shroud)" stroke="#414c5a" stroke-width="1.5"/>
 <path d="M935.6 35 h52.8 l-14 116 h-52.8 z" fill="#ffffff" opacity="0.035"/>
 <g transform="translate(845.4 93)">
@@ -47,7 +47,6 @@
 </g>
 <circle r="13.216" fill="#1a212b" stroke="#39424e" stroke-width="1.5"/>
 </g>
-<rect x="786" y="152" width="158.4" height="9" rx="1.5" fill="#b98b3a"/>
 <rect x="1186" y="28" width="9" height="136" rx="2" fill="#8b95a3"/>
 <rect x="742" y="190" width="440" height="118" rx="12" fill="url(#shroud)" stroke="#414c5a" stroke-width="1.5"/>
 <path d="M935.6 191 h52.8 l-14 116 h-52.8 z" fill="#ffffff" opacity="0.035"/>
@@ -81,9 +80,8 @@
 </g>
 <circle r="13.216" fill="#1a212b" stroke="#39424e" stroke-width="1.5"/>
 </g>
-<rect x="786" y="308" width="158.4" height="9" rx="1.5" fill="#b98b3a"/>
 <rect x="1186" y="184" width="9" height="136" rx="2" fill="#8b95a3"/>
-<g class="bolt" transform="translate(226.0 0)"><circle cx="736" cy="171.0" r="30" fill="#0c1017" stroke="#f2a600" stroke-width="2"/><path transform="translate(-9 0)" d="M745 145 l-15 27 h12 l-7 25 l22 -33 h-13 l9 -19z" fill="#f2a600"/></g>
+<g class="bolt" transform="translate(226.0 0)"><circle cx="736" cy="171.0" r="30" fill="#0c1017" stroke="#76b900" stroke-width="2"/><path transform="translate(-9 0)" d="M745 145 l-15 27 h12 l-7 25 l22 -33 h-13 l9 -19z" fill="#76b900"/></g>
 <g font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif">
 <text x="336" y="200" font-size="88" font-weight="800" letter-spacing="-2" text-anchor="middle" fill="#f4f7fb">Second Wind</text>
 </g>
