@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="images/banner.svg" alt="Second Wind: two GTX 1080 Ti, one chat" width="100%">
+  <img src="images/banner.svg" alt="Second Wind" width="100%">
 </p>
 
 <p align="center">
@@ -28,7 +28,9 @@
 There is no NVLink, and the SLI bridge is not used. The cards talk over PCIe, and the rest is software.
 
 > [!IMPORTANT]
-> **Claude, an AI by Anthropic, wrote the patches, the tests and these pages, and ran the measurements.** The owner of this repo has the cards, set the goal, and decided what to try and what to drop. The owner is not a programmer and cannot review the code, and nobody else has reviewed it either. Please read it before you trust it.
+> **Who did what.** This was my idea: I have two 1080 Ti that I look after a bit too well, and the second one was mostly just sitting there. I set the goal, picked the direction, and kept sending things back to be tested again. **Claude, an AI by Anthropic, wrote the code, the tests and these pages, and ran the measurements.**
+>
+> I do physics, not CUDA, so nobody who reads this kind of code for a living has checked it yet. Please do before you trust it.
 
 ## The three patches
 
