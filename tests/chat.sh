@@ -1,0 +1,32 @@
+#!/bin/bash
+# Real chats through llama-server: one chat, four at once, and with a draft model (MTP) if you have one.
+#   LLAMA_BIN=/path/to/build/bin MODEL=/path/to/model.gguf [DRAFT=/path/to/mtp.gguf] ./chat.sh
+set -u
+: "${LLAMA_BIN:?set LLAMA_BIN to the folder with llama-server}" "${MODEL:?set MODEL to a .gguf file}"
+export LD_LIBRARY_PATH="$LLAMA_BIN:${LD_LIBRARY_PATH:-}"
+HERE=$(cd "$(dirname "$0")" && pwd); PORT=${PORT:-11557}; TMP=$(mktemp -d); P=
+trap '[ -n "$P" ] && kill "$P" 2> /dev/null; rm -rf "$TMP"' EXIT
+GRAPHS=GGML_CUDA_GRAPHS_PASCAL=1; Q6K=GGML_CUDA_Q6K_STAGED=1; NOREUSE=LLAMA_GRAPH_REUSE_DISABLE=1; FIRST=CUDA_VISIBLE_DEVICES=0
+
+try() { # label, number of chats, environment variables, --, llama-server arguments
+  local label=$1 chats=$2; shift 2; local e=(); while [ "$1" != -- ]; do e+=("$1"); shift; done; shift
+  env "${e[@]}" "$LLAMA_BIN/llama-server" -m "$MODEL" --port "$PORT" -ngl 99 -fit off -t 4 -tb 4 "$@" > "$TMP/log" 2>&1 & P=$!
+  for _ in $(seq 240); do curl -sf "http://127.0.0.1:$PORT/health" > /dev/null && break; kill -0 "$P" 2> /dev/null || break; sleep 0.5; done
+  python3 "$HERE/chat.py" "$label" "$PORT" "$chats" 2> /dev/null || { echo "$label: stopped. $(grep -oE '[a-z-]+\.cu[a-z]*:[0-9]+: .{0,60}' "$TMP/log" | head -1)"; }
+  kill "$P" 2> /dev/null; wait "$P" 2> /dev/null; P=; sleep 3; }
+
+ONE="-sm none -c 2304 -np 1"; TWO="-sm tensor -ts 1,1 -c 2304 -np 1"; FOUR="-c 3072 -np 4 -kvu"
+try "one card, stock"                        1 "$FIRST"          -- $ONE
+try "two cards, internal AllReduce"          1 A=1               -- $TWO
+try "two cards, + graphs"                    1 "$GRAPHS"         -- $TWO
+try "two cards, + graphs + Q6_K kernel"      1 "$GRAPHS" "$Q6K"  -- $TWO
+if [ -n "${DRAFT:-}" ]; then
+  MTP="-md $DRAFT --spec-type draft-mtp --spec-draft-n-max 3 -ngld 99"
+  try "one card, MTP"                        1 "$FIRST"          -- $ONE $MTP
+  try "one card, MTP, graphs"                1 "$FIRST" "$GRAPHS" -- $ONE $MTP
+  try "two cards, MTP, no graph reuse"       1 "$NOREUSE"        -- $TWO $MTP
+  try "two cards, MTP, graphs"               1 "$GRAPHS"         -- $TWO $MTP
+fi
+try "one card, stock"                        4 "$FIRST"          -- -sm none $FOUR
+try "two cards, internal AllReduce"          4 A=1               -- -sm tensor -ts 1,1 $FOUR
+try "two cards, + graphs"                    4 "$GRAPHS"         -- -sm tensor -ts 1,1 $FOUR
