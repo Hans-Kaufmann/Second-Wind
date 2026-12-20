@@ -1,0 +1,165 @@
+diff --git a/ggml/src/ggml-cuda/common-context.cuh b/ggml/src/ggml-cuda/common-context.cuh
+--- a/ggml/src/ggml-cuda/common-context.cuh
++++ b/ggml/src/ggml-cuda/common-context.cuh
+@@ -179,6 +179,45 @@
+     return scratch;
+ }
+ 
++// [TAG_SRC1_REUSE]
++// Consecutive matrix-vector products often read the same src1 (Q, K and V; gate and up). Keep its last q8_1 copy, so it is made once.
++// The convert scratch above does this where graph_optimize runs. It does not run for the sub-graphs of a tensor-parallel (meta) backend.
++struct ggml_cuda_src1_reuse {
++    bool                enabled = false; // set for the main stream while no concurrent region is open
++    const ggml_tensor * src1    = nullptr;
++    const void        * data    = nullptr;
++    size_t              nbytes  = 0;     // of src1
++    ggml_cuda_pool    * pool    = nullptr;
++    void              * ptr     = nullptr;
++    size_t              size    = 0;
++    int64_t             n_hit   = 0;
++    int64_t             n_miss  = 0;
++
++    // pool frees must be in reverse order (VMM pool): call this only while no allocation of a node is live
++    void release() {
++        if (ptr != nullptr) {
++            pool->free(ptr, size);
++        }
++        src1 = nullptr;
++        data = nullptr;
++        pool = nullptr;
++        ptr  = nullptr;
++        size = 0;
++    }
++
++    // node was computed: the copy is stale if node wrote any byte of src1
++    void written(const ggml_tensor * node) {
++        if (ptr == nullptr || node->data == nullptr) {
++            return;
++        }
++        const char * a = (const char *) data;
++        const char * b = (const char *) node->data;
++        if (b < a + nbytes && a < b + ggml_nbytes(node)) {
++            release();
++        }
++    }
++};
++
+ struct ggml_backend_cuda_context {
+     int device;
+     std::string name;
+@@ -298,4 +337,28 @@
+     ggml_cuda_pool & pool() {
+         return pool(device);
+     }
++
++    ggml_cuda_src1_reuse src1_reuse;
++
++    // [TAG_SRC1_REUSE] a buffer for the q8_1 copy of src1, or nullptr if it can not be kept; *hit: it holds the copy already
++    void * src1_reuse_get(const ggml_tensor * src1, const size_t nbytes_q8_1, bool * hit) {
++        ggml_cuda_src1_reuse & c = src1_reuse;
++        *hit = false;
++        if (!c.enabled || curr_stream_no != 0 || src1->type != GGML_TYPE_F32 || !ggml_is_contiguous(src1)) {
++            return nullptr;
++        }
++        if (c.ptr != nullptr && c.src1 == src1 && c.data == src1->data && c.size >= nbytes_q8_1) {
++            c.n_hit++;
++            *hit = true;
++            return c.ptr;
++        }
++        c.release();
++        c.pool   = &pool();
++        c.ptr    = c.pool->alloc(nbytes_q8_1, &c.size);
++        c.src1   = src1;
++        c.data   = src1->data;
++        c.nbytes = ggml_nbytes(src1);
++        c.n_miss++;
++        return c.ptr;
++    }
+ };
+diff --git a/ggml/src/ggml-cuda/ggml-cuda.cu b/ggml/src/ggml-cuda/ggml-cuda.cu
+--- a/ggml/src/ggml-cuda/ggml-cuda.cu
++++ b/ggml/src/ggml-cuda/ggml-cuda.cu
+@@ -2762,6 +2762,14 @@
+                 stream_ctx.concurrent_events.clear();
+             }
+ 
++            // [TAG_SRC1_REUSE]
++            static const bool src1_reuse_enabled = [] {
++                const char * env = getenv("GGML_CUDA_SRC1_REUSE");
++                return env == nullptr || atoi(env) != 0;
++            }();
++            ggml_cuda_src1_reuse & src1_reuse = cuda_ctx->src1_reuse;
++            src1_reuse.release();
++
+             for (int i = 0; i < cgraph->n_nodes; i++) {
+                 ggml_tensor * node = cgraph->nodes[i];
+ #ifdef USE_CUDA_GRAPH
+@@ -2815,6 +2823,11 @@
+ 
+                 ggml_cuda_internal_async_join(*cuda_ctx, node);
+ 
++                if (is_concurrent_event_active) {
++                    src1_reuse.release();
++                }
++                src1_reuse.enabled = src1_reuse_enabled && !is_concurrent_event_active;
++
+                 int nodes_to_skip = ggml_cuda_fusion_disabled() ? 0 : ggml_cuda_try_fuse(cuda_ctx, cgraph, i);
+ 
+                 // only the first node of a fused group can join
+@@ -2823,6 +2836,9 @@
+                 }
+ 
+                 if (nodes_to_skip != 0) {
++                    for (int j = i; j <= i + nodes_to_skip; ++j) {
++                        src1_reuse.written(cgraph->nodes[j]);
++                    }
+ #ifdef GGML_CUDA_DEBUG
+                     const int last_fused = i + nodes_to_skip;
+                     GGML_LOG_INFO("nodes_fused: %d, first: %s (%s), last: %s (%s)\n",
+@@ -2854,12 +2870,16 @@
+                     GGML_LOG_ERROR("%s: op not supported %s (%s)\n", __func__, node->name, ggml_op_name(node->op));
+                 }
+                 GGML_ASSERT(ok);
++                src1_reuse.written(node);
+ 
+                 if (!is_concurrent_event_active) {
+                     try_launch_concurrent_event(node);
+                }
+             }
+ 
++            src1_reuse.enabled = false;
++            src1_reuse.release();
++
+             ggml_cuda_internal_async_join(*cuda_ctx, nullptr);
+         }
+ 
+diff --git a/ggml/src/ggml-cuda/mmvq.cu b/ggml/src/ggml-cuda/mmvq.cu
+--- a/ggml/src/ggml-cuda/mmvq.cu
++++ b/ggml/src/ggml-cuda/mmvq.cu
+@@ -1780,12 +1780,20 @@
+     const void * src1_q8_1_d = ggml_cuda_convert_lookup(ctx, src1, GGML_TYPE_Q8_1);
+     ggml_cuda_pool_alloc<char> src1_q8_1(ctx.pool());
+     if (src1_q8_1_d == nullptr) {
+-        src1_q8_1.alloc(ne13*ne12 * ne11*ne10_padded * sizeof(block_q8_1)/QK8_1);
+-        const int64_t s11 = src1->nb[1] / ts_src1;
+-        const int64_t s12 = src1->nb[2] / ts_src1;
+-        const int64_t s13 = src1->nb[3] / ts_src1;
+-        quantize_row_q8_1_cuda(src1->data, src1->type, src1_q8_1.get(), ne10, s11, s12, s13, ne10_padded, ne11, ne12, ne13, stream);
+-        src1_q8_1_d = src1_q8_1.get();
++        const size_t nbytes_q8_1 = ne13*ne12 * ne11*ne10_padded * sizeof(block_q8_1)/QK8_1;
++        // [TAG_SRC1_REUSE]
++        bool reused = false;
++        void * src1_q8_1_w = ids ? nullptr : ctx.src1_reuse_get(src1, nbytes_q8_1, &reused);
++        if (src1_q8_1_w == nullptr) {
++            src1_q8_1_w = src1_q8_1.alloc(nbytes_q8_1);
++        }
++        if (!reused) {
++            const int64_t s11 = src1->nb[1] / ts_src1;
++            const int64_t s12 = src1->nb[2] / ts_src1;
++            const int64_t s13 = src1->nb[3] / ts_src1;
++            quantize_row_q8_1_cuda(src1->data, src1->type, src1_q8_1_w, ne10, s11, s12, s13, ne10_padded, ne11, ne12, ne13, stream);
++        }
++        src1_q8_1_d = src1_q8_1_w;
+     }
+ 
+     const int64_t s01 = src0->nb[1] / ts_src0;
