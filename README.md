@@ -2,8 +2,10 @@
   <img src="images/banner.svg" alt="Second Wind" width="100%">
 </p>
 
+<h3 align="center">To all my Pascal friends, it is still NOT safe to upgrade</h3>
+
 <p align="center">
-  <b>Two old cards, one model, one chat. And this time the second card actually winds.</b>
+  <b>Two old cards, one model, one chat. And this time the second card actually helps.</b>
 </p>
 
 <p align="center">
@@ -20,8 +22,44 @@
 
 <p align="center">
   <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="images/models-dark.svg">
+    <img src="images/models-light.svg" alt="Tokens per second while writing. Q3.5 4B, Q6_K: llama.cpp 62.2, Unsloth 62.4, Second.Wind 74.9; Gemma 4 12B, Q4_0: llama.cpp 32.6, Unsloth 31.4, Second.Wind 42.8; Gemma 4 12B, Q4_K_M: llama.cpp 29.4, Unsloth 30.6, Second.Wind 44.9; Gemma 4 12B, Q6_K: llama.cpp 23.6, Unsloth 26.1, Second.Wind 40.5; Hermes 4 14B, Q6_K: llama.cpp 21.0, Unsloth 21.8, Second.Wind 43.0; Relic-Y2K 20B, Q4_K_M: llama.cpp 17.3, Unsloth does not run it, Second.Wind 30.6; Qwen4 35B-A3B, Q4_K_S: llama.cpp 14.9, Unsloth 20.5, Second.Wind 35.6." width="760">
+  </picture>
+</p>
+
+| Writing, tokens per second | GiB | llama.cpp | Unsloth | Second.Wind | Second.Wind against llama.cpp |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Q3.5 4B, Q6_K | 3.2 | 62.2 | 62.4 | **74.9** | x 1.2, on one card |
+| Gemma 4 12B, Q4_0 | 6.5 | 32.6 | 31.4 | **42.8** | x 1.3 |
+| Gemma 4 12B, Q4_K_M | 6.9 | 29.4 | 30.6 | **44.9** | x 1.5 |
+| Gemma 4 12B, Q6_K | 9.1 | 23.6 | 26.1 | **40.5** | x 1.7 |
+| Hermes 4 14B, Q6_K | 11.3 | 21.0 \* | 21.8 | **43.0** | x 2.0 |
+| Relic-Y2K 20B, Q4_K_M | 13.9 | 17.3 \* | - | **30.6** | x 1.8 |
+| Qwen4 35B-A3B, Q4_K_S | 39.5 | 14.9 | 20.5 | **35.6** | x 2.4 |
+
+Every program runs in its fastest mode for that model: on one card, with half the layers on each, or with both cards on every layer. The bigger the model, the more the second card helps. Small models do not need it.
+
+Speeds vary from run to run. **We kept the lower values:** everything here is from one clean run, also where earlier or later runs were faster. Gemma Q4_0 on Second.Wind, for example, is listed with 42.8 and reached 44.8 to 48.4 in four later runs.
+
+<details>
+<summary><b>What exactly was compared</b></summary>
+
+<br>
+
+- **llama.cpp** is b13448, unchanged, with CUDA. Others have [measured its Vulkan version faster](https://github.com/ggml-org/llama.cpp/issues/34604) at writing than CUDA on a GTX 1080 Ti. We could not test that here, because WSL2 has no Vulkan for these cards.
+- **\*** llama.cpp b13448 stops on GTX 10 cards with these two models. We measured it with a workaround that costs about 6 %. The [results](docs/results.md#seven-models) have the details.
+- **Unsloth** is the engine of their app, b13171-mix-ed41b12, in their version for older cards. It is built on llama.cpp. It does not know Relic yet.
+- **Second.Wind** is llama.cpp b13448 with the patches below.
+- Same files, same commands, same cards. 20 GiB of the Qwen is a lookup table that stays off the cards.
+
+</details>
+
+With an MTP helper file, or with several chats at once:
+
+<p align="center">
+  <picture>
     <source media="(prefers-color-scheme: dark)" srcset="images/speed-dark.svg">
-    <img src="images/speed-light.svg" alt="Tokens per second, one card with stock llama.cpp against two cards with these patches. Plain chat 24.5 and 40.4, with the helper file 35 and 46 for text, 55 and 73 for code, four chats at once 72 and 97." width="760">
+    <img src="images/speed-light.svg" alt="Gemma 4 12B Q6_K, tokens per second, llama.cpp on one card against Second.Wind on two cards. Plain chat 24.5 and 40.4, with the helper file 35 and 46 for text, 55 and 73 for code, four chats at once 72 and 97." width="760">
   </picture>
 </p>
 
@@ -42,6 +80,8 @@ There is no NVLink, and the SLI bridge is not used. The cards talk over PCIe, an
 | **[4. No more crash](patches/4-helper-file-crash.patch)** | Two cards sharing every layer, plus an MTP helper file: stock llama.cpp stops on the second chat. This fixes it and keeps the speed. [Others found the cause first](docs/what-we-learned.md#a-crash-in-stock-llamacpp). | always on |
 
 Patches 1 and 2 need each other. Two cards write 8 tokens per second without them, 18 with only the first, 12 with only the second, and 37 with both. Patch 3 makes it 40.
+
+**Using Unsloth's engine?** The patches fit there too, as [one file](patches/unsloth). The two together were 3 to 7 % faster than Second.Wind alone on Gemma, and a third faster on the small 4B model. The [results](docs/results.md#unsloths-engine) have the details.
 
 ## Try it
 
@@ -66,6 +106,16 @@ build/bin/llama-server -m model.gguf -ngl 99 -sm tensor -ts 1,1
 > If your model has an MTP helper file, use it: `-md helper.gguf --spec-type draft-mtp --spec-draft-n-max 3 -ngld 99`. That was the fastest way to chat here.
 >
 > For very long texts, `-sm layer` was faster at reading: 802 against 685 tokens per second at 8,192 tokens, measured before patches 2 and 3.
+
+## Tried it? Show us
+
+One command tests a model before and after the patches and prints a block that you can paste into a [new issue](../../issues/new/choose). It names your cards, driver and system, and nothing personal.
+
+```sh
+LLAMA_BIN=build/bin /path/to/this/repo/tests/share.sh model.gguf
+```
+
+We can only test two 1080 Ti under WSL2. What we would love to see most: native Linux, other GTX 10 cards, a Tesla P40, and two cards that do not match. "It did nothing" is a result too.
 
 ## Are the answers still right?
 
@@ -110,7 +160,7 @@ The patches change llama.cpp, which is made by Georgi Gerganov and the ggml auth
 | --- | --- |
 | [Results](docs/results.md) | All the numbers and the setup |
 | [What we learned](docs/what-we-learned.md) | What didn't work, two crashes in stock llama.cpp, and a card that got stuck |
-| [The SLI bridge](docs/sli-bridge.md) | Can it carry data? An open question |
+| [The SLI bridge](docs/sli-bridge.md) | [Can it carry data?](docs/sli-bridge.md) Probably, one bit at a time. A test is ready, but has not run on real cards yet |
 | [Tests](tests) | Every script used for the numbers here |
 
 Corrections are welcome, above all from somebody who can read CUDA.
