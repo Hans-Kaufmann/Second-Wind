@@ -34,11 +34,16 @@ echo "**Cards**"
 echo
 echo "| | card | memory | PCIe | highest clock in the test | hottest | most power |"
 echo "| --- | --- | --- | --- | --- | --- | --- |"
+top() { # card, column of the load log, unit: the highest number seen, or "-" (nvidia-smi can answer [N/A])
+  awk -F', *' -v i="$1" -v k="$2" -v u="$3" '$1 == i && $k ~ /^[0-9.]+$/ && $k + 0 > v { v = $k + 0 }
+    END { if (v) printf "%d%s", v, u; else printf "-" }' "$TMP/load"; }
 ask index,name,memory.total,pcie.link.gen.max,pcie.link.width.current | while IFS=, read -r i name mem gen width; do
-  printf '| %s | %s | %s | %s.0 x%s | %s |\n' "$i" "${name# }" "${mem# }" "${gen# }" "${width# }" "$(awk -F', *' -v i="$i" '
-    $1 == i { if ($2 > c) { c = $2; m = $3 } if ($4 > t) t = $4; if ($5 > p) p = $5 }
-    END { if (c) printf "%d MHz, memory %d | %d C | %d W", c, m, t, p; else printf "- | - | -" }' "$TMP/load")"
+  printf '| %s | %s | %s | %s.0 x%s | %s, memory %s | %s | %s |\n' "$i" "${name# }" "${mem# }" "${gen# }" "${width# }" \
+    "$(top "$i" 2 " MHz")" "$(top "$i" 3 " MHz")" "$(top "$i" 4 " C")" "$(top "$i" 5 " W")"
 done
+if [ "$sys" = WSL2 ] && [ "$(top 0 4 "")" != - ] && [ "$(top 0 4 "")" = "$(top 1 4 "")" ]; then
+  echo; echo "Both cards show the same temperature. With SLI on in Windows, nvidia-smi under WSL2 can show one card's value for both."
+fi
 echo
 echo "| | |"
 echo "| --- | --- |"
