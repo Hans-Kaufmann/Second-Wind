@@ -2,8 +2,6 @@
   <img src="images/banner.svg" alt="Second Wind" width="100%">
 </p>
 
-<h3 align="center">To all my Pascal friends, it is still NOT safe to upgrade</h3>
-
 <p align="center">
   <b>Two old cards, one model, one chat. And this time the second card actually helps.</b>
 </p>
