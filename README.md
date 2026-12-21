@@ -40,6 +40,8 @@
 | Relic-Y2K 20B, Q4_K_M | 13.9 | 17.4 \* | - | **32.2** | x 1.9 |
 | Qwen4 35B-A3B, Q4_K_S | 39.5 | 16.5 | 20.4 | **36.3** | x 2.2 |
 
+**And one that fills both cards:** Devstral Small 2 24B, a coding model, in Q6_K (18.0 GiB). llama.cpp writes 13.7 \* tokens per second with it, Second.Wind **27.2**. A chat of 12,000 tokens still fits next to it, or 24,000 with a compressed chat memory. [More about it](docs/results.md#a-model-that-fills-both-cards).
+
 Every program runs in its fastest mode for that model: on one card, with half the layers on each, or with both cards on every layer. The bigger the model, the more the second card helps.
 
 Speeds vary from run to run. **We kept the lower values:** for Second.Wind this is the lowest of four runs on the same evening. Gemma Q4_0, for example, is listed with 47.1 and also reached 49.8. llama.cpp and Unsloth are from one clean run right after that, with less than 3 % between their repetitions for most models.
@@ -50,7 +52,7 @@ Speeds vary from run to run. **We kept the lower values:** for Second.Wind this 
 <br>
 
 - **llama.cpp** is b13448, unchanged, with CUDA. Others have [measured its Vulkan version faster](https://github.com/ggml-org/llama.cpp/issues/34604) at writing than CUDA on a GTX 1080 Ti. WSL2 has no Vulkan for these cards, so we tested it on [native Linux](#on-native-linux): 1 to 9 % faster than CUDA without the patches.
-- **\*** llama.cpp b13448 stops on GTX 10 cards with these two models. We measured it with a workaround that costs about 6 %. A fix was merged into llama.cpp on 20 December 2026, after b13448. The [results](docs/results.md#every-mode-before-patch-5) have the details.
+- **\*** llama.cpp b13448 stops on GTX 10 cards with these models. We measured it with a workaround that costs about 6 %. A fix was merged into llama.cpp on 20 December 2026, after b13448. The [results](docs/results.md#every-mode-before-patch-5) have the details.
 - **Unsloth** is the engine of their app, b13171-mix-ed41b12, in their version for older cards. It is built on llama.cpp. It does not know Relic yet.
 - **Second.Wind** is llama.cpp b13448 with the patches below.
 - Same files, same commands, same cards. 20 GiB of the Qwen is a lookup table that stays off the cards.
@@ -124,6 +126,8 @@ build/bin/llama-server -m model.gguf -ngl 99 -sm tensor -ts 1,1
 
 > [!TIP]
 > If your model has an MTP helper file, use it: `-md helper.gguf --spec-type draft-mtp --spec-draft-n-max 3 -ngld 99`. That was the fastest way to chat here.
+>
+> **If the model edits code or text that you gave it,** add `--spec-type ngram-simple`. It guesses ahead from what is already in the chat, and the model checks the guesses. Edits were [4 to 9 times faster](docs/results.md#guessing-ahead) with the two bigger models we tried, and came out letter for letter the same. It needs no helper file. For new text it does nothing, or costs a little. This is llama.cpp's own work, not ours, and it helps without our patches too.
 >
 > For very long texts, `-sm layer` was faster at reading: 802 against 685 tokens per second at 8,192 tokens, measured before patches 2 and 3.
 

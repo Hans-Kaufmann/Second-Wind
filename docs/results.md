@@ -81,6 +81,59 @@ This is from the morning of the same day. "Gain" compares the fastest patched wa
 - The Qwen file was converted from a 6-bit version, only to compare speeds.
 - **How steady the numbers are:** most repeat within a few percent. Sharing every layer varies more, because two cards that wait for each other notice every interruption. Where the same test was run more than once that night, the first pass and the later runs were mostly a little faster, for stock llama.cpp too. The table keeps the clean run.
 
+## A model that fills both cards
+
+Devstral Small 2 24B Q6_K, 18.0 GiB, measured on 21 December 2026 under WSL2. It does not fit on one card. The setup is the one above, but the memory ran at 1300 MHz during CUDA work instead of 1276, so these numbers are up to 2 % higher than they would be in the other tables. 512 tokens read and 128 written, 3 repetitions.
+
+| | writing | reading |
+| --- | ---: | ---: |
+| half the layers each, stock \* | 13.7 (13.8, 13.8, 13.5) | 345 |
+| both on every layer, stock | 10.6 (10.4, 10.9, 10.4) | 465 |
+| both on every layer, all patches | **27.2** (27.2, 27.2, 27.2) | **615** |
+
+\* with the same workaround as in the other tables.
+
+With the patches the answers stay the same: mean KLD 0.000000, maximum 0.000044, same top token in 100 % (two cards, one token at a time, 2 chunks).
+
+How long a chat fits next to it, with 0.7 GB per card in use by Windows. Each chat was filled almost completely, with a fact near the start that the model had to find:
+
+| chat | card memory in use | writing, short chat | writing, full chat | found the fact |
+| --- | ---: | ---: | ---: | --- |
+| 8,192 tokens | 10,729 MiB | 26.9 | 24.3 | yes |
+| 12,288 tokens | 10,863 MiB | 26.4 | 23.6 | yes |
+| 16,384 tokens, `-ctk q8_0 -ctv q8_0` | 10,750 MiB | 24.6 | 20.8 | yes |
+| 24,576 tokens, `-ctk q8_0 -ctv q8_0` | 10,876 MiB | 24.6 | 19.7 | yes |
+
+## Guessing ahead
+
+llama.cpp can guess the next words from text that is already in the chat (`--spec-type ngram-simple`), and the model then checks many guesses at once. It needs no helper file and no extra card memory. **This is llama.cpp's own feature, we only measured it.** `tests/guess.sh` repeats it.
+
+Six jobs, tokens per second while writing. Timed with the clock on the wall, without the time for reading the question:
+
+| Gemma 4 12B Q6_K | llama.cpp, one card | with guessing | Second.Wind, two cards | with guessing |
+| --- | ---: | ---: | ---: | ---: |
+| rename a variable in a file | 23.3 | 127.3 | 39.3 | **170.0** |
+| change one setting in a script | 23.5 | 191.1 | 39.6 | **248.9** |
+| add comments to a script | 23.5 | 124.6 | 40.0 | **169.4** |
+| explain a file | 24.0 | 23.9 | 41.0 | 40.2 |
+| write new code | 24.5 | 24.4 | 41.5 | 40.5 |
+| write a story | 24.6 | 24.0 | 41.7 | 40.7 |
+
+| Devstral Small 2 24B Q6_K | llama.cpp, half the layers each | with guessing | Second.Wind, two cards | with guessing |
+| --- | ---: | ---: | ---: | ---: |
+| rename a variable in a file | 13.6 | 78.0 | 26.5 | **123.3** |
+| change one setting in a script | 13.5 | 117.1 | 25.9 | **199.3** |
+| add comments to a script | 13.6 | 151.1 | 26.4 | **249.4** |
+| explain a file | 13.5 | 13.5 | 26.5 | 26.3 |
+| write new code | 13.3 | 13.7 | 26.7 | 26.4 |
+| write a story | 13.5 | 13.7 | 26.6 | 26.4 |
+
+- **The text was the same with and without guessing,** in all 24 pairs with these two models. With the small Q3.5 4B, one text in six came out worded differently, a new script in which the only guess was wrong. Plain llama.cpp does the same there. Checking many words at once rounds a little differently than one at a time, and that can tip a close call.
+- **It helps when the answer repeats the question.** Between 80 and 95 % of the guesses were right in the three edits. In the other three there was nothing to copy, so it made no guesses, and cost 2 % at most. With the 4B on two cards it cost 3 to 12 % there.
+- **A small model does not need the second card for this.** The 4B edits at 200 to 365 tokens per second on one card with plain llama.cpp, and at 210 to 366 on two with the patches.
+- **It adds to the patches.** Changing one setting with Devstral took 84 seconds with plain llama.cpp, 45 with the patches, 12 with guessing, and 8 with both, with the reading included.
+- One run per job, on small files of 50 to 70 lines. Long files and real coding agents are not tested.
+
 ## The longest run
 
 All five patches, Gemma 4 12B Q6_K on both cards, four chats at once without a pause. The questions had random topics, lengths and amounts of background text. Once a minute the same question was asked on its own. The run was given low priority and four processor threads, next to an idle game server, so it is slower than the four-chat numbers above.

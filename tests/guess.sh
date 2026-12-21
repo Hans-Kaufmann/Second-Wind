@@ -1,0 +1,18 @@
+#!/bin/bash
+# How much does llama.cpp's own guessing ahead (--spec-type ngram-simple) help, when a model edits text that is already in the chat?
+#   LLAMA_BIN=/path/to/build/bin MODEL=/path/to/model.gguf ./guess.sh
+# ARGS = how to run the model, default: both cards on every layer. For one card: ARGS="-sm none"
+set -u
+: "${LLAMA_BIN:?set LLAMA_BIN to the folder with llama-server}" "${MODEL:?set MODEL to a .gguf file}"
+export LD_LIBRARY_PATH="$LLAMA_BIN:${LD_LIBRARY_PATH:-}" GGML_CUDA_GRAPHS_PASCAL=1 GGML_CUDA_STAGED_MATVEC=1
+HERE=$(cd "$(dirname "$0")" && pwd); PORT=${PORT:-11562}; ARGS=${ARGS:--sm tensor -ts 1,1}; TMP=$(mktemp -d); P=
+trap '[ -n "$P" ] && kill "$P" 2> /dev/null; rm -rf "$TMP"' EXIT
+
+for spec in none ngram-simple; do
+  # shellcheck disable=SC2086
+  "$LLAMA_BIN/llama-server" -m "$MODEL" --port "$PORT" -ngl 99 -fit off -t 4 -tb 4 -np 1 -c 6144 --spec-type $spec $ARGS > "$TMP/log" 2>&1 & P=$!
+  for _ in $(seq 1200); do curl -sf "http://127.0.0.1:$PORT/health" > /dev/null && break; kill -0 "$P" 2> /dev/null || break; sleep 0.5; done
+  python3 "$HERE/guess.py" "$PORT" "$TMP/$spec" 2> /dev/null || { echo "stopped: $(grep -iE 'error|not supported' "$TMP/log" | head -1)"; exit 1; }
+  kill "$P" 2> /dev/null; wait "$P" 2> /dev/null; P=; sleep 3
+done
+python3 "$HERE/guess.py" --table "$TMP/none" "$TMP/ngram-simple"

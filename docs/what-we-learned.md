@@ -19,6 +19,10 @@ Before llama.cpp multiplies, it converts the input to a compact format (q8_1). T
 
 Patch 5 does not touch that step. It remembers the last converted input, uses it as long as the next calculation reads the same one, and forgets it as soon as anything writes over the original. Unsloth's engine works the same way and covers more cases.
 
+## The switch that was there all along
+
+The patches bring Gemma 4 12B from 25 to about 42 tokens per second. Then we tried a switch that llama.cpp already has, `--spec-type ngram-simple`, and the same model rewrote a file at 170 to 249. It guesses the next words from text that is already in the chat, and the model checks dozens of guesses in one go. For edits that beats everything we did, for new text it does nothing. The two add up, because faster cards also check faster. [The numbers](results.md#guessing-ahead).
+
 ## What did not work
 
 - **A second processor thread to start the jobs.** One thread per card sounds obvious, but under WSL2 the driver lets only one through at a time, and it was never clearly faster. `tests/launch_cost.cu` shows it. On native Linux it does halve the time in that small test, from 4.1 to 2.1 ms. We have not tried it in llama.cpp there.
