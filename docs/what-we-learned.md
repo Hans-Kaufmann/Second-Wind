@@ -41,14 +41,10 @@ llama.cpp keeps a list of which piece of which tensor sits on which card. For an
 Without patch 4, `LLAMA_GRAPH_REUSE_DISABLE=1` avoids the crash, and so does patch 2. `tests/mtp_crash.sh` shows it. Under WSL2 every such crash leaves a dump of over 4 GB in `%LOCALAPPDATA%\Temp\wsl-crashes`, even with `ulimit -c 0`. Running `prlimit --core=1 --pid $$` first does stop that.
 
 **A second one is still open.** With the helper file, two cards, and some layers of the main model kept on the processor (`-ot ...=CPU`), the server dies on the first chat. Stock llama.cpp does the same, and one card does not. We have not found the cause.
-## The card that got stuck
-
-In the middle of a test one card suddenly became slow at reading its own memory: 50 GB/s instead of 370 with 16-byte reads. The clocks looked normal, its arithmetic was as fast as ever, 15 billion numbers came back without a mistake, and it was the same in Windows and WSL2. Setting the clocks back and setting SLI up again did not help. Restarting the PC did. We do not know what caused it, and it has not come back.
-
-It made every two-card number wrong, because the faster card always waits for the slower one. `tests/card_health/read_speed.py` takes a few seconds and shows it.
 
 ## Measuring
 
+- **Check each card on its own first.** Two cards always wait for the slower one, so one slow card makes every two-card number wrong. `tests/card_health/read_speed.py` takes a few seconds.
 - **A video playing in the browser costs two cards much more than one.** They wait for each other about a hundred times per token, so every interruption counts twice.
 - **With SLI switched on, `nvidia-smi` showed the same temperature and memory use for both cards** while one was busy and the other idle. Use something like HWiNFO.
 - **The memory clock you set is not the one CUDA gets.** These cards are set to 1400 MHz, but HWiNFO showed 1276 MHz in every second they spent on CUDA work. The driver uses a slower state for CUDA, 1251 MHz on these cards, and adds the overclock to that. Check what your card really runs at before you compare numbers.

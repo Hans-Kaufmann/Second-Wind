@@ -196,7 +196,7 @@ The patches change llama.cpp, which is made by Georgi Gerganov and the ggml auth
 | | |
 | --- | --- |
 | [Results](docs/results.md) | All the numbers and the setup |
-| [What we learned](docs/what-we-learned.md) | What didn't work, two crashes in stock llama.cpp, and a card that got stuck |
+| [What we learned](docs/what-we-learned.md) | What didn't work, and two crashes in stock llama.cpp |
 | [The SLI bridge](docs/sli-bridge.md) | [Can it carry data?](docs/sli-bridge.md) Probably, one bit at a time. The wires are there on both real cards, but nothing has been sent over them yet |
 | [Tests](tests) | The scripts behind the numbers here |
 

@@ -2,8 +2,8 @@
 
 usage: python3 read_speed.py
 
-Why: one of our cards got stuck at 50 GB/s in the middle of a test, with normal clocks, normal arithmetic and no
-errors. Every two-card number was wrong until the PC was restarted. Run this before you trust a benchmark.
+Why: two cards always wait for the slower one, so one slow card makes every two-card number wrong.
+Run this before you trust a benchmark.
 Two healthy 1080 Ti here: about 290 GB/s with 4-byte reads and 370 GB/s with 16-byte reads over 1024 MB.
 """
 import ctypes as C

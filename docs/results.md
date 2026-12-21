@@ -126,7 +126,7 @@ Long chats with all patches, one run each, nothing compressed. Again with a fact
 | 131,072 tokens | 9,893 MiB | 28.8 | 122,044 | 328 | 25.6 | yes |
 
 - **Reading takes its time.** The longest text took about six minutes before the first word came.
-- **The first try with the longest chat is left out,** because one card fell into a slow state while reading it. The same happened in an earlier round with 65,536 tokens. The table has the repeats after a restart of the PC.
+- **Two runs are left out,** one with 65,536 and one with 131,072 tokens. Something on this PC slowed them down in the middle. The table has the repeats after a restart.
 - **The patches change nothing in the answers:** both cards on every layer, without and with patches 2, 3 and 5, gives a mean KLD of 0.000000, a maximum of 0.000049 and the same top token in 100 % (one token at a time, 2 chunks).
 - **Using two cards on every layer changes a little, with or without the patches.** Against half the layers each, over 3 chunks: 0.0006 with the patches and 0.0006 with stock llama.cpp, both read in one go. Stock llama.cpp with half the layers each, against itself with another batch size: 0.0005.
 
