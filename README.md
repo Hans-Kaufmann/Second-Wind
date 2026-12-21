@@ -72,8 +72,6 @@ With an MTP helper file, or with several chats at once. These are real chats wit
   </picture>
 </p>
 
-There is no NVLink, and the SLI bridge is not used. The cards talk over PCIe, and the rest is software. You don't need SLI at all, [it only helps small models a little](docs/results.md#sli-on-or-off).
-
 > [!IMPORTANT]
 > **Who did what.** This was my idea: I have two 1080 Ti that I look after a bit too well, and the second one was mostly just sitting there. I set the goal, picked the direction, and kept sending things back to be tested again. **Claude, an AI by Anthropic, wrote the code, the tests and these pages, and ran the measurements.**
 >
