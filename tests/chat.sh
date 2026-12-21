@@ -22,12 +22,12 @@ try "two cards, + graphs"                    1 "$GRAPHS" "$NOTONCE" -- $TWO
 try "two cards, + graphs + new calculation"  1 "$GRAPHS" "$STAGED" "$NOTONCE" -- $TWO
 try "two cards, all patches"                 1 "$GRAPHS" "$STAGED" -- $TWO
 if [ -n "${DRAFT:-}" ]; then
-  MTP="-md $DRAFT --spec-type draft-mtp --spec-draft-n-max 3 -ngld 99"
-  try "one card, MTP"                        1 "$FIRST"          -- $ONE $MTP
-  try "one card, MTP, graphs"                1 "$FIRST" "$GRAPHS" -- $ONE $MTP
-  try "two cards, MTP, no graph reuse"       1 "$NOREUSE"        -- $TWO $MTP
-  try "two cards, MTP, graphs"               1 "$GRAPHS" "$NOTONCE" -- $TWO $MTP
-  try "two cards, MTP, all patches"          1 "$GRAPHS" "$STAGED" -- $TWO $MTP
+  MTP=(-md "$DRAFT" --spec-type draft-mtp --spec-draft-n-max 3 -ngld 99)
+  try "one card, MTP"                        1 "$FIRST"          -- $ONE "${MTP[@]}"
+  try "one card, MTP, graphs"                1 "$FIRST" "$GRAPHS" -- $ONE "${MTP[@]}"
+  try "two cards, MTP, no graph reuse"       1 "$NOREUSE"        -- $TWO "${MTP[@]}"
+  try "two cards, MTP, graphs"               1 "$GRAPHS" "$NOTONCE" -- $TWO "${MTP[@]}"
+  try "two cards, MTP, all patches"          1 "$GRAPHS" "$STAGED" -- $TWO "${MTP[@]}"
 fi
 try "one card, stock"                        4 "$FIRST" "$NOTONCE" -- -sm none $FOUR
 try "two cards, internal AllReduce"          4 "$NOTONCE"        -- -sm tensor -ts 1,1 $FOUR
