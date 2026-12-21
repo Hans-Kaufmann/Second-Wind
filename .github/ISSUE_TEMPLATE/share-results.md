@@ -6,7 +6,7 @@ labels: results
 ---
 
 <!-- Run this, then paste the block it prints below:
-     LLAMA_BIN=/path/to/build/bin tests/share.sh /path/to/model.gguf
+     LLAMA_BIN=/path/to/build/bin bash tests/share.sh /path/to/model.gguf
      Read the block before you post it. -->
 
 

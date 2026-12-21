@@ -11,6 +11,7 @@
 <p align="center">
   <a href="#try-it">Try it</a> &nbsp;&bull;&nbsp;
   <a href="#the-patches">The patches</a> &nbsp;&bull;&nbsp;
+  <a href="#on-native-linux">Native Linux</a> &nbsp;&bull;&nbsp;
   <a href="docs/results.md">All results</a> &nbsp;&bull;&nbsp;
   <a href="docs/what-we-learned.md">What went wrong</a> &nbsp;&bull;&nbsp;
   <a href="docs/sli-bridge.md">The SLI bridge</a>
@@ -131,7 +132,7 @@ build/bin/llama-server -m model.gguf -ngl 99 -sm tensor -ts 1,1
 One command tests a model before and after the patches and prints a block that you can paste into a [new issue](../../issues/new/choose). It names your cards, driver and system, and nothing personal.
 
 ```sh
-LLAMA_BIN=build/bin /path/to/this/repo/tests/share.sh model.gguf
+LLAMA_BIN=build/bin bash /path/to/this/repo/tests/share.sh model.gguf
 ```
 
 We can only test two 1080 Ti. What we would love to see most: other GTX 10 cards, a Tesla P40, two cards that do not match, and Windows without WSL2. "It did nothing" is a result too.
@@ -184,7 +185,7 @@ The patches change llama.cpp, which is made by Georgi Gerganov and the ggml auth
 | [Results](docs/results.md) | All the numbers and the setup |
 | [What we learned](docs/what-we-learned.md) | What didn't work, two crashes in stock llama.cpp, and a card that got stuck |
 | [The SLI bridge](docs/sli-bridge.md) | [Can it carry data?](docs/sli-bridge.md) Probably, one bit at a time. The wires are there on both real cards, but nothing has been sent over them yet |
-| [Tests](tests) | Every script used for the numbers here |
+| [Tests](tests) | The scripts behind the numbers here |
 
 Corrections are welcome, above all from somebody who can read CUDA.
 

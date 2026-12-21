@@ -8,6 +8,8 @@
 set -u
 : "${LLAMA_BIN:?set LLAMA_BIN to the folder with llama-bench}"
 MODEL=${1:?give the path of a .gguf model}
+BIN=$(cd "$LLAMA_BIN" 2> /dev/null && pwd) || { echo "folder not found: $LLAMA_BIN"; exit 1; }
+export LLAMA_BIN=$BIN # the full path, because of the next line
 cd "$(dirname "$0")" || exit 1
 [ -f "$MODEL" ] || MODEL="$OLDPWD/$MODEL"
 [ -f "$MODEL" ] || { echo "model not found: $1"; exit 1; }
@@ -23,7 +25,7 @@ distro=$(. /etc/os-release 2> /dev/null; echo "${PRETTY_NAME:-unknown}")
 if [ -z "${DRY:-}" ]; then
   echo "Testing. Please leave the PC alone, videos above all. This takes about 5 minutes." >&2
   nvidia-smi --query-gpu=index,clocks.sm,clocks.mem,temperature.gpu,power.draw --format=csv,noheader,nounits -l 1 > "$TMP/load" 2> /dev/null & S=$!
-  ./compare.sh "$MODEL" > "$TMP/table"
+  bash ./compare.sh "$MODEL" > "$TMP/table"
   kill "$S" 2> /dev/null; wait "$S" 2> /dev/null; S=
 else
   printf '| (no test, DRY=1) |\n' > "$TMP/table"; : > "$TMP/load"
@@ -37,9 +39,12 @@ echo "| --- | --- | --- | --- | --- | --- | --- |"
 top() { # card, column of the load log, unit: the highest number seen, or "-" (nvidia-smi can answer [N/A])
   awk -F', *' -v i="$1" -v k="$2" -v u="$3" '$1 == i && $k ~ /^[0-9.]+$/ && $k + 0 > v { v = $k + 0 }
     END { if (v) printf "%d%s", v, u; else printf "-" }' "$TMP/load"; }
+busy() { # card: its memory clock at the moment it drew the most power (at rest the clock can be higher than with CUDA)
+  awk -F', *' -v i="$1" '$1 == i && $5 ~ /^[0-9.]+$/ && $3 ~ /^[0-9.]+$/ && $5 + 0 > p { p = $5 + 0; m = $3 }
+    END { if (m) printf "%d MHz", m; else printf "-" }' "$TMP/load"; }
 ask index,name,memory.total,pcie.link.gen.max,pcie.link.width.current | while IFS=, read -r i name mem gen width; do
   printf '| %s | %s | %s | %s.0 x%s | %s, memory %s | %s | %s |\n' "$i" "${name# }" "${mem# }" "${gen# }" "${width# }" \
-    "$(top "$i" 2 " MHz")" "$(top "$i" 3 " MHz")" "$(top "$i" 4 " C")" "$(top "$i" 5 " W")"
+    "$(top "$i" 2 " MHz")" "$(busy "$i")" "$(top "$i" 4 " C")" "$(top "$i" 5 " W")"
 done
 if [ "$sys" = WSL2 ] && [ "$(top 0 4 "")" != - ] && [ "$(top 0 4 "")" = "$(top 1 4 "")" ]; then
   echo; echo "Both cards show the same temperature. With SLI on in Windows, nvidia-smi under WSL2 can show one card's value for both."
