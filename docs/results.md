@@ -299,6 +299,21 @@ Plain llama.cpp b13448 built for Vulkan, against CUDA:
 
 Vulkan writes 1 to 9 % faster than stock CUDA and reads about three times slower. Its answers were not compared.
 
+## SLI on or off
+
+You don't need an SLI bridge or SLI for these patches. The numbers from Windows on this page were made with SLI switched on in the driver, so we tried it without, on 21 December, with all patches and both cards on every layer. Writing 128 tokens, the middle one of six runs (4B) and the average of two (Gemma), with the lowest and highest run in brackets:
+
+| | SLI on | SLI off |
+| --- | ---: | ---: |
+| Qwen3.5 4B Q6_K | **78.5** (58.5 to 82.0) | 73.2 (51.7 to 74.9) |
+| Gemma 4 12B Q6_K | **42.4** (42.1 to 42.7) | 41.5 (41.3 to 41.6) |
+
+- **A small model is a little faster with SLI on,** about 7 % here. For a bigger one it makes almost no difference.
+- **One of the six 4B runs was much slower, both with SLI on and with it off.** We don't know why.
+- **With SLI off the driver does not let the cards read each other's memory.** The patches don't use that, so we can't say what makes the small model faster.
+- **With SLI off there is more room:** Windows then used nothing on the card without the monitor, before about 0.4 GB.
+- Without a running program both cards took the same power either way, 76 and 81 W, with their clocks locked.
+
 ## Unsloth's engine
 
 The engine of Unsloth's app, b13171-mix-ed41b12, in their version for older cards. It is built on llama.cpp and was run in the same place with the same commands. Writing speed in tokens per second, reading speed in brackets.
