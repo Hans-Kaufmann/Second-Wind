@@ -6,7 +6,7 @@
 <text x="20" y="32" font-size="17" font-weight="600" fill="#191919">Tokens per second while writing</text>
 <text x="20" y="53" font-size="13" fill="#666666">Two GTX 1080 Ti under WSL2. Each program in its fastest mode for that model. Higher is better.</text>
 <rect x="224" y="64" width="11" height="11" rx="2.5" fill="#ee6c1e"/><text x="242" y="74" font-size="13" fill="#666666">llama.cpp</text>
-<rect x="324" y="64" width="11" height="11" rx="2.5" fill="#1f6fd1"/><text x="342" y="74" font-size="13" fill="#666666">Second.Wind</text>
+<rect x="324" y="64" width="11" height="11" rx="2.5" fill="#76b900"/><text x="342" y="74" font-size="13" fill="#666666">Second.Wind</text>
 <line x1="224" y1="92" x2="224" y2="518" stroke="#e7e7e7"/><text x="224" y="535" font-size="12" text-anchor="middle" fill="#666666">0</text>
 <line x1="340.444" y1="92" x2="340.444" y2="518" stroke="#e7e7e7"/><text x="340.444" y="535" font-size="12" text-anchor="middle" fill="#666666">20</text>
 <line x1="456.889" y1="92" x2="456.889" y2="518" stroke="#e7e7e7"/><text x="456.889" y="535" font-size="12" text-anchor="middle" fill="#666666">40</text>
@@ -16,43 +16,43 @@
 <text x="210" y="136" font-size="12" text-anchor="end" fill="#666666">3.2 GiB</text>
 <path d="M224 103 h358.142 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-358.142z" fill="#ee6c1e"/>
 <text x="593.142" y="116.5" font-size="13" fill="#191919"><tspan font-weight="400">62.2</tspan><tspan dx="8" fill="#666666">llama.cpp</tspan></text>
-<path d="M224 123 h476.333 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-476.333z" fill="#1f6fd1"/>
+<path d="M224 123 h476.333 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-476.333z" fill="#76b900"/>
 <text x="711.333" y="136.5" font-size="13" fill="#191919"><tspan font-weight="700">82.5</tspan><tspan dx="8" fill="#666666">Second.Wind</tspan></text>
 <text x="210" y="180" font-size="14" text-anchor="end" fill="#191919">Gemma 4 12B, Q4_0</text>
 <text x="210" y="196" font-size="12" text-anchor="end" fill="#666666">6.5 GiB</text>
 <path d="M224 163 h196.284 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-196.284z" fill="#ee6c1e"/>
 <text x="431.284" y="176.5" font-size="13" fill="#191919"><tspan font-weight="400">34.4</tspan></text>
-<path d="M224 183 h270.227 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-270.227z" fill="#1f6fd1"/>
+<path d="M224 183 h270.227 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-270.227z" fill="#76b900"/>
 <text x="505.227" y="196.5" font-size="13" fill="#191919"><tspan font-weight="700">47.1</tspan></text>
 <text x="210" y="240" font-size="14" text-anchor="end" fill="#191919">Gemma 4 12B, Q4_K_M</text>
 <text x="210" y="256" font-size="12" text-anchor="end" fill="#666666">6.9 GiB</text>
 <path d="M224 223 h170.084 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-170.084z" fill="#ee6c1e"/>
 <text x="405.084" y="236.5" font-size="13" fill="#191919"><tspan font-weight="400">29.9</tspan></text>
-<path d="M224 243 h246.356 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-246.356z" fill="#1f6fd1"/>
+<path d="M224 243 h246.356 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-246.356z" fill="#76b900"/>
 <text x="481.356" y="256.5" font-size="13" fill="#191919"><tspan font-weight="700">43.0</tspan></text>
 <text x="210" y="300" font-size="14" text-anchor="end" fill="#191919">Gemma 4 12B, Q6_K</text>
 <text x="210" y="316" font-size="12" text-anchor="end" fill="#666666">9.1 GiB</text>
 <path d="M224 283 h143.884 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-143.884z" fill="#ee6c1e"/>
 <text x="378.884" y="296.5" font-size="13" fill="#191919"><tspan font-weight="400">25.4</tspan></text>
-<path d="M224 303 h232.964 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-232.964z" fill="#1f6fd1"/>
+<path d="M224 303 h232.964 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-232.964z" fill="#76b900"/>
 <text x="467.964" y="316.5" font-size="13" fill="#191919"><tspan font-weight="700">40.7</tspan></text>
 <text x="210" y="360" font-size="14" text-anchor="end" fill="#191919">Hermes 4 14B</text>
 <text x="210" y="376" font-size="12" text-anchor="end" fill="#666666">11.3 GiB</text>
 <path d="M224 343 h118.267 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-118.267z" fill="#ee6c1e"/>
 <text x="353.267" y="356.5" font-size="13" fill="#191919"><tspan font-weight="400">21.0</tspan></text>
-<path d="M224 363 h253.924 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-253.924z" fill="#1f6fd1"/>
+<path d="M224 363 h253.924 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-253.924z" fill="#76b900"/>
 <text x="488.924" y="376.5" font-size="13" fill="#191919"><tspan font-weight="700">44.3</tspan></text>
 <text x="210" y="420" font-size="14" text-anchor="end" fill="#191919">Relic-Y2K 20B</text>
 <text x="210" y="436" font-size="12" text-anchor="end" fill="#666666">13.9 GiB</text>
 <path d="M224 403 h97.3067 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-97.3067z" fill="#ee6c1e"/>
 <text x="332.307" y="416.5" font-size="13" fill="#191919"><tspan font-weight="400">17.4</tspan></text>
-<path d="M224 423 h183.476 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-183.476z" fill="#1f6fd1"/>
+<path d="M224 423 h183.476 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-183.476z" fill="#76b900"/>
 <text x="418.476" y="436.5" font-size="13" fill="#191919"><tspan font-weight="700">32.2</tspan></text>
 <text x="210" y="480" font-size="14" text-anchor="end" fill="#191919">Qwen4 35B-A3B</text>
 <text x="210" y="496" font-size="12" text-anchor="end" fill="#666666">39.5 GiB</text>
 <path d="M224 463 h92.0667 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-92.0667z" fill="#ee6c1e"/>
 <text x="327.067" y="476.5" font-size="13" fill="#191919"><tspan font-weight="400">16.5</tspan></text>
-<path d="M224 483 h207.347 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-207.347z" fill="#1f6fd1"/>
+<path d="M224 483 h207.347 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-207.347z" fill="#76b900"/>
 <text x="442.347" y="496.5" font-size="13" fill="#191919"><tspan font-weight="700">36.3</tspan></text>
 <line x1="224" y1="92" x2="224" y2="518" stroke="#c2c2c2"/>
 </g>
