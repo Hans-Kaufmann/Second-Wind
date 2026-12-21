@@ -174,7 +174,7 @@ Splitting a model over two cards adds up numbers in a different order than one c
 ## Before you get excited
 
 > [!WARNING]
-> **One PC has seen this.** Two 1080 Ti, under Windows 11 with WSL2 and under Zorin OS. Windows without WSL2 and other GTX 10 cards are not tested.
+> **One PC has seen this.** under Windows 11 with WSL2 and under Zorin OS. Windows without WSL2 and other GTX 10 cards are not tested.
 - **On native Linux you gain less,** because llama.cpp is already better there. Try it with `-sm tensor` and no patches first.
 - **Thirteen minutes is the longest run with all patches.** The cards' memory grew by about 70 MB in the first two minutes and then stayed flat. Runs of hours are not tested yet.
 
