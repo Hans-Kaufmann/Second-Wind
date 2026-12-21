@@ -22,14 +22,13 @@ All numbers are tokens per second, measured on 20 December 2026 on one PC, after
 
 "graphs" is patch 2, "Q6_K" is patch 3. "Generic" is the way GTX 10 cards add up the two halves today, "internal" is patch 1.
 
-## Three programs, ten models
+## Three programs, nine models
 
-The numbers on the front page. Seven of the models are from the same evening, 512 tokens read and 128 written. llama.cpp and Unsloth: one clean run of 5 repetitions (3 for Qwen), in the mode that had written fastest for that model in the morning. Second.Wind: both cards on every layer, the lowest of four runs. For Qwen it is the lower of two, and a third one is left out: it gave 26.4, right after the 39.5 GiB had been dropped from memory. llama.cpp and Unsloth also got their better Qwen run. The other runs are below. Muse-Glim, Devstral and Qwen3.6 were added a day later, with 3 repetitions and the memory at 1300 instead of 1276 MHz. They have their own sections below. Writing speed in tokens per second, reading speed in brackets.
+The numbers on the front page. Six of the models are from the same evening, 512 tokens read and 128 written. llama.cpp and Unsloth: one clean run of 5 repetitions (3 for Qwen), in the mode that had written fastest for that model in the morning. Second.Wind: both cards on every layer, the lowest of four runs. For Qwen it is the lower of two, and a third one is left out: it gave 26.4, right after the 39.5 GiB had been dropped from memory. llama.cpp and Unsloth also got their better Qwen run. The other runs are below. Muse-Glim, Devstral and Qwen3.6 were added a day later, with 3 repetitions and the memory at 1300 instead of 1276 MHz. They have their own sections below. Writing speed in tokens per second, reading speed in brackets.
 
 | model | GiB | mode of llama.cpp and Unsloth | llama.cpp | Unsloth | Second.Wind | against llama.cpp |
 | --- | ---: | --- | ---: | ---: | ---: | ---: |
 | Qwen3.5 4B Q6_K | 3.2 | one card | 62.2 (1643) | 61.6 (1750) | **82.5** (2617) | x 1.3 |
-| Gemma 4 12B Q4_0 | 6.5 | one card | 34.4 (875) | 33.6 (876) | **47.1** (1216) | x 1.4 |
 | Gemma 4 12B Q4_K_M | 6.9 | one card | 29.9 (677) | 30.0 (678) | **43.0** (1011) | x 1.4 |
 | Gemma 4 12B Q6_K | 9.1 | one card | 25.4 (621) | 25.3 (615) | **40.7** (960) | x 1.6 |
 | Hermes 4 14B Q6_K | 11.3 | half the layers each | 21.0 (543) \* | 21.9 (545) | **44.3** (915) | x 2.1 |
@@ -54,7 +53,7 @@ The exact files behind these numbers, all from Hugging Face.
 | Muse-Glim 1.5 30B Q4_K_M | [Muse-Glimmer-1.5-30B-Uncensored-Q4_K_M.gguf](https://huggingface.co/AtomicChat/Muse-Glimmer-1.5-30B-Uncensored-GGUF/blob/main/Muse-Glimmer-1.5-30B-Uncensored-Q4_K_M.gguf) | `8550cacbb313e343263de526873a3b2300da712b92e7600be4e3b1301c7381a3` |
 | Devstral Small 2 24B Q6_K | [mistralai_Devstral-Small-2-24B-Instruct-2512-Q6_K.gguf](https://huggingface.co/bartowski/mistralai_Devstral-Small-2-24B-Instruct-2512-GGUF/blob/main/mistralai_Devstral-Small-2-24B-Instruct-2512-Q6_K.gguf) | `a3e7b51f00baac8d9a840d1ae2277dab3c0aa7e91087548c40cfb1ccc18a923d` |
 | Qwen3.6 35B-A3B Q4_K_S | [Qwen3.6-35B-A3B-uncensored-heretic-Native-MTP-Preserved-Q4_K_S.gguf](https://huggingface.co/llmfan46/Qwen3.6-35B-A3B-uncensored-heretic-Native-MTP-Preserved-GGUF/blob/main/Qwen3.6-35B-A3B-uncensored-heretic-Native-MTP-Preserved-Q4_K_S.gguf) | `44ee825ebc26640e81a751ea9333701dc21166eb4e96e2e0dc59ffff93860182` |
-| Gemma 4 12B Q4_0 and Q4_K_M | converted from the Q6_K above with `llama-quantize` | |
+| Gemma 4 12B Q4_K_M | converted from the Q6_K above with `llama-quantize` | |
 | Qwen4 35B-A3B Q4_K_S | converted from [UD-Q6_K_XL, two parts](https://huggingface.co/huihui-ai/Huihui-Qwen4-35B-A3B-abliterated-GGUF/tree/main/unsloth/UD-Q6_K_XL) with `llama-quantize` | `4b6db01c89718638e0f15c9d29041f61df25b072405acd23d560cd092f6b2eef`, `537fac733dd303202d4d13e517fd27eb0726b4e6452a45ae6540fa5db067ba0e` (the two parts) |
 
 Qwen3.5, Muse-Glim, Qwen3.6 and Qwen4 are community versions with the refusals removed. For the speed that should make no difference, but we did not test the original versions.
@@ -66,7 +65,6 @@ Both cards on every layer. The versions took turns, three rounds of 3 repetition
 | model | patches 1 to 4 | all patches | gain, by the middle runs | Unsloth's engine with the patches |
 | --- | --- | --- | ---: | --- |
 | Qwen3.5 4B Q6_K | 67.2 (69.5, 66.5, 65.7) | 82.8 (82.5, 83.0, 82.9) | +25 % | 79.3 (88.8, 61.5, 87.5) |
-| Gemma 4 12B Q4_0 | 44.4 (47.2, 47.6, 38.4) | 48.7 (47.1, 49.7, 49.3) | +4 % | 49.2 (49.2, 49.8, 48.7) |
 | Gemma 4 12B Q4_K_M | 44.3 (42.7, 44.8, 45.5) | 46.0 (43.0, 47.7, 47.2) | +5 % | 47.2 (46.4, 48.2, 46.9) |
 | Gemma 4 12B Q6_K | 41.2 (40.9, 41.2, 41.4) | 41.8 (42.3, 40.7, 42.3) | +3 % | 42.2 (41.9, 42.4, 42.3) |
 | Hermes 4 14B Q6_K | 43.3 (42.2, 43.7, 44.0) | 44.6 (44.7, 44.3, 44.7) | +2 % | 44.3 (43.7, 44.6, 44.5) |
@@ -75,8 +73,8 @@ Both cards on every layer. The versions took turns, three rounds of 3 repetition
 
 - **The small model gains by far the most.** Probably because its calculations are so short that everything around them counts more.
 - **Qwen4 gains nothing.** Relic and Gemma Q6_K gain so little that it could partly be chance.
-- Two runs were disturbed by something, 38.4 and 61.5. They are left in. That is why the gains are from the middle run of each three and not from the average, which would give Q4_0 a flattering +10 %.
-- A clean run afterwards, 5 repetitions with all patches: 82.5, 49.8, 48.1, 42.2, 44.4 and 32.2 for the first six models, in the same order.
+- One run was disturbed by something, the 61.5. It is left in. The gains are from the middle run of each three and not from the average, so that a single bad run does not count.
+- A clean run afterwards, 5 repetitions with all patches: 82.5, 48.1, 42.2, 44.4 and 32.2 for the first five models, in the same order.
 - Reading speed does not change. One card does not change either, because llama.cpp has its own way there.
 - `GGML_CUDA_SRC1_REUSE=0` turns patch 5 off.
 
@@ -87,7 +85,6 @@ Both cards on every layer. The versions took turns, three rounds of 3 repetition
 | model | GiB | one card, stock | one card, patched | half the layers each, stock | both on every layer, stock | both on every layer, patches 1 to 4 | gain |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | Qwen3.5 4B Q6_K | 3.2 | 62.2 (1660) | **74.9** (1611) | 47.8 (1617) | 10.1 (1656) | 56.4 (2612) | x 1.2 |
-| Gemma 4 12B Q4_0 | 6.5 | 32.6 (872) | 37.0 (869) | 31.6 (862) | 7.4 (724) | **42.8** (1215) | x 1.3 |
 | Gemma 4 12B Q4_K_M | 6.9 | 29.4 (675) | 36.5 (672) | 27.4 (633) | 7.5 (640) | **44.9** (1017) | x 1.5 |
 | Gemma 4 12B Q6_K | 9.1 | 23.6 (616) | 30.6 (613) | 23.5 (617) | 7.5 (615) | **40.5** (955) | x 1.7 |
 | Hermes 4 14B Q6_K | 11.3 | does not fit | does not fit | 21.0 \* (544) | 9.7 (599) | **43.0** (908) | x 2.0 |
@@ -321,7 +318,6 @@ The engine of Unsloth's app, b13171-mix-ed41b12, in their version for older card
 | model | one card | half the layers each | both on every layer |
 | --- | ---: | ---: | ---: |
 | Qwen3.5 4B Q6_K | 62.4 (1735) | 55.7 (1712) | 11.2 (1680) |
-| Gemma 4 12B Q4_0 | 31.4 (879) | 31.0 (871) | 8.4 (740) |
 | Gemma 4 12B Q4_K_M | 30.6 (694) | 28.4 (689) | 8.2 (658) |
 | Gemma 4 12B Q6_K | 26.1 (638) | 23.9 (634) | 8.1 (637) |
 | Hermes 4 14B Q6_K | does not fit | 21.8 (544) | 10.3 (619) |
@@ -335,7 +331,6 @@ Patches 1, 2 and 4 go into their source as they are, patch 3 had to be adapted, 
 | model | one card, with the patches | both cards, Second.Wind | both cards, Unsloth with the patches |
 | --- | ---: | --- | --- |
 | Qwen3.5 4B Q6_K | 77.6 | 64.0 (67.4, 68.2, 66.4, 54.0) | 89.5 (90.7, 90.5, 88.8, 87.9) |
-| Gemma 4 12B Q4_0 | 38.4 | 46.8 (44.8, 45.9, 48.4, 48.1) | 48.9 (49.4, 49.1, 51.0, 46.2) |
 | Gemma 4 12B Q4_K_M | 39.2 | 45.2 (47.2, 45.0, 45.5, 43.1) | 48.5 (49.5, 48.2, 48.1, 48.3) |
 | Gemma 4 12B Q6_K | 31.8 | 41.6 (40.7, 41.3, 42.2, 42.3) | 43.1 (43.1, 43.2, 43.0, 42.9) |
 
@@ -409,8 +404,6 @@ Patch 5, with the reference made by the same mode without it, 2 chunks each. Wit
 | --- | ---: | ---: | ---: |
 | Qwen3.5 4B Q6_K, two cards | -0.000000 | 0.000053 | 100 % |
 | Qwen3.5 4B Q6_K, one card | 0.000001 | 0.000054 | 100 % |
-| Gemma Q4_0, two cards | -0.000000 | 0.000044 | 100 % |
-| Gemma Q4_0, one card | -0.000001 | 0.000046 | 100 % |
 | Gemma Q4_K_M, two cards | 0.000000 | 0.000056 | 100 % |
 | Gemma Q4_K_M, one card | -0.000000 | 0.000050 | 100 % |
 
