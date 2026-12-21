@@ -112,6 +112,8 @@ Nemotron 3 Nano 30B-A3B Q4_0, 17.0 GiB, measured on 21 December 2026. It is not 
 
 **The splitting is not our work.** llama.cpp b13448 refuses this model with `-sm tensor`. The open pull request [#32220](https://github.com/ggml-org/llama.cpp/pull/32220) by MrNicolass and cwozny teaches it to share the Mamba-2 layers and the experts between cards. It answers kossakmarcin's request [#30798](https://github.com/ggml-org/llama.cpp/issues/30798). The question here was whether our patches for GTX 10 cards work on top of it.
 
+**CUDA graphs with Mamba layers on a GTX 10 card are not new either.** ArtyomITA ran them in August 2026 on one GTX 1080 with Granite 4.0 tiny, where 36 of 40 layers are Mamba: 38.5 % faster, with the same perplexity ([#27721](https://github.com/ggml-org/llama.cpp/pull/27721)). What we add is two cards that share every layer.
+
 Three steps, all with the same file, all layers on the cards, KV cache in f16 and flash attention on. 128 tokens written, 512 and 2,048 read, 3 repetitions, everything twice in mirrored order. The better run for the first two, the lower one for the third:
 
 | | writing | reading 512 | reading 2,048 |
