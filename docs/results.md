@@ -24,7 +24,7 @@ All numbers are tokens per second, measured on 20 December 2026 on one PC, after
 
 ## Three programs, ten models
 
-The numbers on the front page. Seven of the models are from the same evening, 512 tokens read and 128 written. llama.cpp and Unsloth: one clean run of 5 repetitions (3 for Qwen), in the mode that had written fastest for that model in the morning. Second.Wind: both cards on every layer, the lowest of four runs. For Qwen it is the lower of two, and a third one is left out: it gave 26.4, right after the 39.5 GiB had been dropped from memory. llama.cpp and Unsloth also got their better Qwen run. The other runs are below. Muse-Glimmer, Devstral and Qwen3.6 were added a day later, with 3 repetitions and the memory at 1300 instead of 1276 MHz. They have their own sections below. Writing speed in tokens per second, reading speed in brackets.
+The numbers on the front page. Seven of the models are from the same evening, 512 tokens read and 128 written. llama.cpp and Unsloth: one clean run of 5 repetitions (3 for Qwen), in the mode that had written fastest for that model in the morning. Second.Wind: both cards on every layer, the lowest of four runs. For Qwen it is the lower of two, and a third one is left out: it gave 26.4, right after the 39.5 GiB had been dropped from memory. llama.cpp and Unsloth also got their better Qwen run. The other runs are below. Muse-Glim, Devstral and Qwen3.6 were added a day later, with 3 repetitions and the memory at 1300 instead of 1276 MHz. They have their own sections below. Writing speed in tokens per second, reading speed in brackets.
 
 | model | GiB | mode of llama.cpp and Unsloth | llama.cpp | Unsloth | Second.Wind | against llama.cpp |
 | --- | ---: | --- | ---: | ---: | ---: | ---: |
@@ -34,7 +34,7 @@ The numbers on the front page. Seven of the models are from the same evening, 51
 | Gemma 4 12B Q6_K | 9.1 | one card | 25.4 (621) | 25.3 (615) | **40.7** (960) | x 1.6 |
 | Hermes 4 14B Q6_K | 11.3 | half the layers each | 21.0 (543) \* | 21.9 (545) | **44.3** (915) | x 2.1 |
 | Relic-Y2K 20B Q4_K_M | 13.9 | half the layers each | 17.4 (472) \* | does not know it | **32.2** (796) | x 1.9 |
-| Muse-Glimmer 1.5 30B Q4_K_M | 15.8 | half the layers each | 14.6 (325) \* | not tested | **31.8** (543) | x 2.2 |
+| Muse-Glim 1.5 30B Q4_K_M | 15.8 | half the layers each | 14.6 (325) \* | not tested | **31.8** (543) | x 2.2 |
 | Devstral Small 2 24B Q6_K | 18.0 | half the layers each | 13.7 (345) \* | not tested | **27.2** (615) | x 2.0 |
 | Qwen3.6 35B-A3B Q4_K_S | 19.0 | half the layers each | 38.7 (1469) | not tested | **54.7** (2165) | x 1.4 |
 | Qwen4 35B-A3B Q4_K_S | 39.5 | half the layers each | 16.5 (212) | 20.4 (228) | **36.3** (225) | x 2.2 |
@@ -51,13 +51,13 @@ The exact files behind these numbers, all from Hugging Face.
 | Gemma 4 12B Q6_K | [gemma-4-12b-it-Q6_K.gguf](https://huggingface.co/unsloth/gemma-4-12b-it-GGUF/blob/main/gemma-4-12b-it-Q6_K.gguf) | `6f394336500bb5409bd68c31aa9d75097b5e6104f6cf30c82a09a7b64df41faf` |
 | Hermes 4 14B Q6_K | [NousResearch_Hermes-4-14B-Q6_K.gguf](https://huggingface.co/bartowski/NousResearch_Hermes-4-14B-GGUF/blob/main/NousResearch_Hermes-4-14B-Q6_K.gguf) | `f7156c9ad8e9a0a4e01792714edb81424882507f7929a4d00f25689ccdb29552` |
 | Relic-Y2K 20B Q4_K_M | [Relic-Y2K-20B-Chat-Q4_K_M.gguf](https://huggingface.co/ngxson/Relic-Y2K-20B-Chat-GGUF/blob/main/Relic-Y2K-20B-Chat-Q4_K_M.gguf) | `a8b366a1f014df4e347ce9c474f487e2c08f6443f2986b0e2b41707a0326aca7` |
-| Muse-Glimmer 1.5 30B Q4_K_M | [Muse-Glimmer-1.5-30B-Uncensored-Q4_K_M.gguf](https://huggingface.co/AtomicChat/Muse-Glimmer-1.5-30B-Uncensored-GGUF/blob/main/Muse-Glimmer-1.5-30B-Uncensored-Q4_K_M.gguf) | `8550cacbb313e343263de526873a3b2300da712b92e7600be4e3b1301c7381a3` |
+| Muse-Glim 1.5 30B Q4_K_M | [Muse-Glimmer-1.5-30B-Uncensored-Q4_K_M.gguf](https://huggingface.co/AtomicChat/Muse-Glimmer-1.5-30B-Uncensored-GGUF/blob/main/Muse-Glimmer-1.5-30B-Uncensored-Q4_K_M.gguf) | `8550cacbb313e343263de526873a3b2300da712b92e7600be4e3b1301c7381a3` |
 | Devstral Small 2 24B Q6_K | [mistralai_Devstral-Small-2-24B-Instruct-2512-Q6_K.gguf](https://huggingface.co/bartowski/mistralai_Devstral-Small-2-24B-Instruct-2512-GGUF/blob/main/mistralai_Devstral-Small-2-24B-Instruct-2512-Q6_K.gguf) | `a3e7b51f00baac8d9a840d1ae2277dab3c0aa7e91087548c40cfb1ccc18a923d` |
 | Qwen3.6 35B-A3B Q4_K_S | [Qwen3.6-35B-A3B-uncensored-heretic-Native-MTP-Preserved-Q4_K_S.gguf](https://huggingface.co/llmfan46/Qwen3.6-35B-A3B-uncensored-heretic-Native-MTP-Preserved-GGUF/blob/main/Qwen3.6-35B-A3B-uncensored-heretic-Native-MTP-Preserved-Q4_K_S.gguf) | `44ee825ebc26640e81a751ea9333701dc21166eb4e96e2e0dc59ffff93860182` |
 | Gemma 4 12B Q4_0 and Q4_K_M | converted from the Q6_K above with `llama-quantize` | |
 | Qwen4 35B-A3B Q4_K_S | converted from [UD-Q6_K_XL, two parts](https://huggingface.co/huihui-ai/Huihui-Qwen4-35B-A3B-abliterated-GGUF/tree/main/unsloth/UD-Q6_K_XL) with `llama-quantize` | `4b6db01c89718638e0f15c9d29041f61df25b072405acd23d560cd092f6b2eef`, `537fac733dd303202d4d13e517fd27eb0726b4e6452a45ae6540fa5db067ba0e` (the two parts) |
 
-Qwen3.5, Muse-Glimmer, Qwen3.6 and Qwen4 are community versions with the refusals removed. For the speed that should make no difference, but we did not test the original versions.
+Qwen3.5, Muse-Glim, Qwen3.6 and Qwen4 are community versions with the refusals removed. For the speed that should make no difference, but we did not test the original versions.
 
 ### What patch 5 brings
 
@@ -128,7 +128,7 @@ How long a chat fits next to it, with 0.7 GB per card in use by Windows. Each ch
 
 ## A 30B model and very long chats
 
-Muse-Glimmer 1.5 30B Q4_K_M, 15.8 GiB, measured on 21 December 2026 under WSL2, with the memory at 1300 MHz and the side panel of the case off. It does not fit on one card. 512 tokens read and 128 written, 3 repetitions.
+Muse-Glim 1.5 30B Q4_K_M, 15.8 GiB, measured on 21 December 2026 under WSL2, with the memory at 1300 MHz and the side panel of the case off. It does not fit on one card. 512 tokens read and 128 written, 3 repetitions.
 
 | | writing | reading |
 | --- | ---: | ---: |
