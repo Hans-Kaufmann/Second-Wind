@@ -25,7 +25,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="images/models-dark.svg">
-    <img src="images/models-light.svg" alt="Tokens per second while writing, under WSL2. Q3.5 4B, Q6_K: llama.cpp 62.2, Unsloth 61.6, Second.Wind 82.5; Gemma 4 12B, Q4_0: llama.cpp 34.4, Unsloth 33.6, Second.Wind 47.1; Gemma 4 12B, Q4_K_M: llama.cpp 29.9, Unsloth 30.0, Second.Wind 43.0; Gemma 4 12B, Q6_K: llama.cpp 25.4, Unsloth 25.3, Second.Wind 40.7; Hermes 4 14B, Q6_K: llama.cpp 21.0, Unsloth 21.9, Second.Wind 44.3; Relic-Y2K 20B, Q4_K_M: llama.cpp 17.4, Unsloth does not run it, Second.Wind 32.2; Qwen4 35B-A3B, Q4_K_S: llama.cpp 16.5, Unsloth 20.4, Second.Wind 36.3." width="760">
+    <img src="images/models-light.svg" alt="Tokens per second while writing, under WSL2. Q3.5 4B, Q6_K: llama.cpp 62.2, Second.Wind 82.5; Gemma 4 12B, Q4_0: llama.cpp 34.4, Second.Wind 47.1; Gemma 4 12B, Q4_K_M: llama.cpp 29.9, Second.Wind 43.0; Gemma 4 12B, Q6_K: llama.cpp 25.4, Second.Wind 40.7; Hermes 4 14B, Q6_K: llama.cpp 21.0, Second.Wind 44.3; Relic-Y2K 20B, Q4_K_M: llama.cpp 17.4, Second.Wind 32.2; Qwen4 35B-A3B, Q4_K_S: llama.cpp 16.5, Second.Wind 36.3." width="760">
   </picture>
 </p>
 
