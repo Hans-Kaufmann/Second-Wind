@@ -26,7 +26,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="images/models-dark.svg">
-    <img src="images/models-light.svg" alt="Tokens per second while writing, under WSL2. Qwen3.5 4B, Q6_K: llama.cpp 62.2, Second.Wind 82.5; Gemma 4 12B, Q4_K_M: llama.cpp 29.9, Second.Wind 43.0; Gemma 4 12B, Q6_K: llama.cpp 25.4, Second.Wind 40.7; Hermes 4 14B, Q6_K: llama.cpp 21.0, Second.Wind 44.3; Relic-Y2K 20B, Q4_K_M: llama.cpp 17.4, Second.Wind 32.2; Muse-Glim 1.5 30B, Q4_K_M: llama.cpp 14.6, Second.Wind 31.8; Devstral Small 2 24B, Q6_K: llama.cpp 13.7, Second.Wind 27.2; Qwen3.6 35B-A3B, Q4_K_S: llama.cpp 38.7, Second.Wind 54.7; Qwen4 35B-A3B, Q4_K_S: llama.cpp 16.5, Second.Wind 36.3." width="760">
+    <img src="images/models-light.svg" alt="Tokens per second while writing, under WSL2. Qwen3.5 4B, Q6_K: llama.cpp 62.2, Second.Wind 82.5; Gemma 4 12B, Q4_K_M: llama.cpp 29.9, Second.Wind 43.0; Gemma 4 12B, Q6_K: llama.cpp 25.4, Second.Wind 40.7; Hermes 4 14B, Q6_K: llama.cpp 21.0, Second.Wind 44.3; GPT-OSS 20B, MXFP4: llama.cpp 67.9, Second.Wind 107.2; Relic-Y2K 20B, Q4_K_M: llama.cpp 17.4, Second.Wind 32.2; Muse-Glim 1.5 30B, Q4_K_M: llama.cpp 14.6, Second.Wind 31.8; Nemotron 3 Nano 30B, Q4_0, with an open pull request: llama.cpp 67.3, Second.Wind 99.3; Devstral Small 2 24B, Q6_K: llama.cpp 13.7, Second.Wind 27.2; Qwen3.6 35B-A3B, Q4_K_S: llama.cpp 38.7, Second.Wind 54.7; Qwen4 35B-A3B, Q4_K_S: llama.cpp 16.5, Second.Wind 36.3." width="760">
   </picture>
 </p>
 
@@ -36,19 +36,23 @@
 | [Gemma 4 12B](https://huggingface.co/unsloth/gemma-4-12b-it-GGUF/blob/main/gemma-4-12b-it-Q4_K_M.gguf), Q4_K_M | 6.9 | 29.9 | **43.0** | x 1.4 |
 | [Gemma 4 12B](https://huggingface.co/unsloth/gemma-4-12b-it-GGUF/blob/main/gemma-4-12b-it-Q6_K.gguf), Q6_K | 9.1 | 25.4 | **40.7** | x 1.6 |
 | [Hermes 4 14B](https://huggingface.co/bartowski/NousResearch_Hermes-4-14B-GGUF/blob/main/NousResearch_Hermes-4-14B-Q6_K.gguf), Q6_K | 11.3 | 21.0 \* | **44.3** | x 2.1 |
+| [GPT-OSS 20B](https://huggingface.co/ggml-org/gpt-oss-20b-GGUF/blob/main/gpt-oss-20b-MXFP4.gguf), MXFP4 | 11.3 | 67.9 | **107.2** | x 1.6 |
 | [Relic-Y2K 20B](https://huggingface.co/ngxson/Relic-Y2K-20B-Chat-GGUF/blob/main/Relic-Y2K-20B-Chat-Q4_K_M.gguf), Q4_K_M | 13.9 | 17.4 \* | **32.2** | x 1.9 |
 | [Muse-Glim 1.5 30B](https://huggingface.co/AtomicChat/Muse-Glimmer-1.5-30B-Uncensored-GGUF/blob/main/Muse-Glimmer-1.5-30B-Uncensored-Q4_K_M.gguf), Q4_K_M | 15.8 | 14.6 \* | **31.8** | x 2.2 |
+| [Nemotron 3 Nano 30B](https://huggingface.co/unsloth/Nemotron-3-Nano-30B-A3B-GGUF/blob/main/Nemotron-3-Nano-30B-A3B-Q4_0.gguf), Q4_0 † | 17.0 | 67.3 | **99.3** | x 1.5 |
 | [Devstral Small 2 24B](https://huggingface.co/bartowski/mistralai_Devstral-Small-2-24B-Instruct-2512-GGUF/blob/main/mistralai_Devstral-Small-2-24B-Instruct-2512-Q6_K.gguf), Q6_K | 18.0 | 13.7 \* | **27.2** | x 2.0 |
 | [Qwen3.6 35B-A3B](https://huggingface.co/llmfan46/Qwen3.6-35B-A3B-uncensored-heretic-Native-MTP-Preserved-GGUF/blob/main/Qwen3.6-35B-A3B-uncensored-heretic-Native-MTP-Preserved-Q4_K_S.gguf), Q4_K_S | 19.0 | 38.7 | **54.7** | x 1.4 |
 | [Qwen4 35B-A3B](https://huggingface.co/huihui-ai/Huihui-Qwen4-35B-A3B-abliterated-GGUF/tree/main/unsloth/UD-Q6_K_XL), Q4_K_S | 39.5 | 16.5 | **36.3** | x 2.2 |
 
+**† Nemotron 3 Nano works on both cards thanks to other people.** llama.cpp refuses to share its Mamba-2 layers between two cards. The open pull request [#32220](https://github.com/ggml-org/llama.cpp/pull/32220) by MrNicolass and cwozny adds that, and it is included in the 99.3. Without our patches it writes 14.0 tokens per second on this PC. [The three steps side by side](docs/results.md#a-model-with-mamba-2-layers).
+
 **The names link to the files.** Four of them are community versions with the refusals removed: Qwen3.5, Muse-Glim, Qwen3.6 and Qwen4. The Q4_K_M Gemma and the Qwen4 we converted ourselves from a 6-bit version, so the tested files can't be downloaded. Those links go to Unsloth's ready-made Q4_K_M, which is not quite the same, and to the 6-bit Qwen4 we started from. [Exact files and fingerprints](docs/results.md#the-files).
 
-**[Muse-Glim](docs/results.md#a-30b-model-and-very-long-chats), [Devstral](docs/results.md#a-model-that-fills-both-cards) and [Qwen3.6](docs/results.md#a-35b-model-with-experts) are new,** added on 21 December. With 122,000 tokens in the chat, Muse-Glim still wrote 25.6 tokens per second and found a fact hidden near the start. Qwen3.6 answered a longer real request with 66.3 tokens per second, against 40.5 with llama.cpp.
+**[GPT-OSS](docs/results.md#gpt-oss-20b), [Nemotron](docs/results.md#a-model-with-mamba-2-layers), [Muse-Glim](docs/results.md#a-30b-model-and-very-long-chats), [Devstral](docs/results.md#a-model-that-fills-both-cards) and [Qwen3.6](docs/results.md#a-35b-model-with-experts) are new,** added on 21 December. With 122,000 tokens in the chat, Muse-Glim still wrote 25.6 tokens per second and found a fact hidden near the start. Qwen3.6 answered a longer real request with 66.3 tokens per second, against 40.5 with llama.cpp.
 
 Both run in their fastest mode for that model: on one card, with half the layers on each, or with both cards on every layer. Mostly, the bigger the model, the more the second card helps. Qwen3.6 gains less, because only a part of it works on each word.
 
-Speeds vary from run to run. **We kept the lower values:** for Second.Wind this is the lowest of four runs on the same evening. Gemma Q4_K_M, for example, is listed with 43.0 and also reached 48.1. llama.cpp is from one clean run right after that, with less than 3 % between its repetitions for most models. Muse-Glim and Devstral are from one clean run each, Qwen3.6 is the lowest of five, all three with the cards' memory 2 % faster than for the others.
+Speeds vary from run to run. **We kept the lower values:** for Second.Wind this is the lowest of four runs on the same evening. Gemma Q4_K_M, for example, is listed with 43.0 and also reached 48.1. llama.cpp is from one clean run right after that, with less than 3 % between its repetitions for most models. Muse-Glim and Devstral are from one clean run each, Qwen3.6 is the lowest of five, GPT-OSS the lowest of four and Nemotron the lowest of three, all five with the cards' memory 2 % faster than for the others.
 
 <details>
 <summary><b>What exactly was compared</b></summary>
@@ -155,6 +159,7 @@ Yes, as far as we could test it. With patches 2, 3 and 5 the most likely next to
 
 - **Number by number:** writing one token at a time, the mean KL divergence against the same mode without the patches is 0.000000, for Gemma 4 12B on one and two cards, and for 20 layers of Qwen4-35B-A3B on two cards.
 - **The three big models:** Devstral, Muse-Glim and Qwen3.6 on two cards, without and with patches 2, 3 and 5: 0.000000, and the same most likely token in 100 %.
+- **GPT-OSS and Nemotron** on two cards, against the same mode without our patches, with the sums sent in full: the same numbers to the last digit for GPT-OSS, and 0.000000 with the same most likely token in 100 % for Nemotron.
 - **Patch 5 on its own:** the same comparison for two models, on one and two cards: 0.000000 to 0.000001 either way, and the same most likely token in 100 %.
 - **The new calculation on its own:** identical to the last bit, for 118 matrix shapes in each of the two formats.
 - **Text:** three questions in four modes gave the same text with and without patches 2 and 3, and on two cards also with and without patch 5.
@@ -162,7 +167,7 @@ Yes, as far as we could test it. With patches 2, 3 and 5 the most likely next to
 - **On native Linux too:** Gemma 4 12B on one and two cards, 0.000000 and the same most likely token in 100 %. The crash with the helper file shows up there in plain llama.cpp as well, and patch 4 fixes it.
 - **Thirteen minutes of four chats at once** with all five patches: 492 chats, no errors, no broken answers. Before that, nine minutes with patches 1 and 2: 348 chats, no errors.
 
-Splitting a model over two cards adds up numbers in a different order than one card does. So one card and two cards can word an answer differently, and so can the MTP helper file. With several chats at once, the same question can also come back worded differently from one time to the next. All of this happens without the patches too, and the last one even on one card. By default llama.cpp also shortens big sums to 16 bits when it sends them between the cards. `GGML_CUDA_AR_BF16_THRESHOLD=0` turns that off, and the comparisons above were made that way, except for Muse-Glim and Qwen3.6, which ran with the default on both sides.
+Splitting a model over two cards adds up numbers in a different order than one card does. So one card and two cards can word an answer differently, and so can the MTP helper file. With several chats at once, the same question can also come back worded differently from one time to the next. All of this happens without the patches too, and the last one even on one card. By default llama.cpp also shortens big sums to 16 bits when it sends them between the cards. `GGML_CUDA_AR_BF16_THRESHOLD=0` turns that off, and the comparisons above were made that way, except for Muse-Glim and Qwen3.6, which ran with the default on both sides. The speeds are measured with the default.
 
 </details>
 
@@ -185,6 +190,8 @@ Splitting a model over two cards adds up numbers in a different order than one c
 The idea behind patch 5 is in [**Unsloth's**](https://unsloth.ai) engine. We found it by switching parts of that engine off until the speed was gone. maci0 had proposed much the same for llama.cpp in [#28002](https://github.com/ggml-org/llama.cpp/pull/28002), and am17an's [#34122](https://github.com/ggml-org/llama.cpp/pull/34122) does it in another way when one card has the whole model.
 
 The crash that patch 4 fixes was reported and explained by others months before, see [llama.cpp #24440](https://github.com/ggml-org/llama.cpp/issues/24440) and the open fixes [#24549](https://github.com/ggml-org/llama.cpp/pull/24549) and [#24566](https://github.com/ggml-org/llama.cpp/pull/24566).
+
+Nemotron 3 Nano shares its layers between two cards through the open pull request [#32220](https://github.com/ggml-org/llama.cpp/pull/32220) by MrNicolass and cwozny, which answers kossakmarcin's request [#30798](https://github.com/ggml-org/llama.cpp/issues/30798). That splitting is their work. We only added our patches on top.
 
 The patches change llama.cpp, which is made by Georgi Gerganov and the ggml authors.
 
