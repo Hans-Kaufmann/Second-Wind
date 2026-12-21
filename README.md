@@ -175,8 +175,6 @@ Splitting a model over two cards adds up numbers in a different order than one c
 
 > [!WARNING]
 > **One PC has seen this, yours hasn't.** Two 1080 Ti, under Windows 11 with WSL2 and under Zorin OS. Windows without WSL2 and other GTX 10 cards are not tested.
-
-- **These are not typical cards.** Under Windows their graphics chips are overclocked and hold about 1.95 GHz under full load, their memory runs 2 to 4 % faster than stock, each card draws about 300 W, and they are well cooled. Take those speeds as a best case, and look at the difference between one card and two.
 - **On native Linux you gain less,** because llama.cpp is already better there. Try it with `-sm tensor` and no patches first.
 - **Thirteen minutes is the longest run with all patches.** The cards' memory grew by about 70 MB in the first two minutes and then stayed flat. Runs of hours are not tested yet.
 
