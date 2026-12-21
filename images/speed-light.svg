@@ -4,7 +4,7 @@
 <rect width="860" height="366" rx="10" fill="#ffffff"/>
 <g font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif">
 <text x="20" y="32" font-size="17" font-weight="600" fill="#191919">Plain chat, helper file, several chats</text>
-<text x="20" y="53" font-size="13" fill="#666666">Gemma 4 12B, Q6_K. Tokens per second while writing. Higher is better.</text>
+<text x="20" y="53" font-size="13" fill="#666666">Gemma 4 12B, Q6_K, under WSL2. Tokens per second while writing. Higher is better.</text>
 <rect x="224" y="64" width="11" height="11" rx="2.5" fill="#ee6c1e"/><text x="242" y="74" font-size="13" fill="#666666">llama.cpp, one card</text>
 <rect x="391" y="64" width="11" height="11" rx="2.5" fill="#1f6fd1"/><text x="409" y="74" font-size="13" fill="#666666">Second.Wind, two cards</text>
 <line x1="224" y1="92" x2="224" y2="338" stroke="#e7e7e7"/><text x="224" y="355" font-size="12" text-anchor="middle" fill="#666666">0</text>

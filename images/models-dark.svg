@@ -4,7 +4,7 @@
 <rect width="860" height="686" rx="10" fill="#0d1117"/>
 <g font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif">
 <text x="20" y="32" font-size="17" font-weight="600" fill="#efefef">Tokens per second while writing</text>
-<text x="20" y="53" font-size="13" fill="#9c9c9c">Two GTX 1080 Ti. Each program in its fastest mode for that model. Higher is better.</text>
+<text x="20" y="53" font-size="13" fill="#9c9c9c">Two GTX 1080 Ti under WSL2. Each program in its fastest mode for that model. Higher is better.</text>
 <rect x="224" y="64" width="11" height="11" rx="2.5" fill="#ee6c1e"/><text x="242" y="74" font-size="13" fill="#9c9c9c">llama.cpp</text>
 <rect x="324" y="64" width="11" height="11" rx="2.5" fill="#16b58a"/><text x="342" y="74" font-size="13" fill="#9c9c9c">Unsloth</text>
 <rect x="411" y="64" width="11" height="11" rx="2.5" fill="#3d7bff"/><text x="429" y="74" font-size="13" fill="#9c9c9c">Second.Wind</text>
