@@ -169,7 +169,7 @@ index cb055ae..883af1a 100644
          size_t n_subgraphs  = 0;
          size_t max_tmp_size = 0;
 diff --git a/ggml/src/ggml-cuda/allreduce.cu b/ggml/src/ggml-cuda/allreduce.cu
-index 2d4cf9b..36ced26 100644
+index 2d4cf9b..7115892 100644
 --- a/ggml/src/ggml-cuda/allreduce.cu
 +++ b/ggml/src/ggml-cuda/allreduce.cu
 @@ -163,6 +163,9 @@ static __global__ void ggml_cuda_ar_kernel(
@@ -188,7 +188,7 @@ index 2d4cf9b..36ced26 100644
  #else
 -            NO_DEVICE_CODE;
 +            // no __nanosleep before Volta: plain spin, bounded
-+            if (clock64() - wait_start > 1000000000LL) {
++            if (clock64() - wait_start > 20000000000LL) {
 +                __trap();
 +            }
  #endif // GGML_USE_HIP
@@ -216,7 +216,7 @@ index 2d4cf9b..36ced26 100644
              __nanosleep(100);
 +#else
 +            // no __nanosleep before Volta: plain spin, bounded
-+            if (spin_limit_cycles == 0 && clock64() - start > 1000000000LL) {
++            if (spin_limit_cycles == 0 && clock64() - start > 20000000000LL) {
 +                __trap();
 +            }
 +#endif
@@ -261,7 +261,7 @@ index 67b8a21..cef764c 100644
              }
 diff --git a/ggml/src/ggml-cuda/mmvq-staged.cuh b/ggml/src/ggml-cuda/mmvq-staged.cuh
 new file mode 100644
-index 0000000..2dd7056
+index 0000000..c38b2a7
 --- /dev/null
 +++ b/ggml/src/ggml-cuda/mmvq-staged.cuh
 @@ -0,0 +1,157 @@
@@ -315,7 +315,7 @@ index 0000000..2dd7056
 +    size_t a = (size_t) x + rb;
 +    const size_t ae = a + len;
 +    uint4 v = make_uint4(0, 0, 0, 0);
-+    const auto fetch = [&]() {
++    const auto fetch = [&]() { // the first and the last read can hold a few bytes of the neighbours, but never leave their 16-byte unit
 +        const size_t q = (a & ~(size_t) 15) + lane*16;
 +        if (on && lane < 28 && q < ae) v = *(const uint4 *) q;
 +    };
@@ -336,7 +336,7 @@ index 0000000..2dd7056
 +            if (lane < 28) xs[w][lane] = v;
 +            a += 2*sizeof(block_q6_K);
 +            fetch();
-+            asm volatile("" ::: "memory"); // the warp's own writes first, then its reads
++            __syncwarp(); // the warp's own writes first, then its reads
 +            if (lane < 16 || k + 1 < n) {
 +                const int * uk = &uq[k*64]; const float2 * dk = (const float2 *) &ud[k*8];
 +                if (((c + k) >> 1) & 1) q6k_staged_pair(t1, xs[w], off, lane, uk, dk);
@@ -407,7 +407,7 @@ index 0000000..2dd7056
 +            xs[w][lane] = v; if (lane < 4) xs[w][32 + lane] = v2;
 +            a += 36;
 +            fetch();
-+            asm volatile("" ::: "memory"); // the warp's own writes first, then its reads
++            __syncwarp(); // the warp's own writes first, then its reads
 +#pragma unroll
 +            for (int f = 0; f < 4; f += 2) {
 +                const int e = k + f + (lane >> 4);
@@ -423,7 +423,7 @@ index 0000000..2dd7056
 +    if (lane == 0) dst[row] = sum;
 +}
 diff --git a/ggml/src/ggml-cuda/mmvq.cu b/ggml/src/ggml-cuda/mmvq.cu
-index 35f3213..6996bfd 100644
+index 35f3213..c41d173 100644
 --- a/ggml/src/ggml-cuda/mmvq.cu
 +++ b/ggml/src/ggml-cuda/mmvq.cu
 @@ -2,6 +2,7 @@
@@ -434,12 +434,15 @@ index 35f3213..6996bfd 100644
  
  #include <atomic>
  #include <cstdint>
-@@ -2092,6 +2093,19 @@ static void mul_mat_vec_q_switch_ncols_dst(
+@@ -2092,6 +2093,22 @@ static void mul_mat_vec_q_switch_ncols_dst(
          return;
      }
  
 +    if constexpr (type == GGML_TYPE_Q6_K || type == GGML_TYPE_Q4_K) {
-+        static const bool staged = getenv("GGML_CUDA_STAGED_MATVEC") != nullptr;
++        static const bool staged = [] {
++            const char * env = getenv("GGML_CUDA_STAGED_MATVEC");
++            return env != nullptr && atoi(env) != 0;
++        }();
 +        const bool no_fusion = fusion.gate == nullptr && fusion.x_bias == nullptr && fusion.gate_bias == nullptr && fusion.x_scale == nullptr && fusion.gate_scale == nullptr && fusion.shared_up == nullptr;
 +        // Q4_K: 16-byte reads need aligned rows, and narrow matrices are faster with the stock kernel
 +        const bool fits = type == GGML_TYPE_Q6_K ? !should_use_small_k(1) : (ncols_x > 2048 && ((uintptr_t) vx & 15) == 0);

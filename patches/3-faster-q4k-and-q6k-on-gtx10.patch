@@ -1,6 +1,6 @@
 diff --git a/ggml/src/ggml-cuda/mmvq-staged.cuh b/ggml/src/ggml-cuda/mmvq-staged.cuh
 new file mode 100644
-index 0000000..2dd7056
+index 0000000..c38b2a7
 --- /dev/null
 +++ b/ggml/src/ggml-cuda/mmvq-staged.cuh
 @@ -0,0 +1,157 @@
@@ -54,7 +54,7 @@ index 0000000..2dd7056
 +    size_t a = (size_t) x + rb;
 +    const size_t ae = a + len;
 +    uint4 v = make_uint4(0, 0, 0, 0);
-+    const auto fetch = [&]() {
++    const auto fetch = [&]() { // the first and the last read can hold a few bytes of the neighbours, but never leave their 16-byte unit
 +        const size_t q = (a & ~(size_t) 15) + lane*16;
 +        if (on && lane < 28 && q < ae) v = *(const uint4 *) q;
 +    };
@@ -75,7 +75,7 @@ index 0000000..2dd7056
 +            if (lane < 28) xs[w][lane] = v;
 +            a += 2*sizeof(block_q6_K);
 +            fetch();
-+            asm volatile("" ::: "memory"); // the warp's own writes first, then its reads
++            __syncwarp(); // the warp's own writes first, then its reads
 +            if (lane < 16 || k + 1 < n) {
 +                const int * uk = &uq[k*64]; const float2 * dk = (const float2 *) &ud[k*8];
 +                if (((c + k) >> 1) & 1) q6k_staged_pair(t1, xs[w], off, lane, uk, dk);
@@ -146,7 +146,7 @@ index 0000000..2dd7056
 +            xs[w][lane] = v; if (lane < 4) xs[w][32 + lane] = v2;
 +            a += 36;
 +            fetch();
-+            asm volatile("" ::: "memory"); // the warp's own writes first, then its reads
++            __syncwarp(); // the warp's own writes first, then its reads
 +#pragma unroll
 +            for (int f = 0; f < 4; f += 2) {
 +                const int e = k + f + (lane >> 4);
@@ -162,7 +162,7 @@ index 0000000..2dd7056
 +    if (lane == 0) dst[row] = sum;
 +}
 diff --git a/ggml/src/ggml-cuda/mmvq.cu b/ggml/src/ggml-cuda/mmvq.cu
-index fe0c4d3..6652a78 100644
+index fe0c4d3..589599e 100644
 --- a/ggml/src/ggml-cuda/mmvq.cu
 +++ b/ggml/src/ggml-cuda/mmvq.cu
 @@ -1240,6 +1240,8 @@ static std::pair<dim3, dim3> calc_launch_params(
@@ -174,12 +174,15 @@ index fe0c4d3..6652a78 100644
  template<ggml_type type, int c_ncols_dst, bool small_k = false, bool halve_iters = false>
  static void mul_mat_vec_q_switch_fusion(
          const void * vx, const void * vy, const int32_t * ids, const ggml_cuda_mm_fusion_args_device fusion, void * dst,
-@@ -1252,6 +1254,19 @@ static void mul_mat_vec_q_switch_fusion(
+@@ -1252,6 +1254,22 @@ static void mul_mat_vec_q_switch_fusion(
  
      const bool has_fusion = fusion.gate != nullptr || fusion.x_bias != nullptr || fusion.gate_bias != nullptr ||
                              fusion.x_scale != nullptr || fusion.gate_scale != nullptr;
 +    if constexpr ((type == GGML_TYPE_Q6_K || type == GGML_TYPE_Q4_K) && c_ncols_dst == 1 && !small_k && !halve_iters) {
-+        static const bool staged = getenv("GGML_CUDA_STAGED_MATVEC") != nullptr;
++        static const bool staged = [] {
++            const char * env = getenv("GGML_CUDA_STAGED_MATVEC");
++            return env != nullptr && atoi(env) != 0;
++        }();
 +        const int cc = ggml_cuda_info().devices[ggml_cuda_get_device()].cc;
 +        // Q4_K: 16-byte reads need aligned rows, and narrow matrices are faster with the stock kernel
 +        const bool fits = type == GGML_TYPE_Q6_K || (ncols_x > 2048 && ((uintptr_t) vx & 15) == 0);

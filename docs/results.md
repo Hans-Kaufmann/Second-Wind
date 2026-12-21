@@ -7,7 +7,7 @@ All numbers are tokens per second, measured on 20 December 2026 on one PC, after
 | | |
 | --- | --- |
 | Cards | 2x EVGA GTX 1080 Ti (one SC, one SC2), each on PCIe 3.0 x16, with an SLI HB bridge fitted and SLI switched on in the driver (the bridge carries none of this data) |
-| Clocks | graphics chips overclocked and locked at about 2.0 GHz. Under full load they hold about 1.95 GHz (HWiNFO, 21 December: 1,947 and 1,937 MHz on average over six minutes). The memory is set to 1400 MHz (stock is 1376), but for CUDA the driver uses a slower state. There it ran at 1276 MHz, in every busy second HWiNFO recorded that day. Without the overclock that state is 1251 MHz, so the memory was 2 % faster than stock |
+| Clocks | graphics chips overclocked and locked at about 2.0 GHz. Under full load they hold about 1.95 GHz (HWiNFO, 21 December: 1,947 and 1,937 MHz on average over six minutes). The memory is set to 1400 MHz (stock is 1376), but for CUDA the driver uses a slower state. There it ran at 1276 MHz on 20 December, in every busy second HWiNFO recorded, and at 1300 MHz on 21 December, after a small step up. Without the overclock that state is 1251 MHz, so the memory was 2 and 4 % faster than stock. Only Muse-Glim, Devstral and Qwen3.6 are from the 21st |
 | Power | about 300 W per card under full load (HWiNFO, 21 December, while reading a long text for six minutes: 285 and 286 W on average, below 330 W for 95 % of the time, 353 W in the highest second). One chat at a time takes less, see [power](#power) |
 | Cooling | phase-change thermal pads and thermal putty, good airflow |
 | Processor | Intel Xeon E5-2690 v4, 14 cores |
@@ -63,19 +63,19 @@ Qwen3.5, Muse-Glim, Qwen3.6 and Qwen4 are community versions with the refusals r
 
 Both cards on every layer. The versions took turns, three rounds of 3 repetitions each. Qwen had fewer runs, because the file takes minutes to load.
 
-| model | patches 1 to 4 | all patches | | Unsloth's engine with the patches |
+| model | patches 1 to 4 | all patches | gain, by the middle runs | Unsloth's engine with the patches |
 | --- | --- | --- | ---: | --- |
-| Qwen3.5 4B Q6_K | 67.2 (69.5, 66.5, 65.7) | 82.8 (82.5, 83.0, 82.9) | +23 % | 79.3 (88.8, 61.5, 87.5) |
-| Gemma 4 12B Q4_0 | 44.4 (47.2, 47.6, 38.4) | 48.7 (47.1, 49.7, 49.3) | +10 % | 49.2 (49.2, 49.8, 48.7) |
-| Gemma 4 12B Q4_K_M | 44.3 (42.7, 44.8, 45.5) | 46.0 (43.0, 47.7, 47.2) | +4 % | 47.2 (46.4, 48.2, 46.9) |
-| Gemma 4 12B Q6_K | 41.2 (40.9, 41.2, 41.4) | 41.8 (42.3, 40.7, 42.3) | +1 % | 42.2 (41.9, 42.4, 42.3) |
-| Hermes 4 14B Q6_K | 43.3 (42.2, 43.7, 44.0) | 44.6 (44.7, 44.3, 44.7) | +3 % | 44.3 (43.7, 44.6, 44.5) |
+| Qwen3.5 4B Q6_K | 67.2 (69.5, 66.5, 65.7) | 82.8 (82.5, 83.0, 82.9) | +25 % | 79.3 (88.8, 61.5, 87.5) |
+| Gemma 4 12B Q4_0 | 44.4 (47.2, 47.6, 38.4) | 48.7 (47.1, 49.7, 49.3) | +4 % | 49.2 (49.2, 49.8, 48.7) |
+| Gemma 4 12B Q4_K_M | 44.3 (42.7, 44.8, 45.5) | 46.0 (43.0, 47.7, 47.2) | +5 % | 47.2 (46.4, 48.2, 46.9) |
+| Gemma 4 12B Q6_K | 41.2 (40.9, 41.2, 41.4) | 41.8 (42.3, 40.7, 42.3) | +3 % | 42.2 (41.9, 42.4, 42.3) |
+| Hermes 4 14B Q6_K | 43.3 (42.2, 43.7, 44.0) | 44.6 (44.7, 44.3, 44.7) | +2 % | 44.3 (43.7, 44.6, 44.5) |
 | Relic-Y2K 20B Q4_K_M | 32.0 (32.0, 32.0, 32.0) | 32.5 (32.5, 32.5, 32.6) | +2 % | does not know this model |
 | Qwen4 35B-A3B Q4_K_S | 36.9 (36.9) | 36.7 (37.1, 36.3) | -1 % | not measured again (35.2 in the morning) |
 
 - **The small model gains by far the most.** Probably because its calculations are so short that everything around them counts more.
 - **Qwen4 gains nothing.** Relic and Gemma Q6_K gain so little that it could partly be chance.
-- Two runs were disturbed by something, 38.4 and 61.5. They are left in.
+- Two runs were disturbed by something, 38.4 and 61.5. They are left in. That is why the gains are from the middle run of each three and not from the average, which would give Q4_0 a flattering +10 %.
 - A clean run afterwards, 5 repetitions with all patches: 82.5, 49.8, 48.1, 42.2, 44.4 and 32.2 for the first six models, in the same order.
 - Reading speed does not change. One card does not change either, because llama.cpp has its own way there.
 - `GGML_CUDA_SRC1_REUSE=0` turns patch 5 off.

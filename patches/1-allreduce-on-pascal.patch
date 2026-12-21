@@ -1,5 +1,5 @@
 diff --git a/ggml/src/ggml-cuda/allreduce.cu b/ggml/src/ggml-cuda/allreduce.cu
-index 2c7bfc3..9014356 100644
+index 2c7bfc3..ac81ed8 100644
 --- a/ggml/src/ggml-cuda/allreduce.cu
 +++ b/ggml/src/ggml-cuda/allreduce.cu
 @@ -163,6 +163,9 @@ static __global__ void ggml_cuda_ar_kernel(
@@ -17,8 +17,8 @@ index 2c7bfc3..9014356 100644
              __nanosleep(100);
  #else
 -            NO_DEVICE_CODE;
-+            // no __nanosleep before Volta: plain spin, bounded
-+            if (clock64() - wait_start > 1000000000LL) {
++            // no __nanosleep before Volta: plain spin, given up after about 10 s at 2 GHz (the other card can be busy with something else)
++            if (clock64() - wait_start > 20000000000LL) {
 +                __trap();
 +            }
  #endif // GGML_USE_HIP

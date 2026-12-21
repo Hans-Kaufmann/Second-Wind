@@ -43,7 +43,7 @@
 | [Qwen3.6 35B-A3B](https://huggingface.co/llmfan46/Qwen3.6-35B-A3B-uncensored-heretic-Native-MTP-Preserved-GGUF/blob/main/Qwen3.6-35B-A3B-uncensored-heretic-Native-MTP-Preserved-Q4_K_S.gguf), Q4_K_S | 19.0 | 38.7 | **54.7** | x 1.4 |
 | [Qwen4 35B-A3B](https://huggingface.co/huihui-ai/Huihui-Qwen4-35B-A3B-abliterated-GGUF/tree/main/unsloth/UD-Q6_K_XL), Q4_K_S | 39.5 | 16.5 | **36.3** | x 2.2 |
 
-**The names link to the files.** Four of them are community versions with the refusals removed: Qwen3.5, Muse-Glim, Qwen3.6 and Qwen4. The two Q4 Gemmas and the Qwen4 we converted ourselves from a 6-bit version, so those links go to the nearest thing you can download. [Exact files and fingerprints](docs/results.md#the-files).
+**The names link to the files.** Four of them are community versions with the refusals removed: Qwen3.5, Muse-Glim, Qwen3.6 and Qwen4. The two Q4 Gemmas and the Qwen4 we converted ourselves from a 6-bit version, so the tested files can't be downloaded. Those links go to Unsloth's ready-made Q4 files, which are not quite the same, and to the 6-bit Qwen4 we started from. [Exact files and fingerprints](docs/results.md#the-files).
 
 **[Muse-Glim](docs/results.md#a-30b-model-and-very-long-chats), [Devstral](docs/results.md#a-model-that-fills-both-cards) and [Qwen3.6](docs/results.md#a-35b-model-with-experts) are new,** added on 21 December. With 122,000 tokens in the chat, Muse-Glim still wrote 25.6 tokens per second and found a fact hidden near the start. Qwen3.6 answered a longer real request with 66.3 tokens per second, against 40.5 with llama.cpp.
 
@@ -63,7 +63,7 @@ Speeds vary from run to run. **We kept the lower values:** for Second.Wind this 
 
 </details>
 
-With an MTP helper file, or with several chats at once:
+With an MTP helper file, or with several chats at once. These are real chats with `llama-server`, the table above is from `llama-bench`, so the plain chat differs a little:
 
 <p align="center">
   <picture>
@@ -108,6 +108,8 @@ The same PC and the same files, started with Zorin OS instead of Windows, and wi
 Under WSL2, patches 1 and 2 need each other. Two cards write 8 tokens per second without them, 18 with only the first, 12 with only the second, and 37 with both. Patch 3 makes it 40. Patch 5 helps small models most: the 4B model went from 67 to 83, the others gained a few percent or nothing.
 
 **Using Unsloth's engine?** The patches fit there too, as [one file](patches/unsloth). With them it is about as fast as Second.Wind, and still a little faster on the small 4B model. The [results](docs/results.md#what-patch-5-brings) have the details.
+
+**Changed on 21 December 2026:** `GGML_CUDA_STAGED_MATVEC=0` now really turns patch 3 off, before any value turned it on. Patch 5 could crash with some models with experts, on a path that a normal build does not take on GTX 10 cards. Patch 1 now waits 10 seconds for the other card instead of half a second. The answers are the same as before, and so are the speeds, within about 1 %.
 
 ## Try it
 
@@ -180,6 +182,8 @@ Splitting a model over two cards adds up numbers in a different order than one c
 ## Standing on other people's shoulders
 
 [**Kmic-68/llama.cpp**](https://github.com/Kmic-68/llama.cpp/tree/p100-optimizations) did this kind of work first, for two Tesla P100 on native Linux, and documented it very well. It tried the same ideas as patches 1 and 2, where neither helped plain writing. On native Linux, patch 2 does nothing for us either. The idea behind patch 3 comes from there. The code here is new, for a different chip.
+
+**Others were earlier with patches 1, 2 and 5.** ArtyomITA proposed CUDA graphs for these very cards in August 2026 ([#27721](https://github.com/ggml-org/llama.cpp/pull/27721), still open), and [chen114514-h](https://github.com/chen114514-h/llama.cpp-pascal-cuda-graphs) offers that as a ready build for Windows. [qr0n/p100-llama-cpp](https://github.com/qr0n/p100-llama-cpp) made the faster adding up work on two Tesla P100, in nearly the same way as patch 1. [shinbunbun/llama-cpp-p100-patches](https://github.com/shinbunbun/llama-cpp-p100-patches) keeps the converted input like patch 5, and describes the very mistake that ours had. We only learned about them on 21 December, when Gemini, an AI by Google, reviewed these patches. That review also led us to the mistake.
 
 The idea behind patch 5 is in [**Unsloth's**](https://unsloth.ai) engine. We found it by switching parts of that engine off until the speed was gone. maci0 had proposed much the same for llama.cpp in [#28002](https://github.com/ggml-org/llama.cpp/pull/28002), and am17an's [#34122](https://github.com/ggml-org/llama.cpp/pull/34122) does it in another way when one card has the whole model.
 

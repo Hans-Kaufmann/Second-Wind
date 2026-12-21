@@ -19,6 +19,8 @@ Before llama.cpp multiplies, it converts the input to a compact format (q8_1). T
 
 Patch 5 does not touch that step. It remembers the last converted input, uses it as long as the next calculation reads the same one, and forgets it as soon as anything writes over the original. Unsloth's engine works the same way and covers more cases.
 
+**Our first version had a mistake.** It kept the converted input in memory that has to be given back in reverse order. For some models with experts, llama.cpp has a path that takes memory from the same place before it calls this step, and there it crashed. It also handed over a temporary label, so an old copy could have been taken for a new one. A normal build does not take that path on GTX 10 cards, which is why no test had shown it. We forced the path, saw the crash, and fixed it on 21 December: 318 of 318 tests pass there now. [shinbunbun's patch](https://github.com/shinbunbun/llama-cpp-p100-patches) warns of exactly this in a comment.
+
 ## The switch that was there all along
 
 The patches bring Gemma 4 12B from 25 to about 42 tokens per second. Then we tried a switch that llama.cpp already has, `--spec-type ngram-simple`, and the same model rewrote a file at 170 to 249. It guesses the next words from text that is already in the chat, and the model checks dozens of guesses in one go. For edits that beats everything we did, for new text it does nothing. The two add up, because faster cards also check faster. [The numbers](results.md#guessing-ahead).
@@ -38,7 +40,7 @@ llama.cpp keeps a list of which piece of which tensor sits on which card. For an
 
 **We were not the first to find this.** It was reported in June 2026 ([#24440](https://github.com/ggml-org/llama.cpp/issues/24440), later [#25522](https://github.com/ggml-org/llama.cpp/issues/25522)), by people with RTX 3090, RTX 2080 Ti and AMD cards, so it is not a GTX 10 problem. [#24549](https://github.com/ggml-org/llama.cpp/pull/24549) and [#24566](https://github.com/ggml-org/llama.cpp/pull/24566) explain the same cause. The first turns off the repeating, which costs speed. The second gives each model its own lists, much like patch 4. Neither was merged on 20 December 2026, and the main branch still had the old code. Patch 4 was written before we had read them, and tested only here.
 
-Without patch 4, `LLAMA_GRAPH_REUSE_DISABLE=1` avoids the crash, and so does patch 2. `tests/mtp_crash.sh` shows it. Under WSL2 every such crash leaves a dump of over 4 GB in `%LOCALAPPDATA%\Temp\wsl-crashes`, even with `ulimit -c 0`. Running `prlimit --core=1 --pid $$` first does stop that.
+Without patch 4, `LLAMA_GRAPH_REUSE_DISABLE=1` avoids the crash, and so does patch 2. Both only keep llama.cpp off the path with the mistake, they do not repair it. `tests/mtp_crash.sh` shows it. Under WSL2 every such crash leaves a dump of over 4 GB in `%LOCALAPPDATA%\Temp\wsl-crashes`, even with `ulimit -c 0`. Running `prlimit --core=1 --pid $$` first does stop that.
 
 **A second one is still open.** With the helper file, two cards, and some layers of the main model kept on the processor (`-ot ...=CPU`), the server dies on the first chat. Stock llama.cpp does the same, and one card does not. We have not found the cause.
 
