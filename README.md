@@ -26,33 +26,30 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="images/models-dark.svg">
-    <img src="images/models-light.svg" alt="Tokens per second while writing, under WSL2. Q3.5 4B, Q6_K: llama.cpp 62.2, Second.Wind 82.5; Gemma 4 12B, Q4_0: llama.cpp 34.4, Second.Wind 47.1; Gemma 4 12B, Q4_K_M: llama.cpp 29.9, Second.Wind 43.0; Gemma 4 12B, Q6_K: llama.cpp 25.4, Second.Wind 40.7; Hermes 4 14B, Q6_K: llama.cpp 21.0, Second.Wind 44.3; Relic-Y2K 20B, Q4_K_M: llama.cpp 17.4, Second.Wind 32.2; Qwen4 35B-A3B, Q4_K_S: llama.cpp 16.5, Second.Wind 36.3." width="760">
+    <img src="images/models-light.svg" alt="Tokens per second while writing, under WSL2. Qwen3.5 4B, Q6_K: llama.cpp 62.2, Second.Wind 82.5; Gemma 4 12B, Q4_0: llama.cpp 34.4, Second.Wind 47.1; Gemma 4 12B, Q4_K_M: llama.cpp 29.9, Second.Wind 43.0; Gemma 4 12B, Q6_K: llama.cpp 25.4, Second.Wind 40.7; Hermes 4 14B, Q6_K: llama.cpp 21.0, Second.Wind 44.3; Relic-Y2K 20B, Q4_K_M: llama.cpp 17.4, Second.Wind 32.2; Muse-Glimmer 1.5 30B, Q4_K_M: llama.cpp 14.6, Second.Wind 31.8; Devstral Small 2 24B, Q6_K: llama.cpp 13.7, Second.Wind 27.2; Qwen3.6 35B-A3B, Q4_K_S: llama.cpp 38.7, Second.Wind 54.7; Qwen4 35B-A3B, Q4_K_S: llama.cpp 16.5, Second.Wind 36.3." width="760">
   </picture>
 </p>
 
 | Writing, tokens per second | GiB | llama.cpp | Unsloth | Second.Wind | Second.Wind against llama.cpp |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Q3.5 4B, Q6_K | 3.2 | 62.2 | 61.6 | **82.5** | x 1.3 |
-| Gemma 4 12B, Q4_0 | 6.5 | 34.4 | 33.6 | **47.1** | x 1.4 |
-| Gemma 4 12B, Q4_K_M | 6.9 | 29.9 | 30.0 | **43.0** | x 1.4 |
-| Gemma 4 12B, Q6_K | 9.1 | 25.4 | 25.3 | **40.7** | x 1.6 |
-| Hermes 4 14B, Q6_K | 11.3 | 21.0 \* | 21.9 | **44.3** | x 2.1 |
-| Relic-Y2K 20B, Q4_K_M | 13.9 | 17.4 \* | - | **32.2** | x 1.9 |
-| Qwen4 35B-A3B, Q4_K_S | 39.5 | 16.5 | 20.4 | **36.3** | x 2.2 |
+| [Qwen3.5 4B](https://huggingface.co/prithivMLmods/Q3.5-4B-OpusGLM-MAX-0731-ablated-GGUF/blob/main/Q3.5-4B-OpusGLM-MAX-0731-ablated.Q6_K.gguf), Q6_K | 3.2 | 62.2 | 61.6 | **82.5** | x 1.3 |
+| [Gemma 4 12B](https://huggingface.co/unsloth/gemma-4-12b-it-GGUF/blob/main/gemma-4-12b-it-Q4_0.gguf), Q4_0 | 6.5 | 34.4 | 33.6 | **47.1** | x 1.4 |
+| [Gemma 4 12B](https://huggingface.co/unsloth/gemma-4-12b-it-GGUF/blob/main/gemma-4-12b-it-Q4_K_M.gguf), Q4_K_M | 6.9 | 29.9 | 30.0 | **43.0** | x 1.4 |
+| [Gemma 4 12B](https://huggingface.co/unsloth/gemma-4-12b-it-GGUF/blob/main/gemma-4-12b-it-Q6_K.gguf), Q6_K | 9.1 | 25.4 | 25.3 | **40.7** | x 1.6 |
+| [Hermes 4 14B](https://huggingface.co/bartowski/NousResearch_Hermes-4-14B-GGUF/blob/main/NousResearch_Hermes-4-14B-Q6_K.gguf), Q6_K | 11.3 | 21.0 \* | 21.9 | **44.3** | x 2.1 |
+| [Relic-Y2K 20B](https://huggingface.co/ngxson/Relic-Y2K-20B-Chat-GGUF/blob/main/Relic-Y2K-20B-Chat-Q4_K_M.gguf), Q4_K_M | 13.9 | 17.4 \* | - | **32.2** | x 1.9 |
+| [Muse-Glimmer 1.5 30B](https://huggingface.co/AtomicChat/Muse-Glimmer-1.5-30B-Uncensored-GGUF/blob/main/Muse-Glimmer-1.5-30B-Uncensored-Q4_K_M.gguf), Q4_K_M | 15.8 | 14.6 \* | - | **31.8** | x 2.2 |
+| [Devstral Small 2 24B](https://huggingface.co/bartowski/mistralai_Devstral-Small-2-24B-Instruct-2512-GGUF/blob/main/mistralai_Devstral-Small-2-24B-Instruct-2512-Q6_K.gguf), Q6_K | 18.0 | 13.7 \* | - | **27.2** | x 2.0 |
+| [Qwen3.6 35B-A3B](https://huggingface.co/llmfan46/Qwen3.6-35B-A3B-uncensored-heretic-Native-MTP-Preserved-GGUF/blob/main/Qwen3.6-35B-A3B-uncensored-heretic-Native-MTP-Preserved-Q4_K_S.gguf), Q4_K_S | 19.0 | 38.7 | - | **54.7** | x 1.4 |
+| [Qwen4 35B-A3B](https://huggingface.co/huihui-ai/Huihui-Qwen4-35B-A3B-abliterated-GGUF/tree/main/unsloth/UD-Q6_K_XL), Q4_K_S | 39.5 | 16.5 | 20.4 | **36.3** | x 2.2 |
 
-**And three big ones, added on 21 December.** None of them fits on one card:
+**The names link to the files.** Four of them are community versions with the refusals removed: Qwen3.5, Muse-Glimmer, Qwen3.6 and Qwen4. The two Q4 Gemmas and the Qwen4 we converted ourselves from a 6-bit version, so those links go to the nearest thing you can download. [Exact files and fingerprints](docs/results.md#the-files).
 
-| Writing, tokens per second | GiB | llama.cpp | Second.Wind | Second.Wind against llama.cpp |
-| --- | ---: | ---: | ---: | ---: |
-| [Muse-Glimmer 1.5 30B](docs/results.md#a-30b-model-and-very-long-chats), Q4_K_M | 15.8 | 14.6 \* | **31.8** | x 2.2 |
-| [Devstral Small 2 24B](docs/results.md#a-model-that-fills-both-cards), Q6_K | 18.0 | 13.7 \* | **27.2** | x 2.0 |
-| [Qwen3.6 35B-A3B](docs/results.md#a-35b-model-with-experts), Q4_K_S | 19.0 | 40.5 | **66.3** | x 1.6 |
+**[Muse-Glimmer](docs/results.md#a-30b-model-and-very-long-chats), [Devstral](docs/results.md#a-model-that-fills-both-cards) and [Qwen3.6](docs/results.md#a-35b-model-with-experts) are new,** added on 21 December. With 122,000 tokens in the chat, Muse-Glimmer still wrote 25.6 tokens per second and found a fact hidden near the start. Qwen3.6 answered a longer real request with 66.3 tokens per second, against 40.5 with llama.cpp.
 
-With 122,000 tokens in the chat, Muse-Glimmer still wrote 25.6 tokens per second and found a fact hidden near the start. Qwen3.6 was measured in another way than the rest, see its page.
+Every program runs in its fastest mode for that model: on one card, with half the layers on each, or with both cards on every layer. Mostly, the bigger the model, the more the second card helps. Qwen3.6 gains less, because only a part of it works on each word.
 
-Every program runs in its fastest mode for that model: on one card, with half the layers on each, or with both cards on every layer. The bigger the model, the more the second card helps.
-
-Speeds vary from run to run. **We kept the lower values:** for Second.Wind this is the lowest of four runs on the same evening. Gemma Q4_0, for example, is listed with 47.1 and also reached 49.8. llama.cpp and Unsloth are from one clean run right after that, with less than 3 % between their repetitions for most models.
+Speeds vary from run to run. **We kept the lower values:** for Second.Wind this is the lowest of four runs on the same evening. Gemma Q4_0, for example, is listed with 47.1 and also reached 49.8. llama.cpp and Unsloth are from one clean run right after that, with less than 3 % between their repetitions for most models. Muse-Glimmer and Devstral are from one clean run each, Qwen3.6 is the lowest of five, all three with the cards' memory 2 % faster than for the others.
 
 <details>
 <summary><b>What exactly was compared</b></summary>
@@ -61,7 +58,7 @@ Speeds vary from run to run. **We kept the lower values:** for Second.Wind this 
 
 - **llama.cpp** is b13448, unchanged, with CUDA. Others have [measured its Vulkan version faster](https://github.com/ggml-org/llama.cpp/issues/34604) at writing than CUDA on a GTX 1080 Ti. WSL2 has no Vulkan for these cards, so we tested it on [native Linux](#on-native-linux): 1 to 9 % faster than CUDA without the patches.
 - **\*** llama.cpp b13448 stops on GTX 10 cards with these models. We measured it with a workaround that costs about 6 %. A fix was merged into llama.cpp on 20 December 2026, after b13448. The [results](docs/results.md#every-mode-before-patch-5) have the details.
-- **Unsloth** is the engine of their app, b13171-mix-ed41b12, in their version for older cards. It is built on llama.cpp. It does not know Relic yet.
+- **Unsloth** is the engine of their app, b13171-mix-ed41b12, in their version for older cards. It is built on llama.cpp. It does not know Relic yet, and we did not test it with the three new models.
 - **Second.Wind** is llama.cpp b13448 with the patches below.
 - Same files, same commands, same cards. 20 GiB of the Qwen is a lookup table that stays off the cards.
 
@@ -89,7 +86,7 @@ The same PC and the same files, started with Zorin OS instead of Windows, and wi
 
 | | llama.cpp, one card | llama.cpp, two cards | Second.Wind, two cards | Second.Wind against the best of llama.cpp |
 | --- | ---: | ---: | ---: | ---: |
-| Q3.5 4B, Q6_K | 67.8 | 79.7 | **99.5** | + 25 % |
+| Qwen3.5 4B, Q6_K | 67.8 | 79.7 | **99.5** | + 25 % |
 | Gemma 4 12B, Q6_K | 25.4 | 35.5 | **45.6** | + 28 % |
 | Hermes 4 14B, Q6_K | does not fit | 35.7 | **45.1** | + 26 % |
 | Relic-Y2K 20B, Q4_K_M | does not fit | 29.0 | **32.7** | + 13 % |
@@ -97,7 +94,7 @@ The same PC and the same files, started with Zorin OS instead of Windows, and wi
 - **Plain llama.cpp is far better here than under WSL2,** if you start it with `-sm tensor`: 35.5 instead of 7.5 for Gemma. Starting one job on a card costs the processor about 1.6 microseconds here, and about 14 under WSL2.
 - **Patches 1 and 3 bring almost all of the gain,** about 14 and 13 % for Gemma. Patch 2 does nothing here.
 - **Vulkan** was a little faster than plain CUDA and slower than Second.Wind: 37.1 against 45.6 for Gemma on two cards.
-- One run of 3 repetitions each. Unsloth and the other three models were not tested here. [All the numbers](docs/results.md#native-linux).
+- One run of 3 repetitions each. Unsloth and the other models were not tested here. [All the numbers](docs/results.md#native-linux).
 
 ## The patches
 

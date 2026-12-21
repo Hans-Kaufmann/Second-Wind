@@ -22,21 +22,42 @@ All numbers are tokens per second, measured on 20 December 2026 on one PC, after
 
 "graphs" is patch 2, "Q6_K" is patch 3. "Generic" is the way GTX 10 cards add up the two halves today, "internal" is patch 1.
 
-## Three programs, seven models
+## Three programs, ten models
 
-The numbers on the front page. All from the same evening, 512 tokens read and 128 written. llama.cpp and Unsloth: one clean run of 5 repetitions (3 for Qwen), in the mode that had written fastest for that model in the morning. Second.Wind: both cards on every layer, the lowest of four runs. For Qwen it is the lower of two, and a third one is left out: it gave 26.4, right after the 39.5 GiB had been dropped from memory. llama.cpp and Unsloth also got their better Qwen run. The other runs are below. Writing speed in tokens per second, reading speed in brackets.
+The numbers on the front page. Seven of the models are from the same evening, 512 tokens read and 128 written. llama.cpp and Unsloth: one clean run of 5 repetitions (3 for Qwen), in the mode that had written fastest for that model in the morning. Second.Wind: both cards on every layer, the lowest of four runs. For Qwen it is the lower of two, and a third one is left out: it gave 26.4, right after the 39.5 GiB had been dropped from memory. llama.cpp and Unsloth also got their better Qwen run. The other runs are below. Muse-Glimmer, Devstral and Qwen3.6 were added a day later, with 3 repetitions and the memory at 1300 instead of 1276 MHz. They have their own sections below. Writing speed in tokens per second, reading speed in brackets.
 
 | model | GiB | mode of llama.cpp and Unsloth | llama.cpp | Unsloth | Second.Wind | against llama.cpp |
 | --- | ---: | --- | ---: | ---: | ---: | ---: |
-| Q3.5 4B Q6_K | 3.2 | one card | 62.2 (1643) | 61.6 (1750) | **82.5** (2617) | x 1.3 |
+| Qwen3.5 4B Q6_K | 3.2 | one card | 62.2 (1643) | 61.6 (1750) | **82.5** (2617) | x 1.3 |
 | Gemma 4 12B Q4_0 | 6.5 | one card | 34.4 (875) | 33.6 (876) | **47.1** (1216) | x 1.4 |
 | Gemma 4 12B Q4_K_M | 6.9 | one card | 29.9 (677) | 30.0 (678) | **43.0** (1011) | x 1.4 |
 | Gemma 4 12B Q6_K | 9.1 | one card | 25.4 (621) | 25.3 (615) | **40.7** (960) | x 1.6 |
 | Hermes 4 14B Q6_K | 11.3 | half the layers each | 21.0 (543) \* | 21.9 (545) | **44.3** (915) | x 2.1 |
 | Relic-Y2K 20B Q4_K_M | 13.9 | half the layers each | 17.4 (472) \* | does not know it | **32.2** (796) | x 1.9 |
+| Muse-Glimmer 1.5 30B Q4_K_M | 15.8 | half the layers each | 14.6 (325) \* | not tested | **31.8** (543) | x 2.2 |
+| Devstral Small 2 24B Q6_K | 18.0 | half the layers each | 13.7 (345) \* | not tested | **27.2** (615) | x 2.0 |
+| Qwen3.6 35B-A3B Q4_K_S | 19.0 | half the layers each | 38.7 (1469) | not tested | **54.7** (2165) | x 1.4 |
 | Qwen4 35B-A3B Q4_K_S | 39.5 | half the layers each | 16.5 (212) | 20.4 (228) | **36.3** (225) | x 2.2 |
 
 \* with a workaround, see below.
+
+### The files
+
+The exact files behind these numbers, all from Hugging Face.
+
+| model | file | SHA-256 |
+| --- | --- | --- |
+| Qwen3.5 4B Q6_K | [Q3.5-4B-OpusGLM-MAX-0731-ablated.Q6_K.gguf](https://huggingface.co/prithivMLmods/Q3.5-4B-OpusGLM-MAX-0731-ablated-GGUF/blob/main/Q3.5-4B-OpusGLM-MAX-0731-ablated.Q6_K.gguf) | `b733827042052142d46c24b2086d0b6feb22e936e7e76690969c706b88d57b0d` |
+| Gemma 4 12B Q6_K | [gemma-4-12b-it-Q6_K.gguf](https://huggingface.co/unsloth/gemma-4-12b-it-GGUF/blob/main/gemma-4-12b-it-Q6_K.gguf) | `6f394336500bb5409bd68c31aa9d75097b5e6104f6cf30c82a09a7b64df41faf` |
+| Hermes 4 14B Q6_K | [NousResearch_Hermes-4-14B-Q6_K.gguf](https://huggingface.co/bartowski/NousResearch_Hermes-4-14B-GGUF/blob/main/NousResearch_Hermes-4-14B-Q6_K.gguf) | `f7156c9ad8e9a0a4e01792714edb81424882507f7929a4d00f25689ccdb29552` |
+| Relic-Y2K 20B Q4_K_M | [Relic-Y2K-20B-Chat-Q4_K_M.gguf](https://huggingface.co/ngxson/Relic-Y2K-20B-Chat-GGUF/blob/main/Relic-Y2K-20B-Chat-Q4_K_M.gguf) | `a8b366a1f014df4e347ce9c474f487e2c08f6443f2986b0e2b41707a0326aca7` |
+| Muse-Glimmer 1.5 30B Q4_K_M | [Muse-Glimmer-1.5-30B-Uncensored-Q4_K_M.gguf](https://huggingface.co/AtomicChat/Muse-Glimmer-1.5-30B-Uncensored-GGUF/blob/main/Muse-Glimmer-1.5-30B-Uncensored-Q4_K_M.gguf) | `8550cacbb313e343263de526873a3b2300da712b92e7600be4e3b1301c7381a3` |
+| Devstral Small 2 24B Q6_K | [mistralai_Devstral-Small-2-24B-Instruct-2512-Q6_K.gguf](https://huggingface.co/bartowski/mistralai_Devstral-Small-2-24B-Instruct-2512-GGUF/blob/main/mistralai_Devstral-Small-2-24B-Instruct-2512-Q6_K.gguf) | `a3e7b51f00baac8d9a840d1ae2277dab3c0aa7e91087548c40cfb1ccc18a923d` |
+| Qwen3.6 35B-A3B Q4_K_S | [Qwen3.6-35B-A3B-uncensored-heretic-Native-MTP-Preserved-Q4_K_S.gguf](https://huggingface.co/llmfan46/Qwen3.6-35B-A3B-uncensored-heretic-Native-MTP-Preserved-GGUF/blob/main/Qwen3.6-35B-A3B-uncensored-heretic-Native-MTP-Preserved-Q4_K_S.gguf) | `44ee825ebc26640e81a751ea9333701dc21166eb4e96e2e0dc59ffff93860182` |
+| Gemma 4 12B Q4_0 and Q4_K_M | converted from the Q6_K above with `llama-quantize` | |
+| Qwen4 35B-A3B Q4_K_S | converted from [UD-Q6_K_XL, two parts](https://huggingface.co/huihui-ai/Huihui-Qwen4-35B-A3B-abliterated-GGUF/tree/main/unsloth/UD-Q6_K_XL) with `llama-quantize` | `4b6db01c89718638e0f15c9d29041f61df25b072405acd23d560cd092f6b2eef`, `537fac733dd303202d4d13e517fd27eb0726b4e6452a45ae6540fa5db067ba0e` (the two parts) |
+
+Qwen3.5, Muse-Glimmer, Qwen3.6 and Qwen4 are community versions with the refusals removed. For the speed that should make no difference, but we did not test the original versions.
 
 ### What patch 5 brings
 
@@ -44,7 +65,7 @@ Both cards on every layer. The versions took turns, three rounds of 3 repetition
 
 | model | patches 1 to 4 | all patches | | Unsloth's engine with the patches |
 | --- | --- | --- | ---: | --- |
-| Q3.5 4B Q6_K | 67.2 (69.5, 66.5, 65.7) | 82.8 (82.5, 83.0, 82.9) | +23 % | 79.3 (88.8, 61.5, 87.5) |
+| Qwen3.5 4B Q6_K | 67.2 (69.5, 66.5, 65.7) | 82.8 (82.5, 83.0, 82.9) | +23 % | 79.3 (88.8, 61.5, 87.5) |
 | Gemma 4 12B Q4_0 | 44.4 (47.2, 47.6, 38.4) | 48.7 (47.1, 49.7, 49.3) | +10 % | 49.2 (49.2, 49.8, 48.7) |
 | Gemma 4 12B Q4_K_M | 44.3 (42.7, 44.8, 45.5) | 46.0 (43.0, 47.7, 47.2) | +4 % | 47.2 (46.4, 48.2, 46.9) |
 | Gemma 4 12B Q6_K | 41.2 (40.9, 41.2, 41.4) | 41.8 (42.3, 40.7, 42.3) | +1 % | 42.2 (41.9, 42.4, 42.3) |
@@ -65,7 +86,7 @@ Both cards on every layer. The versions took turns, three rounds of 3 repetition
 
 | model | GiB | one card, stock | one card, patched | half the layers each, stock | both on every layer, stock | both on every layer, patches 1 to 4 | gain |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Q3.5 4B Q6_K | 3.2 | 62.2 (1660) | **74.9** (1611) | 47.8 (1617) | 10.1 (1656) | 56.4 (2612) | x 1.2 |
+| Qwen3.5 4B Q6_K | 3.2 | 62.2 (1660) | **74.9** (1611) | 47.8 (1617) | 10.1 (1656) | 56.4 (2612) | x 1.2 |
 | Gemma 4 12B Q4_0 | 6.5 | 32.6 (872) | 37.0 (869) | 31.6 (862) | 7.4 (724) | **42.8** (1215) | x 1.3 |
 | Gemma 4 12B Q4_K_M | 6.9 | 29.4 (675) | 36.5 (672) | 27.4 (633) | 7.5 (640) | **44.9** (1017) | x 1.5 |
 | Gemma 4 12B Q6_K | 9.1 | 23.6 (616) | 30.6 (613) | 23.5 (617) | 7.5 (615) | **40.5** (955) | x 1.7 |
@@ -132,7 +153,17 @@ Long chats with all patches, one run each, nothing compressed. Again with a fact
 
 ## A 35B model with experts
 
-Qwen3.6 35B-A3B Q4_K_S, 19.0 GiB, measured on 21 December 2026 under WSL2, with the memory at 1300 MHz and the side panel off. **Not the same test as in the other tables:** one chat in `llama-server`, about 5,400 tokens to read and 256 to write, temperature 0, nothing cached, a chat size of 8,192 tokens. Timed with a stopwatch from outside. The middle one of 5 runs, with all five in brackets.
+Qwen3.6 35B-A3B Q4_K_S, 19.0 GiB, measured on 21 December 2026 under WSL2, with the memory at 1300 MHz and the side panel off. It does not fit on one card. 512 tokens read and 128 written, 3 repetitions.
+
+| | writing | reading |
+| --- | ---: | ---: |
+| half the layers each, stock | 38.7 (39.7, 37.2, 39.2) | 1469 |
+| both on every layer, stock | 8.5 (8.3, 8.6, 8.7) | 1403 |
+| both on every layer, all patches | **54.7** (59.1, 50.5, 54.6) | 2165 |
+
+This model varies more than the others, so it was measured five times. The patches gave 54.7, 57.6, 62.0, 60.4, 61.3, stock with half the layers each 38.2, 38.5, 38.5, 38.7, 36.0. The table has the lowest of ours and the best of stock. A run right after the 19 GiB had been copied is left out: 49.0 against 37.9.
+
+The same model with a real request, which is **not the same test as in the other tables:** one chat in `llama-server`, about 5,400 tokens to read and 256 to write, temperature 0, nothing cached, a chat size of 8,192 tokens. Timed with a stopwatch from outside. The middle one of 5 runs, with all five in brackets.
 
 | | writing | first word after |
 | --- | ---: | ---: |
@@ -142,9 +173,9 @@ Qwen3.6 35B-A3B Q4_K_S, 19.0 GiB, measured on 21 December 2026 under WSL2, with 
 
 - **It is fast because only a part of it works on each word.** That is also why it writes faster than the much smaller Gemma.
 - **The helper makes it slower here.** Leave it off for this model.
-- **Stock llama.cpp reads faster,** so the first word comes 0.4 seconds earlier.
+- **With 5,400 tokens stock llama.cpp read faster,** so its first word came 0.4 seconds earlier. With 512 tokens it is the other way round.
 - **It fills the cards:** 10,693 of 11,264 MiB on each at this chat size. Longer chats are not tested.
-- Stock llama.cpp needed no workaround for this model. Its own way of putting both cards on every layer was only checked for the answers, not for speed.
+- Stock llama.cpp needed no workaround for this model.
 - **The patches change nothing in the answers:** both cards on every layer, without and with patches 2, 3 and 5, gives a mean KLD of 0.000000, a maximum of 0.000061 and the same top token in 100 % (one token at a time, 2 chunks).
 - **The model itself is sensitive.** Stock llama.cpp against itself with another batch size gives 0.0028, and the patches against stock with half the layers each give 0.0028 to 0.0033 (4 chunks). So the texts in the three rows were worded differently.
 
@@ -172,7 +203,7 @@ Six jobs, tokens per second while writing. Timed with the clock on the wall, wit
 | write new code | 13.3 | 13.7 | 26.7 | 26.4 |
 | write a story | 13.5 | 13.7 | 26.6 | 26.4 |
 
-- **The text was the same with and without guessing,** in all 24 pairs with these two models. With the small Q3.5 4B, one text in six came out worded differently, a new script in which the only guess was wrong. Plain llama.cpp does the same there. Checking many words at once rounds a little differently than one at a time, and that can tip a close call.
+- **The text was the same with and without guessing,** in all 24 pairs with these two models. With the small Qwen3.5 4B, one text in six came out worded differently, a new script in which the only guess was wrong. Plain llama.cpp does the same there. Checking many words at once rounds a little differently than one at a time, and that can tip a close call.
 - **It helps when the answer repeats the question.** Between 80 and 95 % of the guesses were right in the three edits. In the other three there was nothing to copy, so it made no guesses, and cost 2 % at most. With the 4B on two cards it cost 3 to 12 % there.
 - **A small model does not need the second card for this.** The 4B edits at 200 to 365 tokens per second on one card with plain llama.cpp, and at 210 to 366 on two with the patches.
 - **It adds to the patches.** Changing one setting with Devstral took 84 seconds with plain llama.cpp, 45 with the patches, 12 with guessing, and 8 with both, with the reading included.
@@ -213,7 +244,7 @@ Measured by Claude in the night to 21 December 2026, on the same PC with the sam
 
 | model | one card, stock | one card, patched | half the layers each, stock | both on every layer, stock | both on every layer, all patches | gain |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Q3.5 4B Q6_K | 67.8 (1658) | 74.8 (1646) | 69.4 (1647) | 79.7 (2248) | **99.5** (2675) | + 25 % |
+| Qwen3.5 4B Q6_K | 67.8 (1658) | 74.8 (1646) | 69.4 (1647) | 79.7 (2248) | **99.5** (2675) | + 25 % |
 | Gemma 4 12B Q6_K | 25.4 (630) | 29.6 (628) | 26.1 (632) | 35.5 (864) | **45.6** (990) | + 28 % |
 | Hermes 4 14B Q6_K | does not fit | does not fit | 22.2 (535) \* | 35.7 (784) | **45.1** (902) | + 26 % |
 | Relic-Y2K 20B Q4_K_M | does not fit | does not fit | 18.6 (461) \* | 29.0 (682) | **32.7** (780) | + 13 % |
@@ -261,8 +292,8 @@ Plain llama.cpp b13448 built for Vulkan, against CUDA:
 
 | model | cards | Vulkan | CUDA, stock | CUDA, all patches |
 | --- | --- | ---: | ---: | ---: |
-| Q3.5 4B Q6_K | one | 68.4 (549) | 67.8 (1658) | 74.8 (1646) |
-| Q3.5 4B Q6_K | both on every layer | 86.4 (993) | 79.7 (2248) | **99.5** (2675) |
+| Qwen3.5 4B Q6_K | one | 68.4 (549) | 67.8 (1658) | 74.8 (1646) |
+| Qwen3.5 4B Q6_K | both on every layer | 86.4 (993) | 79.7 (2248) | **99.5** (2675) |
 | Gemma 4 12B Q6_K | one | 26.9 (196) | 25.4 (630) | 29.6 (628) |
 | Gemma 4 12B Q6_K | both on every layer | 37.1 (315) | 35.5 (864) | **45.6** (990) |
 
@@ -274,7 +305,7 @@ The engine of Unsloth's app, b13171-mix-ed41b12, in their version for older card
 
 | model | one card | half the layers each | both on every layer |
 | --- | ---: | ---: | ---: |
-| Q3.5 4B Q6_K | 62.4 (1735) | 55.7 (1712) | 11.2 (1680) |
+| Qwen3.5 4B Q6_K | 62.4 (1735) | 55.7 (1712) | 11.2 (1680) |
 | Gemma 4 12B Q4_0 | 31.4 (879) | 31.0 (871) | 8.4 (740) |
 | Gemma 4 12B Q4_K_M | 30.6 (694) | 28.4 (689) | 8.2 (658) |
 | Gemma 4 12B Q6_K | 26.1 (638) | 23.9 (634) | 8.1 (637) |
@@ -288,7 +319,7 @@ Patches 1, 2 and 4 go into their source as they are, patch 3 had to be adapted, 
 
 | model | one card, with the patches | both cards, Second.Wind | both cards, Unsloth with the patches |
 | --- | ---: | --- | --- |
-| Q3.5 4B Q6_K | 77.6 | 64.0 (67.4, 68.2, 66.4, 54.0) | 89.5 (90.7, 90.5, 88.8, 87.9) |
+| Qwen3.5 4B Q6_K | 77.6 | 64.0 (67.4, 68.2, 66.4, 54.0) | 89.5 (90.7, 90.5, 88.8, 87.9) |
 | Gemma 4 12B Q4_0 | 38.4 | 46.8 (44.8, 45.9, 48.4, 48.1) | 48.9 (49.4, 49.1, 51.0, 46.2) |
 | Gemma 4 12B Q4_K_M | 39.2 | 45.2 (47.2, 45.0, 45.5, 43.1) | 48.5 (49.5, 48.2, 48.1, 48.3) |
 | Gemma 4 12B Q6_K | 31.8 | 41.6 (40.7, 41.3, 42.2, 42.3) | 43.1 (43.1, 43.2, 43.0, 42.9) |
@@ -361,8 +392,8 @@ Patch 5, with the reference made by the same mode without it, 2 chunks each. Wit
 
 | run | mean KLD | maximum KLD | same top token |
 | --- | ---: | ---: | ---: |
-| Q3.5 4B Q6_K, two cards | -0.000000 | 0.000053 | 100 % |
-| Q3.5 4B Q6_K, one card | 0.000001 | 0.000054 | 100 % |
+| Qwen3.5 4B Q6_K, two cards | -0.000000 | 0.000053 | 100 % |
+| Qwen3.5 4B Q6_K, one card | 0.000001 | 0.000054 | 100 % |
 | Gemma Q4_0, two cards | -0.000000 | 0.000044 | 100 % |
 | Gemma Q4_0, one card | -0.000001 | 0.000046 | 100 % |
 | Gemma Q4_K_M, two cards | 0.000000 | 0.000056 | 100 % |
