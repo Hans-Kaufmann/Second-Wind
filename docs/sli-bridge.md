@@ -1,6 +1,6 @@
 # Can the SLI bridge carry data?
 
-This whole project started with the wish to use the SLI HB bridge between two GTX 1080 Ti for something new. **Nothing else in this repo uses the bridge.** This page is what we found by reading. The test at the end is written, but it has not run on real cards yet. If you know more, please open an issue.
+This whole project started with the wish to use the SLI HB bridge between two GTX 1080 Ti for something new. **Nothing else in this repo uses the bridge.** This page is mostly what we found by reading. Of the test at the end, only the first step has run on real cards, and that one only looks. If you know more, please open an issue.
 
 ## Short answer
 
@@ -23,7 +23,18 @@ That code is for the generation after Pascal. But the pieces exist for the GTX 1
 - NVIDIA's [list of wires in the card's BIOS](https://nvidia.github.io/open-gpu-doc/DCB/DCB-4.x-Specification.html) has number 64, "SLI Raster Sync A: This signal is carried across the SLI bus", and a few more for SLI.
 - The free Linux driver nouveau can [set and read such wires](https://github.com/torvalds/linux/blob/master/drivers/gpu/drm/nouveau/nvkm/subdev/gpio/gf119.c), and uses the same two functions for the GP102.
 
-[`tests/bridge`](../tests/bridge) does NVIDIA's check on two GP102 cards and then sends a sentence. **It has only run on two simulated cards.** It needs native Linux, root, and cards that no driver is using. It would be slow, because the processor switches the wire bit by bit.
+[`tests/bridge`](../tests/bridge) does NVIDIA's check on two GP102 cards and then sends a sentence. **The sending has only run on two simulated cards.** It needs native Linux, root, and cards that no driver is using. It would be slow, because the processor switches the wire bit by bit.
+
+The first step only reads, and it has run on the two real cards. Both have the wires from NVIDIA's list, in the same places:
+
+| wire | number and name in the list | state, the same on both cards |
+| ---: | --- | --- |
+| 23 | 64, SLI Raster Sync A | run by the card itself, output, 0 |
+| 21 | 65, SLI Raster Sync B | run by the card itself, output, 0 |
+| 22 | 66, Swap Ready In A | run by the card itself, output, 1 |
+| 7 | 131, brightness of the light on the bridge | run by the card itself, input, 0 |
+
+So the wires are there. Whether a bit set on one card arrives at the other is still open.
 
 ## The checksum
 

@@ -1,13 +1,13 @@
 # Results
 
-All numbers are tokens per second, measured on 20 December 2026 on one PC, after a restart, with nothing else using the cards.
+All numbers are tokens per second, measured on 20 December 2026 on one PC, after a restart, with nothing else using the cards. They are from Windows with WSL2. [Native Linux](#native-linux) has its own section.
 
 ## Setup
 
 | | |
 | --- | --- |
 | Cards | 2x EVGA GTX 1080 Ti (one SC, one SC2), each on PCIe 3.0 x16, with an SLI HB bridge fitted and SLI switched on in the driver (the bridge carries none of this data) |
-| Clocks | graphics chips overclocked and locked at about 2.0 GHz. The memory is set to 1400 MHz, but with CUDA work the driver keeps it at its stock 1276 MHz: HWiNFO showed 1276 on both cards in every busy second of the day. So all numbers here were measured at 1276 |
+| Clocks | graphics chips overclocked and locked at about 2.0 GHz. The memory is set to 1400 MHz (stock is 1376), but for CUDA the driver uses a slower state. There it ran at 1276 MHz, in every busy second HWiNFO recorded that day. Without the overclock that state is 1251 MHz, so the memory was 2 % faster than stock |
 | Cooling | phase-change thermal pads and thermal putty, good airflow |
 | Processor | Intel Xeon E5-2690 v4, 14 cores |
 | Board | ASUS X99-A |
@@ -97,6 +97,79 @@ All five patches, Gemma 4 12B Q6_K on both cards, four chats at once without a p
 - **We stopped after 13 minutes because of the heat.** The warmer card reached 87 C, 101 C at its hottest point, and slowed itself down from 1,949 MHz to between 1,860 and 1,890. The other one reached 79 C. The cards drew up to about 320 W each, against about 225 W with one chat at a time.
 - **The question asked on its own came back in seven wordings in 13 tries.** With several chats at once, llama.cpp does not always put a chat in the same place in its memory, and that changes the order of some sums. Stock llama.cpp on one card did the same in a short check: two wordings in three tries.
 - Memory per card is from `nvidia-smi`, which shows the same numbers for both cards with SLI on. HWiNFO showed 6,438 to 6,443 MB for the second card over the last five minutes. Temperatures are from HWiNFO.
+
+## Native Linux
+
+Measured by Claude in the night to 21 December 2026, on the same PC with the same files. "llama.cpp" is the patched build with all patches switched off, as in the tables above.
+
+| | |
+| --- | --- |
+| System | Zorin OS 17.3 (Ubuntu 22.04 base), kernel 6.8, NVIDIA driver 580.196.07 |
+| Built with | CUDA 12.8, GCC 11.4, without NCCL |
+| Clocks | not overclocked: up to 1,961 and 1,974 MHz by themselves, memory at 1251 MHz during CUDA work |
+| Power limit | 300 W per card (the default is 250 W) |
+| Hottest | 82 C and 74 C, in the test with four chats |
+
+### Speed
+
+`tests/compare.sh`, 512 tokens read and 128 written, 3 repetitions, a minute of rest between the runs. Reading speed in brackets.
+
+| model | one card, stock | one card, patched | half the layers each, stock | both on every layer, stock | both on every layer, all patches | gain |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Q3.5 4B Q6_K | 67.8 (1658) | 74.8 (1646) | 69.4 (1647) | 79.7 (2248) | **99.5** (2675) | + 25 % |
+| Gemma 4 12B Q6_K | 25.4 (630) | 29.6 (628) | 26.1 (632) | 35.5 (864) | **45.6** (990) | + 28 % |
+| Hermes 4 14B Q6_K | does not fit | does not fit | 22.2 (535) \* | 35.7 (784) | **45.1** (902) | + 26 % |
+| Relic-Y2K 20B Q4_K_M | does not fit | does not fit | 18.6 (461) \* | 29.0 (682) | **32.7** (780) | + 13 % |
+
+\* with the same workaround as under WSL2. "Gain" is all patches against stock with both cards on every layer, which is the fastest stock way for all four.
+
+Gemma with all patches gave 45.6 here, and 44.0 and 43.6 in two other tests, with stock at 35.5, 33.9 and 33.7. So single numbers move by 3 to 5 %, and the gain stays between 28 and 30 %.
+
+### What each patch does there
+
+`tests/bench.sh`, Gemma 4 12B Q6_K, both cards on every layer:
+
+| | reading | writing |
+| --- | ---: | ---: |
+| stock | 826 | 33.9 |
+| stock + graphs | 825 | 33.5 |
+| patch 1 | 961 | 38.5 |
+| patches 1 and 2 | 960 | 38.6 |
+| patches 1, 2 and 3 | 964 | 43.7 |
+| all patches | 959 | 44.0 |
+
+- **Patch 2 does nothing on native Linux.** Starting a job costs the processor about 1.6 microseconds there, against about 14 under WSL2 (`tests/launch_cost.cu`).
+- **Patch 5** changes next to nothing for Gemma Q6_K, as under WSL2. What it does for the 4B model alone was not measured there.
+
+### Real chats
+
+`tests/chat.sh`, Gemma 4 12B Q6_K, the same three questions as below:
+
+| mode | fact | code | story |
+| --- | ---: | ---: | ---: |
+| one card, stock | 24.9 | 24.9 | 24.9 |
+| two cards, all patches | 42.4 | 42.4 | 42.4 |
+| one card + helper file | 38.1 | 59.3 | 37.9 |
+| two cards + helper file, all patches | 54.9 | 79.1 | 53.1 |
+
+Four chats at once, added up: 74.3 on one card, 106.2 on two cards with all patches. With the helper file and both cards on every layer, plain llama.cpp stops at `fattn.cu:1111`, as under WSL2. With patch 4 it runs.
+
+### Same answers
+
+`tests/answers.sh`, Gemma 4 12B Q6_K, 2 chunks, one token at a time. Graphs alone, patch 5 alone and everything together, on one card and on two: mean KLD 0.000000, maximum 0.000057, the same top token in 100 %.
+
+### Vulkan
+
+Plain llama.cpp b13448 built for Vulkan, against CUDA:
+
+| model | cards | Vulkan | CUDA, stock | CUDA, all patches |
+| --- | --- | ---: | ---: | ---: |
+| Q3.5 4B Q6_K | one | 68.4 (549) | 67.8 (1658) | 74.8 (1646) |
+| Q3.5 4B Q6_K | both on every layer | 86.4 (993) | 79.7 (2248) | **99.5** (2675) |
+| Gemma 4 12B Q6_K | one | 26.9 (196) | 25.4 (630) | 29.6 (628) |
+| Gemma 4 12B Q6_K | both on every layer | 37.1 (315) | 35.5 (864) | **45.6** (990) |
+
+Vulkan writes 1 to 9 % faster than stock CUDA and reads about three times slower. Its answers were not compared.
 
 ## Unsloth's engine
 

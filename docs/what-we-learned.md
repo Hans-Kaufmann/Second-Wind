@@ -4,10 +4,12 @@ The things that went wrong are written down here too, because they cost the most
 
 ## Where the time goes
 
-With `-sm tensor` both cards work on every layer and have to add up their halves about a hundred times per token. Before the patches, that was slow for two reasons:
+With `-sm tensor` both cards work on every layer and have to add up their halves about a hundred times per token. Under WSL2 that was slow before the patches, for two reasons:
 
 1. **Adding up** took about half a millisecond each time. Patch 1 brings that down to about 50 microseconds.
 2. **Starting the jobs.** One token needs about 2,650 kernel launches on the two cards, and each takes the processor about 14 microseconds under WSL2. That alone is 37 ms per token, while one card needs about 40 ms for the whole thing. Patch 2 starts them in piles.
+
+**Native Linux is different.** Starting a job costs only about 1.6 microseconds there, so patch 2 makes no difference. Plain llama.cpp with `-sm tensor` writes 35.5 tokens per second with Gemma 4 12B, against 7.5 under WSL2. We first measured only under WSL2 and took its slowness for the cards' own.
 
 ## The same input, converted again and again
 
@@ -19,7 +21,7 @@ Patch 5 does not touch that step. It remembers the last converted input, uses it
 
 ## What did not work
 
-- **A second processor thread to start the jobs.** One thread per card sounds obvious, but the driver lets only one through at a time. It was never clearly faster. `tests/launch_cost.cu` shows it.
+- **A second processor thread to start the jobs.** One thread per card sounds obvious, but under WSL2 the driver lets only one through at a time, and it was never clearly faster. `tests/launch_cost.cu` shows it. On native Linux it does halve the time in that small test, from 4.1 to 2.1 ms. We have not tried it in llama.cpp there.
 - **The new calculation for several tokens at once (tried with Q6_K).** The MTP helper file and parallel chats use a version that works on several inputs together. Two attempts gave correct results, about 10 % more speed for two inputs, nothing to speak of for three, and were slower for four. The stock code is already good there, so it stayed.
 - **More buffers for the adding up, and `GGML_CUDA_P2P=1`.** No difference for a single chat.
 - **Hoping for the 50 to 86 % that the P100 got from the idea behind patch 3.** llama.cpp already has a setting tuned for this chip, so there was only about 20 % left in that part of the work.
@@ -45,7 +47,8 @@ It made every two-card number wrong, because the faster card always waits for th
 
 - **A video playing in the browser costs two cards much more than one.** They wait for each other about a hundred times per token, so every interruption counts twice.
 - **With SLI switched on, `nvidia-smi` showed the same temperature and memory use for both cards** while one was busy and the other idle. Use something like HWiNFO.
-- **The memory clock you set is not the one CUDA gets.** These cards are set to 1400 MHz, but HWiNFO showed 1276 MHz in every second they spent on CUDA work. Check what your card really runs at before you compare numbers.
+- **The memory clock you set is not the one CUDA gets.** These cards are set to 1400 MHz, but HWiNFO showed 1276 MHz in every second they spent on CUDA work. The driver uses a slower state for CUDA, 1251 MHz on these cards, and adds the overclock to that. Check what your card really runs at before you compare numbers.
+- **CUDA from NVIDIA's single archives needs one extra link.** They unpack into `lib`, but `nvcc` looks in `lib64`. On a PC with an older CUDA installed it then quietly took the old library, and `launch_cost` crashed. `ln -s lib lib64` in the CUDA folder fixes it.
 - **Four chats at once heat a card much more than one.** After 13 minutes the warmer card was at 87 C and slowing itself down, while the shorter tests that day never took it past 80 C.
 - **A test can pass without reaching the code.** llama.cpp's own tests passed at once with the new calculation switched on. Most of the small test cases never used it, because llama.cpp sends narrow matrices elsewhere. We counted, and added cases with the sizes of real models.
 - **A test can pass without testing anything.** An early test of ours compared zeros with zeros. Look at the numbers, not only at "0 wrong".

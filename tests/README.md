@@ -10,7 +10,7 @@ The scripts change no card settings and stop only what they start. Each one expl
 | `compare.sh` | Before and after for any number of models, as a table. | 5 min per model |
 | `chat.sh` | The same with real chats, one or four at once, with or without an MTP helper file. A code is printed for each text, so the same code means the same text. | 10 min |
 | `answers.sh` | Do the changes give the same numbers as the code without them? | 10 min |
-| `bridge/` | Can software send bits over the SLI bridge? Native Linux and two GP102 cards only. **Not tried on real cards yet.** It closes the desktop for a minute. Read `run.sh` first. | 2 min |
+| `bridge/` | Can software send bits over the SLI bridge? Native Linux and two GP102 cards only. **Only the first step, which just looks, has run on real cards.** The second one closes the desktop for a minute. Read `run.sh` first. | 2 min |
 | `launch_cost.cu` | What does it cost to start many small jobs, and do CUDA graphs help? | seconds |
 | `matvec_kernels.cu` | Are the new Q6_K and Q4_K calculations faster, and identical to the last bit? | seconds |
 | `mtp_crash.sh` | Does `-sm tensor` with an MTP helper file crash? It does without patch 4. | 2 min |
