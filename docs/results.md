@@ -132,7 +132,7 @@ Six jobs, tokens per second while writing. Timed with the clock on the wall, wit
 - **It helps when the answer repeats the question.** Between 80 and 95 % of the guesses were right in the three edits. In the other three there was nothing to copy, so it made no guesses, and cost 2 % at most. With the 4B on two cards it cost 3 to 12 % there.
 - **A small model does not need the second card for this.** The 4B edits at 200 to 365 tokens per second on one card with plain llama.cpp, and at 210 to 366 on two with the patches.
 - **It adds to the patches.** Changing one setting with Devstral took 84 seconds with plain llama.cpp, 45 with the patches, 12 with guessing, and 8 with both, with the reading included.
-- One run per job, on small files of 50 to 70 lines. Long files and real coding agents are not tested.
+- One run per job, on small files of 26 to 63 lines. Long files and real coding agents are not tested.
 
 ## The longest run
 
