@@ -7,7 +7,8 @@ All numbers are tokens per second, measured on 20 December 2026 on one PC, after
 | | |
 | --- | --- |
 | Cards | 2x EVGA GTX 1080 Ti (one SC, one SC2), each on PCIe 3.0 x16, with an SLI HB bridge fitted and SLI switched on in the driver (the bridge carries none of this data) |
-| Clocks | graphics chips overclocked and locked at about 2.0 GHz. The memory is set to 1400 MHz (stock is 1376), but for CUDA the driver uses a slower state. There it ran at 1276 MHz, in every busy second HWiNFO recorded that day. Without the overclock that state is 1251 MHz, so the memory was 2 % faster than stock |
+| Clocks | graphics chips overclocked and locked at about 2.0 GHz. Under full load they hold about 1.95 GHz (HWiNFO, 21 December: 1,947 and 1,937 MHz on average over six minutes). The memory is set to 1400 MHz (stock is 1376), but for CUDA the driver uses a slower state. There it ran at 1276 MHz, in every busy second HWiNFO recorded that day. Without the overclock that state is 1251 MHz, so the memory was 2 % faster than stock |
+| Power | about 300 W per card under full load (HWiNFO, 21 December, while reading a long text for six minutes: 285 and 286 W on average, below 330 W for 95 % of the time, 353 W in the highest second). One chat at a time takes less, see [power](#power) |
 | Cooling | phase-change thermal pads and thermal putty, good airflow |
 | Processor | Intel Xeon E5-2690 v4, 14 cores |
 | Board | ASUS X99-A |
@@ -103,6 +104,49 @@ How long a chat fits next to it, with 0.7 GB per card in use by Windows. Each ch
 | 12,288 tokens | 10,863 MiB | 26.4 | 23.6 | yes |
 | 16,384 tokens, `-ctk q8_0 -ctv q8_0` | 10,750 MiB | 24.6 | 20.8 | yes |
 | 24,576 tokens, `-ctk q8_0 -ctv q8_0` | 10,876 MiB | 24.6 | 19.7 | yes |
+
+## A 30B model and very long chats
+
+Muse-Glimmer 1.5 30B Q4_K_M, 15.8 GiB, measured on 21 December 2026 under WSL2, with the memory at 1300 MHz and the side panel of the case off. It does not fit on one card. 512 tokens read and 128 written, 3 repetitions.
+
+| | writing | reading |
+| --- | ---: | ---: |
+| half the layers each, stock \* | 14.6 (14.6, 14.6, 14.5) | 325 |
+| both on every layer, stock | 8.6 (8.6, 8.3, 8.9) | 359 |
+| both on every layer, all patches | **31.8** (31.5, 31.8, 32.1) | **543** |
+
+\* with the same workaround as in the other tables.
+
+Long chats with all patches, one run each, nothing compressed. Again with a fact near the start that the model had to find:
+
+| chat | card memory in use | writing, short chat | tokens in the long chat | reading them | writing, long chat | found the fact |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| 32,768 tokens | 9,219 MiB | 31.4 | 29,532 | 451 | 28.9 | yes |
+| 65,536 tokens | 9,448 MiB | 30.1 | 60,364 | 397 | 26.9 | yes |
+| 131,072 tokens | 9,893 MiB | 28.8 | 122,044 | 328 | 25.6 | yes |
+
+- **Reading takes its time.** The longest text took about six minutes before the first word came.
+- **The first try with the longest chat is left out,** because one card fell into a slow state while reading it. The same happened in an earlier round with 65,536 tokens. The table has the repeats after a restart of the PC.
+- **The patches change nothing in the answers:** both cards on every layer, without and with patches 2, 3 and 5, gives a mean KLD of 0.000000, a maximum of 0.000049 and the same top token in 100 % (one token at a time, 2 chunks).
+- **Using two cards on every layer changes a little, with or without the patches.** Against half the layers each, over 3 chunks: 0.0006 with the patches and 0.0006 with stock llama.cpp, both read in one go. Stock llama.cpp with half the layers each, against itself with another batch size: 0.0005.
+
+## A 35B model with experts
+
+Qwen3.6 35B-A3B Q4_K_S, 19.0 GiB, measured on 21 December 2026 under WSL2, with the memory at 1300 MHz and the side panel off. **Not the same test as in the other tables:** one chat in `llama-server`, about 5,400 tokens to read and 256 to write, temperature 0, nothing cached, a chat size of 8,192 tokens. Timed with a stopwatch from outside. The middle one of 5 runs, with all five in brackets.
+
+| | writing | first word after |
+| --- | ---: | ---: |
+| half the layers each, stock | 40.5 (35.5, 29.7, 40.8, 40.5, 40.7) | **2.89 s** (2.89, 2.90, 2.94, 2.89, 2.89) |
+| both on every layer, all patches | **66.3** (66.8, 66.3, 60.1, 62.7, 66.7) | 3.30 s (3.30, 3.30, 3.28, 3.42, 3.34) |
+| the same, with the MTP helper that is in the file | 40.3 (41.2, 40.3, 40.6, 39.9, 40.0) | 4.03 s (4.12, 4.03, 4.00, 4.03, 4.03) |
+
+- **It is fast because only a part of it works on each word.** That is also why it writes faster than the much smaller Gemma.
+- **The helper makes it slower here.** Leave it off for this model.
+- **Stock llama.cpp reads faster,** so the first word comes 0.4 seconds earlier.
+- **It fills the cards:** 10,693 of 11,264 MiB on each at this chat size. Longer chats are not tested.
+- Stock llama.cpp needed no workaround for this model. Its own way of putting both cards on every layer was only checked for the answers, not for speed.
+- **The patches change nothing in the answers:** both cards on every layer, without and with patches 2, 3 and 5, gives a mean KLD of 0.000000, a maximum of 0.000061 and the same top token in 100 % (one token at a time, 2 chunks).
+- **The model itself is sensitive.** Stock llama.cpp against itself with another batch size gives 0.0028, and the patches against stock with half the layers each give 0.0028 to 0.0033 (4 chunks). So the texts in the three rows were worded differently.
 
 ## Guessing ahead
 

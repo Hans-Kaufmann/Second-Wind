@@ -40,7 +40,15 @@
 | Relic-Y2K 20B, Q4_K_M | 13.9 | 17.4 \* | - | **32.2** | x 1.9 |
 | Qwen4 35B-A3B, Q4_K_S | 39.5 | 16.5 | 20.4 | **36.3** | x 2.2 |
 
-**And one that fills both cards:** Devstral Small 2 24B, a coding model, in Q6_K (18.0 GiB). llama.cpp writes 13.7 \* tokens per second with it, Second.Wind **27.2**. A chat of 12,000 tokens still fits next to it, or 24,000 with a compressed chat memory. [More about it](docs/results.md#a-model-that-fills-both-cards).
+**And three big ones, added on 21 December.** None of them fits on one card:
+
+| Writing, tokens per second | GiB | llama.cpp | Second.Wind | Second.Wind against llama.cpp |
+| --- | ---: | ---: | ---: | ---: |
+| [Muse-Glimmer 1.5 30B](docs/results.md#a-30b-model-and-very-long-chats), Q4_K_M | 15.8 | 14.6 \* | **31.8** | x 2.2 |
+| [Devstral Small 2 24B](docs/results.md#a-model-that-fills-both-cards), Q6_K | 18.0 | 13.7 \* | **27.2** | x 2.0 |
+| [Qwen3.6 35B-A3B](docs/results.md#a-35b-model-with-experts), Q4_K_S | 19.0 | 40.5 | **66.3** | x 1.6 |
+
+With 122,000 tokens in the chat, Muse-Glimmer still wrote 25.6 tokens per second and found a fact hidden near the start. Qwen3.6 was measured in another way than the rest, see its page.
 
 Every program runs in its fastest mode for that model: on one card, with half the layers on each, or with both cards on every layer. The bigger the model, the more the second card helps.
 
@@ -151,6 +159,7 @@ Yes, as far as we could test it. With patches 2, 3 and 5 the most likely next to
 <br>
 
 - **Number by number:** writing one token at a time, the mean KL divergence against the same mode without the patches is 0.000000, for Gemma 4 12B on one and two cards, and for 20 layers of Qwen4-35B-A3B on two cards.
+- **The three big models:** Devstral, Muse-Glimmer and Qwen3.6 on two cards, without and with patches 2, 3 and 5: 0.000000, and the same most likely token in 100 %.
 - **Patch 5 on its own:** the same comparison for three models, on one and two cards: 0.000000 to 0.000001 either way, and the same most likely token in 100 %.
 - **The new calculation on its own:** identical to the last bit, for 118 matrix shapes in each of the two formats.
 - **Text:** three questions in four modes gave the same text with and without patches 2 and 3, and on two cards also with and without patch 5.
@@ -158,7 +167,7 @@ Yes, as far as we could test it. With patches 2, 3 and 5 the most likely next to
 - **On native Linux too:** Gemma 4 12B on one and two cards, 0.000000 and the same most likely token in 100 %. The crash with the helper file shows up there in plain llama.cpp as well, and patch 4 fixes it.
 - **Thirteen minutes of four chats at once** with all five patches: 492 chats, no errors, no broken answers. Before that, nine minutes with patches 1 and 2: 348 chats, no errors.
 
-Splitting a model over two cards adds up numbers in a different order than one card does. So one card and two cards can word an answer differently, and so can the MTP helper file. With several chats at once, the same question can also come back worded differently from one time to the next. All of this happens without the patches too, and the last one even on one card. By default llama.cpp also shortens big sums to 16 bits when it sends them between the cards. `GGML_CUDA_AR_BF16_THRESHOLD=0` turns that off, and the comparisons above were made that way.
+Splitting a model over two cards adds up numbers in a different order than one card does. So one card and two cards can word an answer differently, and so can the MTP helper file. With several chats at once, the same question can also come back worded differently from one time to the next. All of this happens without the patches too, and the last one even on one card. By default llama.cpp also shortens big sums to 16 bits when it sends them between the cards. `GGML_CUDA_AR_BF16_THRESHOLD=0` turns that off, and the comparisons above were made that way, except for Muse-Glimmer and Qwen3.6, which ran with the default on both sides.
 
 </details>
 
@@ -167,7 +176,7 @@ Splitting a model over two cards adds up numbers in a different order than one c
 > [!WARNING]
 > **One PC has seen this, yours hasn't.** Two 1080 Ti, under Windows 11 with WSL2 and under Zorin OS. Windows without WSL2 and other GTX 10 cards are not tested.
 
-- **These are not typical cards.** Under Windows their graphics chips are overclocked to about 2.0 GHz, their memory by 2 %, and they are well cooled. Take those speeds as a best case, and look at the difference between one card and two.
+- **These are not typical cards.** Under Windows their graphics chips are overclocked and hold about 1.95 GHz under full load, their memory runs 2 to 4 % faster than stock, each card draws about 300 W, and they are well cooled. Take those speeds as a best case, and look at the difference between one card and two.
 - **On native Linux you gain less,** because llama.cpp is already better there. Try it with `-sm tensor` and no patches first.
 - **Thirteen minutes is the longest run with all patches.** The cards' memory grew by about 70 MB in the first two minutes and then stayed flat. We stopped there because the warmer card had reached 87 C. Runs of hours are not tested.
 - **This is not a maintained fork.** It is five patches against one version.
