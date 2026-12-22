@@ -2,7 +2,7 @@
   <img src="images/banner.svg" alt="Second Wind" width="100%">
 </p>
 
-<h3 align="center">To all my Pascal friends, it is still NOT safe to upgrade</h3>
+<h3 align="center">To all my Pascal friends, it is still NOT safe to upgrade.</h3>
 
 <p align="center">
   <b>Pascal's apparent inability to perform efficient multi-GPU inference is, at least for these workloads, substantially a consequence of software optimisation paths that were never properly enabled or implemented for the architecture. Second Wind demonstrates that removing those restrictions allows the existing hardware to deliver dramatically better performance without changing its physical capabilities.</b>
