@@ -1,6 +1,6 @@
 # Can the SLI bridge carry data?
 
-This whole project started with the wish to use the SLI HB bridge between two GTX 1080 Ti for something new. **Nothing else in this repo uses the bridge.** This page is mostly what we found by reading. Of the test at the end, only the first step has run on real cards, and that one only looks. If you know more, please open an issue.
+This whole project started with the wish to use the SLI HB bridge between two GTX 1080 Ti for something new. **Nothing else in this repo was written for the bridge.** This page is mostly what we found by reading. Of the test at the end, only the first step has run on real cards, and that one only looks. If you know more, please open an issue.
 
 ## Short answer
 

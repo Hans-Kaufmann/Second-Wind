@@ -9,7 +9,7 @@ With `-sm tensor` both cards work on every layer and have to add up their halves
 1. **Adding up** took about half a millisecond each time. Patch 1 brings that down to about 50 microseconds, with each sum started on its own. Inside a token with patch 2 it is only about 10.
 2. **Starting the jobs.** One token needs about 2,650 kernel launches on the two cards, and each takes the processor about 14 microseconds under WSL2. That alone is 37 ms per token, while one card needs about 40 ms for the whole thing. Patch 2 starts them in piles.
 
-**Native Linux is different.** Starting a job costs only about 1.6 microseconds there, so patch 2 has much less to win. It added 11 % for Nemotron, 3 % for GPT-OSS, and nothing we could measure for four other models. Plain llama.cpp with `-sm tensor` writes 35.5 tokens per second with Gemma 4 12B, against 7.5 under WSL2, and 100.7 with Nemotron, against 14.0. We first measured only under WSL2 and took its slowness for the cards' own.
+**Native Linux is different.** Starting a job costs only about 1.6 microseconds there, so patch 2 has much less to win. It added 11 and 17 % for Nemotron in two rounds, 3 % for GPT-OSS, and nothing we could measure for four other models. Plain llama.cpp with `-sm tensor` writes 35.5 tokens per second with Gemma 4 12B, against 7.5 under WSL2, and 100.7 with Nemotron, against 14.0. We first measured only under WSL2 and took its slowness for the cards' own.
 
 ## The same input, converted again and again
 
@@ -23,7 +23,13 @@ Patch 5 does not touch that step. It remembers the last converted input, uses it
 
 ## The switch that was there all along
 
-The patches bring Gemma 4 12B from 25 to about 42 tokens per second. Then we tried a switch that llama.cpp already has, `--spec-type ngram-simple`, and the same model rewrote a file at 170 to 249. It guesses the next words from text that is already in the chat, and the model checks dozens of guesses in one go. For edits that beats everything we did, for new text it does nothing. The two add up, because faster cards also check faster. [The numbers](results.md#guessing-ahead).
+The patches bring Gemma 4 12B from 25 to about 42 tokens per second. Then we tried a switch that llama.cpp already has, `--spec-type ngram-simple`, and the same model rewrote a file at 170 to 249. It guesses the next words from text that is already in the chat, and the model checks dozens of guesses in one go. For edits that beats everything we did, for new text it brought nothing. The two add up, because faster cards also check faster. [The numbers](results.md#guessing-ahead).
+
+## The library that switched itself on
+
+On the first rented PC every test with our patches on both cards stopped, while stock llama.cpp ran. It looked like our mistake. It was a library we had not asked for: when NVIDIA's NCCL is installed, llama.cpp builds it in and uses it by itself on Linux, instead of the code that patch 1 fixes. On our own PC it had never been installed, except where we wanted to compare it. So we had tested patch 1 there and not on the rented PC.
+
+NCCL works on our two cards and stopped on all three rented pairs, [we don't know why yet](results.md#rented-cards). What we changed: the build command on the front page leaves it out, and the test scripts now say which way of adding up they mean.
 
 ## What did not work
 
@@ -53,6 +59,8 @@ Without patch 4, `LLAMA_GRAPH_REUSE_DISABLE=1` avoids the crash, and so does pat
 - **The memory clock you set is not the one CUDA gets.** These cards are set to 1400 MHz, but HWiNFO showed 1276 MHz in every second they spent on CUDA work. The driver uses a slower state for CUDA, 1251 MHz on these cards, and adds the overclock to that. Check what your card really runs at before you compare numbers.
 - **CUDA from NVIDIA's single archives needs one extra link.** They unpack into `lib`, but `nvcc` looks in `lib64`. On a PC with an older CUDA installed it then quietly took the old library, and `launch_cost` crashed. `ln -s lib lib64` in the CUDA folder fixes it.
 - **Four chats at once heat a card much more than one.** After 13 minutes the warmer card was at 87 C and slowing itself down, while the shorter tests that day never took it past 80 C.
+- **Loading the model anew for every run can fake a gain.** Patch 6 first seemed to bring 6.3 % for GPT-OSS under WSL2. The runs without it had probably caught more of the PC's slow moments. With the model loaded once, and the patch switched off and on in turns, it was 2 to 3 %. On native Linux, which is steadier, it is 6.7 %.
+- **"One card" is not enough, say which one.** We wrote that SLI makes no difference for one card alone. That was measured on the second card only. The first one does get slower.
 - **A test can pass without reaching the code.** llama.cpp's own tests passed at once with the new calculation switched on. Most of the small test cases never used it, because llama.cpp sends narrow matrices elsewhere. We counted, and added cases with the sizes of real models.
 - **A test can pass without testing anything.** An early test of ours compared zeros with zeros. Look at the numbers, not only at "0 wrong".
-- **A difference can come from the measuring tool.** For Mellum2.1, `llama-perplexity` reported a KLD of 0.18 at one word, even for stock llama.cpp against itself. We first took that for a model that doesn't repeat itself. But two runs of stock llama.cpp gave files that are identical byte for byte, and patch 2 gave the same file again. The tool stores its reference in a shortened form, cuts off everything that is far too unlikely to matter, and skips those numbers later. For this one word out of 1,023 the cut-off came out as -15.999999 instead of -16, so the tool did not skip them and counted all 98,302. Compare the files as well.
+- **A difference can come from the measuring tool.** For Mellum 2.1, `llama-perplexity` reported a KLD of 0.18 at one word, even for stock llama.cpp against itself. We first took that for a model that doesn't repeat itself. But two runs of stock llama.cpp gave files that are identical byte for byte, and patch 2 gave the same file again. The tool stores its reference in a shortened form, cuts off everything that is far too unlikely to matter, and skips those numbers later. For this one word out of 1,023 the cut-off came out as -15.999999 instead of -16, so the tool did not skip them and counted all 98,302. Compare the files as well.

@@ -14,7 +14,7 @@ The scripts change no card settings and stop only what they start. Each one expl
 | `bridge/` | Can software send bits over the SLI bridge? Native Linux and two GP102 cards only. **Only the first step, which just looks, has run on real cards.** The second one closes the desktop for a minute. Read `run.sh` first. | 2 min |
 | `launch_cost.cu` | What does it cost to start many small jobs, and do CUDA graphs help? | seconds |
 | `sum_turns.cu` | What do the sums between the cards cost inside a token? It plays through one token, without a model | 1 minute |
-| `matvec_kernels.cu` | Are the new Q6_K and Q4_K calculations faster, and identical to the last bit? | seconds |
+| `matvec_kernels.cu` | Are the new calculations of patches 3 and 6 faster, and identical to the last bit? | seconds |
 | `mtp_crash.sh` | Does `-sm tensor` with an MTP helper file crash? It does without patch 4. | 2 min |
 
 ```sh
@@ -27,4 +27,6 @@ TEXT=text.txt bash answers.sh
 
 Close browsers with videos first. Two cards that wait for each other notice every interruption.
 
-Patch 3 also adds cases to llama.cpp's own `test-backend-ops`. Run them with `GGML_CUDA_STAGED_MATVEC=1 test-backend-ops test -o MUL_MAT -b CUDA0`.
+The scripts always use patch 1 for adding up, also when llama.cpp was built with [NCCL](../README.md#nccl).
+
+Patches 3 and 6 also add cases to llama.cpp's own `test-backend-ops`. Run them with `GGML_CUDA_STAGED_MATVEC=1 test-backend-ops test -o MUL_MAT,MUL_MAT_ID -b CUDA0`.
