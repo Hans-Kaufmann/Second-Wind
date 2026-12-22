@@ -32,7 +32,7 @@
 
 | Writing, tokens per second | GiB | llama.cpp | Second.Wind | Second.Wind against llama.cpp |
 | --- | ---: | ---: | ---: | ---: |
-| [Qwen3.5 4B](https://huggingface.co/prithivMLmods/Q3.5-4B-OpusGLM-MAX-0731-ablated-GGUF/blob/main/Q3.5-4B-OpusGLM-MAX-0731-ablated.Q6_K.gguf), Q6_K | 3.2 | 77.1 | **96.9** | x 1.3 |
+| [Qwen 3.5 4B](https://huggingface.co/prithivMLmods/Q3.5-4B-OpusGLM-MAX-0731-ablated-GGUF/blob/main/Q3.5-4B-OpusGLM-MAX-0731-ablated.Q6_K.gguf), Q6_K | 3.2 | 77.1 | **96.9** | x 1.3 |
 | [Gemma 4 12B](https://huggingface.co/unsloth/gemma-4-12b-it-GGUF/blob/main/gemma-4-12b-it-Q4_K_M.gguf), Q4_K_M | 6.9 | 29.9 | **43.0** | x 1.4 |
 | [Mellum 2.1 12B-A2.5B](https://huggingface.co/JetBrains/Mellum2.1-12B-A2.5B-Thinking-GGUF/blob/main/Mellum2.1-12B-A2.5B-Thinking-Q4_K_M.gguf), Q4_K_M ‡ | 7.5 | 47.4 | **113.6** | x 2.4 |
 | [Gemma 4 12B](https://huggingface.co/unsloth/gemma-4-12b-it-GGUF/blob/main/gemma-4-12b-it-Q6_K.gguf), Q6_K | 9.1 | 35.5 | **45.6** | x 1.3 |
@@ -43,8 +43,8 @@
 | [AREX-2 27B](https://huggingface.co/bartowski/BAAI_AREX-2-GGUF/blob/main/BAAI_AREX-2-Q4_K_M.gguf), Q4_K_M | 16.0 | 14.1 \* | **30.0** | x 2.1 |
 | [Nemotron 3 Nano 30B](https://huggingface.co/unsloth/Nemotron-3-Nano-30B-A3B-GGUF/blob/main/Nemotron-3-Nano-30B-A3B-Q4_0.gguf), Q4_0 † | 17.0 | 100.7 | **131.1** | x 1.3 |
 | [Devstral Small 2 24B](https://huggingface.co/bartowski/mistralai_Devstral-Small-2-24B-Instruct-2512-GGUF/blob/main/mistralai_Devstral-Small-2-24B-Instruct-2512-Q6_K.gguf), Q6_K | 18.0 | 13.7 \* | **27.2** | x 2.0 |
-| [Qwen3.6 35B-A3B](https://huggingface.co/llmfan46/Qwen3.6-35B-A3B-uncensored-heretic-Native-MTP-Preserved-GGUF/blob/main/Qwen3.6-35B-A3B-uncensored-heretic-Native-MTP-Preserved-Q4_K_S.gguf), Q4_K_S | 19.0 | 38.7 | **54.7** | x 1.4 |
-| [Qwen4 35B-A3B](https://huggingface.co/huihui-ai/Huihui-Qwen4-35B-A3B-abliterated-GGUF/tree/main/unsloth/UD-Q6_K_XL), Q4_K_S | 39.5 | 16.5 | **36.3** | x 2.2 |
+| [Qwen 3.6 35B-A3B](https://huggingface.co/llmfan46/Qwen3.6-35B-A3B-uncensored-heretic-Native-MTP-Preserved-GGUF/blob/main/Qwen3.6-35B-A3B-uncensored-heretic-Native-MTP-Preserved-Q4_K_S.gguf), Q4_K_S | 19.0 | 38.7 | **54.7** | x 1.4 |
+| [Qwen 4 35B-A3B](https://huggingface.co/huihui-ai/Huihui-Qwen4-35B-A3B-abliterated-GGUF/tree/main/unsloth/UD-Q6_K_XL), Q4_K_S | 39.5 | 16.5 | **36.3** | x 2.2 |
 
 **Native Linux was the faster system for** Qwen3.5 4B, Gemma 4 12B Q6_K, Hermes 4 14B, GPT-OSS 20B, Relic-Y2K 20B and Nemotron 3 Nano 30B. The other numbers are from Windows with WSL2. [Both systems side by side](docs/results.md#both-systems-side-by-side).
 
