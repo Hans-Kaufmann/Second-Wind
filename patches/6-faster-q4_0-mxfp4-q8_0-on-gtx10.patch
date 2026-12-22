@@ -1,0 +1,207 @@
+diff --git a/ggml/src/ggml-cuda/mmvq-staged.cuh b/ggml/src/ggml-cuda/mmvq-staged.cuh
+index c38b2a7..a071479 100644
+--- a/ggml/src/ggml-cuda/mmvq-staged.cuh
++++ b/ggml/src/ggml-cuda/mmvq-staged.cuh
+@@ -155,3 +155,140 @@ static __global__ void mul_mat_vec_q4_K_staged(
+     const float sum = warp_reduce_sum<32, true>(t0 + t1);
+     if (lane == 0) dst[row] = sum;
+ }
++
++// ---- Q4_0, MXFP4 and Q8_0: blocks of 18, 17 and 34 bytes that never line up ----
++// Every warp has a row, and R more after it with the same copy of the input. It reads about 550 bytes ahead in 16-byte units, passes them
++// through shared memory and cuts the numbers out there. Same order of additions as the stock kernel, so the result is bit-identical.
++// Also does the experts of a mixture for one token (ids). Shared memory is sized by the launch.
++template <ggml_type type> struct staged_small {
++    static constexpr bool q8 = type == GGML_TYPE_Q8_0;
++    static constexpr int  BS = type == GGML_TYPE_MXFP4 ? sizeof(block_mxfp4) : q8 ? sizeof(block_q8_0) : sizeof(block_q4_0);
++    static constexpr int  H  = BS - (q8 ? 32 : 16);         // bytes of scale in front of the numbers
++    static constexpr int  L  = q8 ? 4 : 2, G = 32/L;        // lanes per block, blocks per step of a warp
++    static constexpr int  NV = (2*G*BS + 15 + 15)/16;       // 16-byte reads that cover two steps wherever they start
++    static constexpr int  W  = 4;                           // rows at the same time
++    // worth it for enough rows; Q8_0 needs fewer reads per byte in the stock kernel already, only big matrices gain
++    static bool fits(int nb, int64_t rows) { return nb <= 256 && rows >= 1024 && (!q8 || rows*nb*BS >= 8000000); }
++    static int  rows_per_warp(int nb) { return nb >= 128 ? 1 : type == GGML_TYPE_Q4_0 ? 3 : 2; } // measured
++    static size_t shared(int nb) { return (size_t) nb*40 + W*(NV + 1)*16 + 16; }
++};
++
++static __device__ __forceinline__ unsigned staged_prmt(const unsigned a, const unsigned b, const unsigned c) { // no digit of c may be above 7
++    unsigned d = 0;
++#if __CUDA_ARCH__ >= 610
++    asm("prmt.b32 %0, %1, %2, %3;" : "=r"(d) : "r"(a), "r"(b), "r"(c));
++#endif
++    return d;
++}
++
++// four MXFP4 numbers from the low 16 bits of q, in the order they are stored
++static __device__ __forceinline__ int staged_mxfp4(const unsigned q) {
++    const unsigned * t = (const unsigned *) kvalues_mxfp4;
++    const unsigned i = q & 0x7777;
++    return (int) staged_prmt(staged_prmt(t[0], t[1], i), staged_prmt(t[2], t[3], i), ((q >> 1) & 0x4444) | 0x3210);
++}
++
++template <ggml_type type>
++__launch_bounds__(staged_small<type>::W*32, 1)
++static __global__ void mul_mat_vec_q_staged(
++        const void * x, const block_q8_1 * y_ptr, float * dst, const int32_t * ids, const int nb, const int stride_row, const int nrows,
++        const uint32_t stride_channel_x, const uint32_t stride_channel_y, const uint32_t stride_channel_dst, const uint3 nchannels_y, const int R) {
++#if __CUDA_ARCH__ >= 610
++    typedef staged_small<type> S;
++    constexpr int BS = S::BS, H = S::H, L = S::L, G = S::G, W = S::W;
++    extern __shared__ __align__(16) char shared[];
++    uint4  * xs = (uint4 *) shared + threadIdx.y*(S::NV + 1);
++    int    * ys = (int *) ((uint4 *) shared + W*(S::NV + 1));
++    float2 * yd = (float2 *) (ys + 8*nb);
++
++    const block_q8_1 * __restrict__ y = y_ptr;
++    const int lane = threadIdx.x, ch = blockIdx.y;
++    int row = blockIdx.x*W*R + threadIdx.y;
++    const int last = min((int) (blockIdx.x + 1)*W*R, nrows);
++    if (ids) {
++        const int32_t id = ids[ch];
++        if (id < 0) { // a negative id skips the expert, its rows of the result are zero
++            for (int i = blockIdx.x*W*R + threadIdx.y*32 + lane; i < last; i += W*32) dst[(size_t) ch*stride_channel_dst + i] = 0.0f;
++            return;
++        }
++        x = (const char *) x + (size_t) id*stride_channel_x*BS;
++        y += (size_t) fastmodulo(ch, nchannels_y)*stride_channel_y;
++    }
++    uint4 v = make_uint4(0, 0, 0, 0), v2 = v;
++    size_t a = 0;
++    const auto fetch = [&](const int blocks) { // the first and the last read can hold a few bytes of the neighbours, but never leave their 16-byte unit
++        const uint4 * q = (const uint4 *) (a & ~(size_t) 15) + lane;
++        const int units = ((int) (a & 15) + blocks*BS + 15) >> 4;
++        if (lane < units) v = *q;
++        if (lane + 32 < units) v2 = q[32];
++    };
++    if (row < last) {
++        a = (size_t) x + (size_t) row*stride_row*BS;
++        fetch(min(2*G, nb));
++    }
++    for (int i = threadIdx.y*32 + lane; i < 4*nb; i += W*32) {
++        const int b = i >> 2, j = i & 3;
++        const unsigned lo = ((const unsigned *) y[b].qs)[j], hi = ((const unsigned *) y[b].qs)[j + 4];
++        if (S::q8)                        { ys[8*b + j] = lo; ys[8*b + j + 4] = hi; }
++        else if (type == GGML_TYPE_MXFP4) { ys[8*b + 2*j] = staged_prmt(lo, hi, 0x5140); ys[8*b + 2*j + 1] = staged_prmt(lo, hi, 0x7362); } // in the order of the weights
++        else                              { ys[8*b + 2*j] = lo; ys[8*b + 2*j + 1] = hi; }
++        if (j == 0) {
++            const float2 d = __half22float2(y[b].ds);
++            yd[b] = type == GGML_TYPE_MXFP4 ? make_float2(0.5f*d.x, 0.0f) : d;
++        }
++    }
++    __syncthreads();
++    const int e = lane/L, p = lane%L;
++    for (; row < last; row += W) {
++        float t[2] = { 0.0f, 0.0f }; // the two warps of the stock kernel
++        for (int k = 0; k < nb; k += 2*G) {
++            int o = (int) (a & 15) + e*BS;
++            if (lane < S::NV) xs[lane] = v;
++            if (lane + 32 < S::NV) xs[lane + 32] = v2;
++            const int left = nb - k - 2*G;
++            if (left > 0) {
++                a += 2*G*BS;
++                fetch(min(2*G, left));
++            } else if (row + W < last) {
++                a += (size_t) (W*stride_row - k)*BS;
++                fetch(min(2*G, nb));
++            }
++            __syncwarp(); // the warp's own writes first, then its reads
++#pragma unroll
++            for (int s2 = 0; s2 < 2; s2++, o += G*BS) {
++                const int b = k + s2*G + e;
++                if (b >= nb) break;
++                const int qo = o + H + 8*p, sh = 8*(qo & 3);
++                const unsigned * q = (const unsigned *) ((const char *) xs + (qo & ~3));
++                const char * blk = (const char *) xs + o;
++                const unsigned w1 = q[1];
++                const unsigned v0 = __funnelshift_r(q[0], w1, sh), v1 = __funnelshift_r(w1, q[2], sh);
++                int s;
++                if constexpr (S::q8) {
++                    const int2 u = *(const int2 *) &ys[8*b + 2*p];
++                    s = __dp4a((int) v1, u.y, __dp4a((int) v0, u.x, 0));
++                    t[s2] += __half2float(*(const half *) blk)*yd[b].x * (float) s;
++                } else {
++                    const int4 u = *(const int4 *) &ys[8*b + 4*p];
++                    if constexpr (type == GGML_TYPE_MXFP4) {
++                        s = __dp4a(staged_mxfp4(v0), u.x, 0);
++                        s = __dp4a(staged_mxfp4(v0 >> 16), u.y, s);
++                        s = __dp4a(staged_mxfp4(v1), u.z, s);
++                        s = __dp4a(staged_mxfp4(v1 >> 16), u.w, s);
++                        t[s2] += ggml_cuda_e8m0_to_fp32(*(const uint8_t *) blk)*yd[b].x * (float) s;
++                    } else {
++                        s = __dp4a((int) (v0 & 0x0F0F0F0F), u.x, 0);
++                        s = __dp4a((int) ((v0 >> 4) & 0x0F0F0F0F), u.y, s);
++                        s = __dp4a((int) (v1 & 0x0F0F0F0F), u.z, s);
++                        s = __dp4a((int) ((v1 >> 4) & 0x0F0F0F0F), u.w, s);
++                        const float2 d8 = yd[b];
++                        t[s2] += __half2float(*(const half *) blk) * (s*d8.x - 4*d8.y);
++                    }
++                }
++            }
++        }
++        const float sum = warp_reduce_sum<32, true>(t[0] + t[1]);
++        if (lane == 0) dst[(size_t) ch*stride_channel_dst + row] = sum;
++    }
++#endif
++}
+diff --git a/ggml/src/ggml-cuda/mmvq.cu b/ggml/src/ggml-cuda/mmvq.cu
+index b8127f5..3727eef 100644
+--- a/ggml/src/ggml-cuda/mmvq.cu
++++ b/ggml/src/ggml-cuda/mmvq.cu
+@@ -1254,11 +1254,23 @@ static void mul_mat_vec_q_switch_fusion(
+ 
+     const bool has_fusion = fusion.gate != nullptr || fusion.x_bias != nullptr || fusion.gate_bias != nullptr ||
+                             fusion.x_scale != nullptr || fusion.gate_scale != nullptr;
++    static const bool staged = [] {
++        const char * env = getenv("GGML_CUDA_STAGED_MATVEC");
++        return env != nullptr && atoi(env) != 0;
++    }();
++    if constexpr ((type == GGML_TYPE_Q4_0 || type == GGML_TYPE_MXFP4 || type == GGML_TYPE_Q8_0) && c_ncols_dst == 1 && !halve_iters) {
++        typedef staged_small<type> S;
++        const int cc = ggml_cuda_info().devices[ggml_cuda_get_device()].cc, nb = ncols_x/32;
++        if (staged && cc >= GGML_CUDA_CC_DP4A && cc < GGML_CUDA_CC_VOLTA && !has_fusion && (ids != nullptr || block_nums.y == 1) && block_nums.z == 1 &&
++                type_dst == GGML_TYPE_F32 && S::fits(nb, (int64_t) nrows_dst*block_nums.y)) {
++            const int R = S::rows_per_warp(nb), rows = S::W*R;
++            const ggml_cuda_kernel_launch_params lp = ggml_cuda_kernel_launch_params(dim3((nrows_dst + rows - 1)/rows, block_nums.y), dim3(32, S::W), S::shared(nb), stream);
++            ggml_cuda_kernel_launch(mul_mat_vec_q_staged<type>, lp, vx, (const block_q8_1 *) vy, (float *) dst, ids, nb, (int) stride_row_x, (int) nrows_dst,
++                stride_channel_x, stride_channel_y, stride_channel_dst, nchannels_y, R);
++            return;
++        }
++    }
+     if constexpr ((type == GGML_TYPE_Q6_K || type == GGML_TYPE_Q4_K) && c_ncols_dst == 1 && !small_k && !halve_iters) {
+-        static const bool staged = [] {
+-            const char * env = getenv("GGML_CUDA_STAGED_MATVEC");
+-            return env != nullptr && atoi(env) != 0;
+-        }();
+         const int cc = ggml_cuda_info().devices[ggml_cuda_get_device()].cc;
+         // Q4_K: 16-byte reads need aligned rows, and narrow matrices are faster with the stock kernel
+         const bool fits = type == GGML_TYPE_Q6_K || (ncols_x > 2048 && ((uintptr_t) vx & 15) == 0);
+diff --git a/tests/test-backend-ops.cpp b/tests/test-backend-ops.cpp
+index 47b4007..2c5d210 100644
+--- a/tests/test-backend-ops.cpp
++++ b/tests/test-backend-ops.cpp
+@@ -17715,6 +17715,25 @@ static std::vector<std::unique_ptr<test_case>> make_test_cases_eval() {
+     test_cases.emplace_back(new test_mul_mat_add(GGML_TYPE_BF16, 1000, 1, 1024, MUL_MAT_ADD_MM_RES, GGML_TYPE_BF16));
+     test_cases.emplace_back(new test_mul_mat_add(GGML_TYPE_Q4_0, 1000, 1, 1024, MUL_MAT_ADD_MM_MM,  GGML_TYPE_BF16));
+     // BF16 result plus a BF16 residual, fused into MMVQ/MMVF. An F32 result plus a BF16 residual is not fused.
++    // Single-column MMVQ for small blocks, and one token through the experts of a mixture: strided experts, skipped ones, one input for all or one each
++    for (ggml_type type_a : { GGML_TYPE_Q4_0, GGML_TYPE_MXFP4, GGML_TYPE_Q8_0 }) {
++        for (int k : { 128, 896, 1408, 2688, 2880, 4096, 5152, 8192 }) {
++            for (int m : { 1000, 1024, 1031, 4099 }) {
++                test_cases.emplace_back(new test_mul_mat(type_a, GGML_TYPE_F32, m, 1, k, { 1, 1 }, { 1, 1 }));
++            }
++        }
++        for (int k : { 896, 1408, 1472, 2880, 4096 }) {
++            for (int m : { 300, 1408, 2053 }) {
++                for (bool b : { false, true }) {
++                    for (int m_v : { 0, m + 5 }) {
++                        test_cases.emplace_back(new test_mul_mat_id(type_a, GGML_TYPE_F32, 8, 4, b, m, 1, k, m_v, false, false));
++                        test_cases.emplace_back(new test_mul_mat_id(type_a, GGML_TYPE_F32, 8, 4, b, m, 1, k, m_v, true,  true));
++                    }
++                }
++            }
++        }
++    }
++
+     // Single-column MMVQ with the row lengths of real models, full and partial thread blocks
+     for (ggml_type type_a : { GGML_TYPE_Q4_K, GGML_TYPE_Q6_K }) {
+         for (int k : { 1280, 2304, 2816, 3840, 4096, 5120, 8448, 15360 }) {
