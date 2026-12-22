@@ -5,6 +5,7 @@
 set -u
 : "${LLAMA_BIN:?set LLAMA_BIN to the folder with llama-server}" "${MODEL:?set MODEL to a .gguf file}"
 export LD_LIBRARY_PATH="$LLAMA_BIN:${LD_LIBRARY_PATH:-}" GGML_CUDA_GRAPHS_PASCAL=1 GGML_CUDA_STAGED_MATVEC=1
+export GGML_CUDA_ALLREDUCE=internal # patch 1. Without this, llama.cpp uses NVIDIA's NCCL by itself if it was built with it
 HERE=$(cd "$(dirname "$0")" && pwd); PORT=${PORT:-11562}; ARGS=${ARGS:--sm tensor -ts 1,1}; TMP=$(mktemp -d); P=
 trap '[ -n "$P" ] && kill "$P" 2> /dev/null; rm -rf "$TMP"' EXIT
 

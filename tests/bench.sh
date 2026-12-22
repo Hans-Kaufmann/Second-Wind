@@ -6,6 +6,7 @@ set -u
 : "${LLAMA_BIN:?set LLAMA_BIN to the folder with llama-bench}" "${MODEL:?set MODEL to a .gguf file}"
 PAUSE=${PAUSE:-5}; REPS=${REPS:-3}
 export LD_LIBRARY_PATH="$LLAMA_BIN:${LD_LIBRARY_PATH:-}"
+export GGML_CUDA_ALLREDUCE=internal # patch 1. Without this, llama.cpp uses NVIDIA's NCCL by itself if it was built with it
 GRAPHS=GGML_CUDA_GRAPHS_PASCAL=1; STAGED=GGML_CUDA_STAGED_MATVEC=1; GENERIC=GGML_CUDA_ALLREDUCE=none; NOTONCE=GGML_CUDA_SRC1_REUSE=0; FIRST=CUDA_VISIBLE_DEVICES=0
 
 run() { # label, environment variables, --, llama-bench arguments

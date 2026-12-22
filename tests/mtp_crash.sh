@@ -5,6 +5,7 @@
 set -u
 : "${LLAMA_BIN:?set LLAMA_BIN to the folder with llama-server}" "${MODEL:?set MODEL to a .gguf file}" "${DRAFT:?set DRAFT to the MTP .gguf file}"
 export LD_LIBRARY_PATH="$LLAMA_BIN:${LD_LIBRARY_PATH:-}"
+export GGML_CUDA_ALLREDUCE=internal # patch 1. Without this, llama.cpp uses NVIDIA's NCCL by itself if it was built with it
 prlimit --core=1 --pid $$ # no core dumps: WSL2 writes 4 GB per crash, and "ulimit -c 0" does not stop it
 exec 2> /dev/null        # no shell messages about the crash we are looking for
 PORT=${PORT:-11558}; TMP=$(mktemp -d); P=
