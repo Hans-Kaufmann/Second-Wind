@@ -34,7 +34,7 @@
 | --- | ---: | ---: | ---: | ---: |
 | [Qwen3.5 4B](https://huggingface.co/prithivMLmods/Q3.5-4B-OpusGLM-MAX-0731-ablated-GGUF/blob/main/Q3.5-4B-OpusGLM-MAX-0731-ablated.Q6_K.gguf), Q6_K | 3.2 | 77.1 | **96.9** | x 1.3 |
 | [Gemma 4 12B](https://huggingface.co/unsloth/gemma-4-12b-it-GGUF/blob/main/gemma-4-12b-it-Q4_K_M.gguf), Q4_K_M | 6.9 | 29.9 | **43.0** | x 1.4 |
-| [Mellum2.1 12B-A2.5B](https://huggingface.co/JetBrains/Mellum2.1-12B-A2.5B-Thinking-GGUF/blob/main/Mellum2.1-12B-A2.5B-Thinking-Q4_K_M.gguf), Q4_K_M ‡ | 7.5 | 47.4 | **113.6** | x 2.4 |
+| [Mellum 2.1 12B-A2.5B](https://huggingface.co/JetBrains/Mellum2.1-12B-A2.5B-Thinking-GGUF/blob/main/Mellum2.1-12B-A2.5B-Thinking-Q4_K_M.gguf), Q4_K_M ‡ | 7.5 | 47.4 | **113.6** | x 2.4 |
 | [Gemma 4 12B](https://huggingface.co/unsloth/gemma-4-12b-it-GGUF/blob/main/gemma-4-12b-it-Q6_K.gguf), Q6_K | 9.1 | 35.5 | **45.6** | x 1.3 |
 | [Hermes 4 14B](https://huggingface.co/bartowski/NousResearch_Hermes-4-14B-GGUF/blob/main/NousResearch_Hermes-4-14B-Q6_K.gguf), Q6_K | 11.3 | 35.7 | **45.1** | x 1.3 |
 | [GPT-OSS 20B](https://huggingface.co/ggml-org/gpt-oss-20b-GGUF/blob/main/gpt-oss-20b-MXFP4.gguf), MXFP4 | 11.3 | 103.9 | **129.6** | x 1.2 |
