@@ -19,14 +19,14 @@
 
 ---
 
-[llama.cpp](https://github.com/ggml-org/llama.cpp) can already split a model over two GTX 1080 Ti. Under Windows with WSL2, a single chat just doesn't get any faster from it. These patches change that, and the answers stay the same. On native Linux llama.cpp already gets part of the way by itself, and the patches [add another 13 to 30 %](#on-native-linux) for most models. On the system where each model ran fastest, Second.Wind writes 1.1 to 2.4 times as fast as llama.cpp in its fastest mode. In the same mode it is up to 8 times as fast, under WSL2.
+[llama.cpp](https://github.com/ggml-org/llama.cpp) can already split a model over two GTX 1080 Ti. Under Windows with WSL2, a single chat just doesn't get any faster from it. These patches change that, and the answers stay the same. On native Linux llama.cpp already gets part of the way by itself, and the patches [add another 13 to 30 %](#on-native-linux) for most models. On the system shown for each model, Second.Wind writes up to 2.2 times as fast as llama.cpp in its fastest mode. In the same mode it is up to 8 times as fast, under WSL2.
 
 **Each model on the system where it ran fastest, Windows with WSL2 or native Linux:**
 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="images/models-dark.svg">
-    <img src="images/models-light.svg" alt="Tokens per second while writing, each model on its faster system. Qwen 3.5 4B, Q6_K: llama.cpp 77.1, Second.Wind 96.9; Gemma 4 12B, Q4_K_M: llama.cpp 40.5, Second.Wind 52.8; Mellum 2.1 12B-A2.5B, Q4_K_M, on one card: llama.cpp 47.4, Second.Wind 113.6; Gemma 4 12B, Q6_K: llama.cpp 35.5, Second.Wind 45.6; Hermes 4 14B, Q6_K: llama.cpp 35.7, Second.Wind 45.1; GPT-OSS 20B, MXFP4: llama.cpp 103.9, Second.Wind 129.6; Relic-Y2K 20B, Q4_K_M: llama.cpp 29.0, Second.Wind 32.7; phi-4 14B, Q8_0: llama.cpp 33.2, Second.Wind 38.7; Muse Glimmer 1.5 30B, Q4_K_M: llama.cpp 14.6, Second.Wind 31.8; AREX-2 27B, Q4_K_M: llama.cpp 14.1, Second.Wind 30.0; Nemotron 3 Nano 30B, Q4_0, with an open pull request: llama.cpp 100.7, Second.Wind 131.1; Devstral Small 2 24B, Q6_K: llama.cpp 13.7, Second.Wind 27.2; Dark Champion 8X3B, Q8_0: llama.cpp 71.9, Second.Wind 84.3; Groot 19B-A3B, Q8_0: llama.cpp 68.2, Second.Wind 88.0; Qwen 3.6 35B-A3B, Q4_K_S: llama.cpp 81.4, Second.Wind 92.0; Qwen 4 35B-A3B, Q4_K_S: llama.cpp 63.6, Second.Wind 67.5." width="760">
+    <img src="images/models-light.svg" alt="Tokens per second while writing, each model on its faster system. Qwen 3.5 4B, Q6_K: llama.cpp 77.1, Second.Wind 96.9; Gemma 4 12B, Q4_K_M: llama.cpp 40.5, Second.Wind 52.8; Mellum 2.1 12B-A2.5B, Q4_K_M, on one card: llama.cpp 113.0, Second.Wind 113.2; Gemma 4 12B, Q6_K: llama.cpp 35.5, Second.Wind 45.6; Hermes 4 14B, Q6_K: llama.cpp 35.7, Second.Wind 45.1; GPT-OSS 20B, MXFP4: llama.cpp 103.9, Second.Wind 129.6; Relic-Y2K 20B, Q4_K_M: llama.cpp 29.0, Second.Wind 32.7; phi-4 14B, Q8_0: llama.cpp 33.2, Second.Wind 38.7; Muse Glimmer 1.5 30B, Q4_K_M: llama.cpp 14.6, Second.Wind 31.8; AREX-2 27B, Q4_K_M: llama.cpp 14.1, Second.Wind 30.0; Nemotron 3 Nano 30B, Q4_0, with an open pull request: llama.cpp 100.7, Second.Wind 131.1; Devstral Small 2 24B, Q6_K: llama.cpp 13.7, Second.Wind 27.2; Dark Champion 8X3B, Q8_0: llama.cpp 71.9, Second.Wind 84.3; Groot 19B-A3B, Q8_0: llama.cpp 68.2, Second.Wind 88.0; Qwen 3.6 35B-A3B, Q4_K_S: llama.cpp 81.4, Second.Wind 92.0; Qwen 4 35B-A3B, Q4_K_S: llama.cpp 63.6, Second.Wind 67.5." width="760">
   </picture>
 </p>
 
@@ -34,7 +34,7 @@
 | --- | ---: | ---: | ---: | ---: |
 | [Qwen 3.5 4B](https://huggingface.co/prithivMLmods/Q3.5-4B-OpusGLM-MAX-0731-ablated-GGUF/blob/main/Q3.5-4B-OpusGLM-MAX-0731-ablated.Q6_K.gguf), Q6_K | 3.2 | 77.1 | **96.9** | x 1.3 |
 | [Gemma 4 12B](https://huggingface.co/unsloth/gemma-4-12b-it-GGUF/blob/main/gemma-4-12b-it-Q4_K_M.gguf), Q4_K_M | 6.9 | 40.5 | **52.8** | x 1.3 |
-| [Mellum 2.1 12B-A2.5B](https://huggingface.co/JetBrains/Mellum2.1-12B-A2.5B-Thinking-GGUF/blob/main/Mellum2.1-12B-A2.5B-Thinking-Q4_K_M.gguf), Q4_K_M ‡ | 7.5 | 47.4 | **113.6** | x 2.4 |
+| [Mellum 2.1 12B-A2.5B](https://huggingface.co/JetBrains/Mellum2.1-12B-A2.5B-Thinking-GGUF/blob/main/Mellum2.1-12B-A2.5B-Thinking-Q4_K_M.gguf), Q4_K_M ‡ | 7.5 | 113.0 | **113.2** | x 1.0 |
 | [Gemma 4 12B](https://huggingface.co/unsloth/gemma-4-12b-it-GGUF/blob/main/gemma-4-12b-it-Q6_K.gguf), Q6_K | 9.1 | 35.5 | **45.6** | x 1.3 |
 | [Hermes 4 14B](https://huggingface.co/bartowski/NousResearch_Hermes-4-14B-GGUF/blob/main/NousResearch_Hermes-4-14B-Q6_K.gguf), Q6_K | 11.3 | 35.7 | **45.1** | x 1.3 |
 | [GPT-OSS 20B](https://huggingface.co/ggml-org/gpt-oss-20b-GGUF/blob/main/gpt-oss-20b-MXFP4.gguf), MXFP4 | 11.3 | 103.9 | **129.6** | x 1.2 |
@@ -49,11 +49,11 @@
 | [Qwen 3.6 35B-A3B](https://huggingface.co/llmfan46/Qwen3.6-35B-A3B-uncensored-heretic-Native-MTP-Preserved-GGUF/blob/main/Qwen3.6-35B-A3B-uncensored-heretic-Native-MTP-Preserved-Q4_K_S.gguf), Q4_K_S | 19.0 | 81.4 | **92.0** | x 1.1 |
 | [Qwen 4 35B-A3B](https://huggingface.co/huihui-ai/Huihui-Qwen4-35B-A3B-abliterated-GGUF/tree/main/unsloth/UD-Q6_K_XL), Q4_K_S | 39.5 | 63.6 | **67.5** | x 1.1 |
 
-**Native Linux was the faster system for twelve of the sixteen.** The numbers of Mellum 2.1, Muse Glimmer, AREX-2 and Devstral are from Windows with WSL2. [Both systems side by side](docs/results.md#both-systems-side-by-side).
+**Native Linux was the faster system for twelve of the sixteen.** Muse Glimmer, AREX-2 and Devstral were faster under Windows with WSL2, so their numbers are from there. With our patch Mellum 2.1 is equally fast on both, and it is shown with its Linux numbers, like most of the others. [Both systems side by side](docs/results.md#both-systems-side-by-side).
 
 **† Nemotron 3 Nano works on both cards thanks to other people.** llama.cpp refuses to share its Mamba-2 layers between two cards. The open pull request [#32220](https://github.com/ggml-org/llama.cpp/pull/32220) by MrNicolass and cwozny adds that, and it is included in both numbers. With both cards on every layer, but without our patches, it writes 14.0 tokens per second under WSL2 and 100.7 on native Linux. [The three steps side by side](docs/results.md#a-model-with-mamba-2-layers).
 
-**‡ Mellum 2.1 runs on one card here, with patch 2 alone.** llama.cpp doesn't let two cards share every layer of it, and half the layers on each was no faster. Under WSL2 the patch wins back what WSL2 costs. On native Linux plain llama.cpp writes 113.0 without it. [Both systems side by side](docs/results.md#a-coding-model-on-one-card).
+**‡ Mellum 2.1 runs on one card here, with patch 2 alone.** llama.cpp doesn't let two cards share every layer of it, and half the layers on each was no faster. On native Linux the patch made no difference we could measure. Under WSL2 it took Mellum 2.1 from 47.4 to 113.6, because it wins back what WSL2 costs. [Both systems side by side](docs/results.md#a-coding-model-on-one-card).
 
 **The names link to the files.** Six of them are community versions with the refusals removed: Qwen 3.5, phi-4, Muse Glimmer, Dark Champion, Qwen 3.6 and Qwen 4. The Q4_K_M Gemma and the Qwen 4 we converted ourselves from a 6-bit version, so the tested files can't be downloaded. Those links go to Unsloth's ready-made Q4_K_M, which is not quite the same, and to the 6-bit Qwen 4 we started from. [Exact files and fingerprints](docs/results.md#the-files).
 
@@ -61,7 +61,7 @@
 
 Both programs run in their fastest mode for that model: on one card, with half the layers on each, or with both cards on every layer.
 
-**Speeds vary from run to run.** The Linux numbers are the middle of nine measurements for the last six models we ran there (Gemma Q4_K_M, phi-4, Dark Champion, Groot, Qwen 3.6 and Qwen 4), the middle of six for Qwen 3.5, GPT-OSS and Nemotron, and one run each for Gemma Q6_K, Hermes and Relic. The four from WSL2 are the middle of six runs for Mellum 2.1 and AREX-2, and one clean run each for Muse Glimmer and Devstral. [All models under WSL2](docs/results.md#three-programs-sixteen-models).
+**Speeds vary from run to run.** The Linux numbers are the middle of nine measurements for the last six models we ran there (Gemma Q4_K_M, phi-4, Dark Champion, Groot, Qwen 3.6 and Qwen 4), the middle of six for Qwen 3.5, Mellum 2.1, GPT-OSS and Nemotron, and one run each for Gemma Q6_K, Hermes and Relic. The three from WSL2 are the middle of six runs for AREX-2, and one clean run each for Muse Glimmer and Devstral. [All models under WSL2](docs/results.md#three-programs-sixteen-models).
 
 **SLI was switched on in the Windows driver for all the WSL2 numbers, and that matters when both cards work on every layer.** With it off, three models wrote 12 to 18 % slower, and a fourth one 6 %. We don't know why yet. [On and off, side by side](docs/results.md#sli-on-or-off).
 

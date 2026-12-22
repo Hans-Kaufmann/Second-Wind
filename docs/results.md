@@ -53,7 +53,7 @@ All of this is under WSL2. [Native Linux](#native-linux) is further down. Six of
 
 ### Both systems side by side
 
-Writing, in tokens per second, with Second.Wind against llama.cpp in brackets. The front page shows, for each model, the pair from the system where it wrote fastest.
+Writing, in tokens per second, with Second.Wind against llama.cpp in brackets. The front page shows, for each model, the pair from the system where it wrote fastest. Mellum 2.1 is equally fast on both with patch 2, and is shown there with its Linux numbers.
 
 | model | GiB | WSL2, llama.cpp | WSL2, Second.Wind | Linux, llama.cpp | Linux, Second.Wind |
 | --- | ---: | ---: | ---: | ---: | ---: |
