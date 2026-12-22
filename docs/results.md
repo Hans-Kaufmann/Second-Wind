@@ -7,7 +7,7 @@ All numbers are tokens per second, measured on 20 December 2026 on one PC, after
 | | |
 | --- | --- |
 | Cards | 2x EVGA GTX 1080 Ti (one SC, one SC2), each on PCIe 3.0 x16, with an SLI HB bridge fitted and SLI switched on in the driver (as far as we know, the bridge carries none of this data) |
-| Clocks | graphics chips overclocked and locked at about 2.0 GHz. Under full load they hold about 1.95 GHz (HWiNFO, 21 December: 1,947 and 1,937 MHz on average over six minutes). The memory is set to 1400 MHz (stock is 1376), but for CUDA the driver uses a slower state. There it ran at 1276 MHz on 20 December, in every busy second HWiNFO recorded, and at 1300 MHz on 21 December, after a small step up. Without the overclock that state is 1251 MHz, so the memory was 2 and 4 % faster than stock. Only Muse-Glim, Devstral and Qwen3.6 are from the 21st |
+| Clocks | graphics chips overclocked and locked at about 2.0 GHz. Under full load they hold about 1.95 GHz (HWiNFO, 21 December: 1,947 and 1,937 MHz on average over six minutes). The memory is set to 1400 MHz (stock is 1376), but for CUDA the driver uses a slower state. There it ran at 1276 MHz on 20 December, in every busy second HWiNFO recorded, and at 1300 MHz on 21 December, after a small step up. Without the overclock that state is 1251 MHz, so the memory was 2 and 4 % faster than stock. Only Muse Glimmer, Devstral and Qwen3.6 are from the 21st |
 | Power | about 300 W per card under full load (HWiNFO, 21 December, while reading a long text for six minutes: 285 and 286 W on average, below 330 W for 95 % of the time, 353 W in the highest second). One chat at a time takes less, see [power](#power) |
 | Cooling | phase-change thermal pads and thermal putty, good airflow |
 | Processor | Intel Xeon E5-2690 v4, 14 cores |
@@ -24,7 +24,7 @@ All numbers are tokens per second, measured on 20 December 2026 on one PC, after
 
 ## Three programs, thirteen models
 
-The WSL2 numbers on the front page. [Native Linux](#native-linux) is further down. Six of the models are from the same evening, 512 tokens read and 128 written. llama.cpp and Unsloth: one clean run of 5 repetitions (3 for Qwen), in the mode that had written fastest for that model in the morning. Second.Wind: both cards on every layer, the lowest of four runs. For Qwen it is the lower of two, and a third one is left out: it gave 26.4, right after the 39.5 GiB had been dropped from memory. llama.cpp and Unsloth also got their better Qwen run. The other runs are below. GPT-OSS, Nemotron, Muse-Glim, Devstral and Qwen3.6 were added a day later, with 3 repetitions and the memory at 1300 instead of 1276 MHz. AREX-2 and Mellum2.1 came another day later: the middle of six runs for both programs, in turns, at 1300 MHz. All seven have their own sections below. Writing speed in tokens per second, reading speed in brackets.
+The WSL2 numbers on the front page. [Native Linux](#native-linux) is further down. Six of the models are from the same evening, 512 tokens read and 128 written. llama.cpp and Unsloth: one clean run of 5 repetitions (3 for Qwen), in the mode that had written fastest for that model in the morning. Second.Wind: both cards on every layer, the lowest of four runs. For Qwen it is the lower of two, and a third one is left out: it gave 26.4, right after the 39.5 GiB had been dropped from memory. llama.cpp and Unsloth also got their better Qwen run. The other runs are below. GPT-OSS, Nemotron, Muse Glimmer, Devstral and Qwen3.6 were added a day later, with 3 repetitions and the memory at 1300 instead of 1276 MHz. AREX-2 and Mellum2.1 came another day later: the middle of six runs for both programs, in turns, at 1300 MHz. All seven have their own sections below. Writing speed in tokens per second, reading speed in brackets.
 
 | model | GiB | mode of llama.cpp and Unsloth | llama.cpp | Unsloth | Second.Wind | against llama.cpp |
 | --- | ---: | --- | ---: | ---: | ---: | ---: |
@@ -35,7 +35,7 @@ The WSL2 numbers on the front page. [Native Linux](#native-linux) is further dow
 | Hermes 4 14B Q6_K | 11.3 | half the layers each | 21.0 (543) \* | 21.9 (545) | **44.3** (915) | x 2.1 |
 | GPT-OSS 20B MXFP4 | 11.3 | half the layers each | 67.9 (1751) | not tested | **107.2** (2714) | x 1.6 |
 | Relic-Y2K 20B Q4_K_M | 13.9 | half the layers each | 17.4 (472) \* | does not know it | **32.2** (796) | x 1.9 |
-| Muse-Glim 1.5 30B Q4_K_M | 15.8 | half the layers each | 14.6 (325) \* | not tested | **31.8** (543) | x 2.2 |
+| Muse Glimmer 1.5 30B Q4_K_M | 15.8 | half the layers each | 14.6 (325) \* | not tested | **31.8** (543) | x 2.2 |
 | AREX-2 27B Q4_K_M | 16.0 | half the layers each | 14.1 (323) \* | not tested | **30.0** (553) | x 2.1 |
 | Nemotron 3 Nano 30B Q4_0 † | 17.0 | half the layers each | 67.3 (1616) | not tested | **99.3** (2506) | x 1.5 |
 | Devstral Small 2 24B Q6_K | 18.0 | half the layers each | 13.7 (345) \* | not tested | **27.2** (615) | x 2.0 |
@@ -61,7 +61,7 @@ Writing, in tokens per second, with Second.Wind against llama.cpp in brackets. T
 | Hermes 4 14B, Q6_K | 11.3 | 21.0 \* | **44.3** (x 2.1) | 35.7 | **45.1** (x 1.3) |
 | GPT-OSS 20B, MXFP4 | 11.3 | 67.9 | **107.2** (x 1.6) | 103.9 | **129.6** (x 1.2) |
 | Relic-Y2K 20B, Q4_K_M | 13.9 | 17.4 \* | **32.2** (x 1.9) | 29.0 | **32.7** (x 1.1) |
-| Muse-Glim 1.5 30B, Q4_K_M | 15.8 | 14.6 \* | **31.8** (x 2.2) | 25.3 | **30.5** (x 1.2) |
+| Muse Glimmer 1.5 30B, Q4_K_M | 15.8 | 14.6 \* | **31.8** (x 2.2) | 25.3 | **30.5** (x 1.2) |
 | AREX-2 27B, Q4_K_M | 16.0 | 14.1 \* | **30.0** (x 2.1) | 22.9 | **28.8** (x 1.3) |
 | Nemotron 3 Nano 30B, Q4_0 † | 17.0 | 67.3 | **99.3** (x 1.5) | 100.7 | **131.1** (x 1.3) |
 | Devstral Small 2 24B, Q6_K | 18.0 | 13.7 \* | **27.2** (x 2.0) | 22.0 | **26.8** (x 1.2) |
@@ -81,7 +81,7 @@ The exact files behind these numbers, all from Hugging Face.
 | Hermes 4 14B Q6_K | [NousResearch_Hermes-4-14B-Q6_K.gguf](https://huggingface.co/bartowski/NousResearch_Hermes-4-14B-GGUF/blob/main/NousResearch_Hermes-4-14B-Q6_K.gguf) | `f7156c9ad8e9a0a4e01792714edb81424882507f7929a4d00f25689ccdb29552` |
 | GPT-OSS 20B MXFP4 | [gpt-oss-20b-MXFP4.gguf](https://huggingface.co/ggml-org/gpt-oss-20b-GGUF/blob/main/gpt-oss-20b-MXFP4.gguf) | `27cd6c432c7672cb812a92f611cf3ba7bbc35928262bb1e1253ff4ee6ae35901` |
 | Relic-Y2K 20B Q4_K_M | [Relic-Y2K-20B-Chat-Q4_K_M.gguf](https://huggingface.co/ngxson/Relic-Y2K-20B-Chat-GGUF/blob/main/Relic-Y2K-20B-Chat-Q4_K_M.gguf) | `a8b366a1f014df4e347ce9c474f487e2c08f6443f2986b0e2b41707a0326aca7` |
-| Muse-Glim 1.5 30B Q4_K_M | [Muse-Glimmer-1.5-30B-Uncensored-Q4_K_M.gguf](https://huggingface.co/AtomicChat/Muse-Glimmer-1.5-30B-Uncensored-GGUF/blob/main/Muse-Glimmer-1.5-30B-Uncensored-Q4_K_M.gguf) | `8550cacbb313e343263de526873a3b2300da712b92e7600be4e3b1301c7381a3` |
+| Muse Glimmer 1.5 30B Q4_K_M | [Muse-Glimmer-1.5-30B-Uncensored-Q4_K_M.gguf](https://huggingface.co/AtomicChat/Muse-Glimmer-1.5-30B-Uncensored-GGUF/blob/main/Muse-Glimmer-1.5-30B-Uncensored-Q4_K_M.gguf) | `8550cacbb313e343263de526873a3b2300da712b92e7600be4e3b1301c7381a3` |
 | AREX-2 27B Q4_K_M | [BAAI_AREX-2-Q4_K_M.gguf](https://huggingface.co/bartowski/BAAI_AREX-2-GGUF/blob/main/BAAI_AREX-2-Q4_K_M.gguf) | `45453eed75a1c32b0ee203c1864ed388b46868305fb523d88f4484faa0837b4a` |
 | Mellum2.1 12B-A2.5B Q4_K_M | [Mellum2.1-12B-A2.5B-Thinking-Q4_K_M.gguf](https://huggingface.co/JetBrains/Mellum2.1-12B-A2.5B-Thinking-GGUF/blob/main/Mellum2.1-12B-A2.5B-Thinking-Q4_K_M.gguf) | `ecc4d5b8107fc219e23c494b2d107552137637b6c6002ee713e0ba8af7fa2755` |
 | Nemotron 3 Nano 30B Q4_0 | [Nemotron-3-Nano-30B-A3B-Q4_0.gguf](https://huggingface.co/unsloth/Nemotron-3-Nano-30B-A3B-GGUF/blob/main/Nemotron-3-Nano-30B-A3B-Q4_0.gguf) | `32385f5c469d3a362758f942726d484362214345a9788f6b402d35c5eccb9da3` |
@@ -90,7 +90,7 @@ The exact files behind these numbers, all from Hugging Face.
 | Gemma 4 12B Q4_K_M | converted from the Q6_K above with `llama-quantize` | |
 | Qwen4 35B-A3B Q4_K_S | converted from [UD-Q6_K_XL, two parts](https://huggingface.co/huihui-ai/Huihui-Qwen4-35B-A3B-abliterated-GGUF/tree/main/unsloth/UD-Q6_K_XL) with `llama-quantize` | `4b6db01c89718638e0f15c9d29041f61df25b072405acd23d560cd092f6b2eef`, `537fac733dd303202d4d13e517fd27eb0726b4e6452a45ae6540fa5db067ba0e` (the two parts) |
 
-Qwen3.5, Muse-Glim, Qwen3.6 and Qwen4 are community versions with the refusals removed. For the speed that should make no difference, but we did not test the original versions.
+Qwen3.5, Muse Glimmer, Qwen3.6 and Qwen4 are community versions with the refusals removed. For the speed that should make no difference, but we did not test the original versions.
 
 ### What patch 5 brings
 
@@ -234,7 +234,7 @@ How long a chat fits next to it, with 0.7 GB per card in use by Windows. Each ch
 
 ## A 30B model and very long chats
 
-Muse-Glim 1.5 30B Q4_K_M, 15.8 GiB, measured on 21 December 2026 under WSL2, with the memory at 1300 MHz and the side panel of the case off. It does not fit on one card. 512 tokens read and 128 written, 3 repetitions.
+Muse Glimmer 1.5 30B Q4_K_M, 15.8 GiB, measured on 21 December 2026 under WSL2, with the memory at 1300 MHz and the side panel of the case off. It does not fit on one card. 512 tokens read and 128 written, 3 repetitions.
 
 | | writing | reading |
 | --- | ---: | ---: |
@@ -460,14 +460,14 @@ In the night to 22 December 2026, with `stock` built without any of our code for
 - **Patch 2 is worth 11 % for Nemotron and 3 % for GPT-OSS** on top of patch 1, outside the spread. For AREX-2, Qwen3.5 and Mellum2.1 we could not measure a gain, and by itself it made Qwen3.5 4 % slower. We have not looked into why Nemotron gains. hschougaard measured 88.4 instead of 70.8 tokens per second with another model with experts on a P102-100 ([#27721](https://github.com/ggml-org/llama.cpp/pull/27721)).
 - **With half the layers each, patch 2 made no difference** for any of the five. Under WSL2 that was the simplest way to go faster, here it is not.
 - **Patch 1 was 2 to 9 % faster than NCCL,** and none of the ranges overlap. NCCL chose the way through the PC's memory by itself, and we didn't force the direct one here. Patch 1 also sends the sums shortened to 16 bits by default, while NCCL sends sums of this size in full. We have not measured how much of the difference comes from that.
-- **AREX-2 and Muse-Glim write 4 % slower here than under WSL2** with all patches. Their memory ran 4 % slower too, so that is the likely reason.
+- **AREX-2 and Muse Glimmer write 4 % slower here than under WSL2** with all patches. Their memory ran 4 % slower too, so that is the likely reason.
 - **At most 77 C and 70 C,** and no card slowed itself down.
 
 Two more models with `tests/compare.sh`, one run of 3 repetitions each:
 
 | | half the layers each, stock \* | both on every layer, stock | both on every layer, all patches | gain |
 | --- | ---: | ---: | ---: | ---: |
-| Muse-Glim 1.5 30B Q4_K_M | 15.4 (327) | 25.3 (476) | **30.5** (548) | + 21 % |
+| Muse Glimmer 1.5 30B Q4_K_M | 15.4 (327) | 25.3 (476) | **30.5** (548) | + 21 % |
 | Devstral Small 2 24B Q6_K | 14.0 (347) | 22.0 (552) | **26.8** (610) | + 22 % |
 
 **The answers** over 2,048 tokens, one at a time, with the sums sent in full: every row with both cards on every layer, NCCL included, against the same mode without patches and NCCL: mean KLD 0.000001 at most, maximum 0.000061, the same top token in 100 %, for Nemotron, GPT-OSS and AREX-2. The same for patch 2 with half the layers each.
