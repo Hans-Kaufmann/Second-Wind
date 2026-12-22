@@ -90,21 +90,27 @@ With an MTP helper file, or with several chats at once. These are real chats wit
 
 ## On native Linux
 
-The same PC and the same files, started with Zorin OS instead of Windows. Here is what each step brings when both cards work on every layer. Tokens per second while writing, the middle of six runs, in turns:
+The same PC and the same files, started with Zorin OS instead of Windows. All ten models we ran there, with both cards on every layer, except for Mellum2.1, which runs on one card:
 
-| | llama.cpp | with patch 2 | with NCCL | with patch 1 | with patches 1 and 2 | all patches |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Nemotron 3 Nano 30B, Q4_0 † | 100.7 | 105.9 | 107.7 | 117.9 | 131.1 | **131.1** |
-| GPT-OSS 20B, MXFP4 | 103.9 | 104.8 | 116.1 | 124.5 | 128.1 | **129.6** |
-| AREX-2 27B, Q4_K_M | 22.9 | 22.6 | 24.5 | 25.1 | 25.1 | **28.8** |
-| Qwen3.5 4B, Q6_K | 77.1 | 74.2 | 86.5 | 89.9 | 90.1 | **96.9** |
+| Writing, tokens per second | GiB | llama.cpp | Second.Wind | gain |
+| --- | ---: | ---: | ---: | ---: |
+| Qwen3.5 4B, Q6_K | 3.2 | 77.1 | **96.9** | + 26 % |
+| Mellum2.1 12B-A2.5B, Q4_K_M ‡ | 7.5 | 113.0 | **113.2** | none |
+| Gemma 4 12B, Q6_K | 9.1 | 35.5 | **45.6** | + 28 % |
+| Hermes 4 14B, Q6_K | 11.3 | 35.7 | **45.1** | + 26 % |
+| GPT-OSS 20B, MXFP4 | 11.3 | 103.9 | **129.6** | + 25 % |
+| Relic-Y2K 20B, Q4_K_M | 13.9 | 29.0 | **32.7** | + 13 % |
+| Muse-Glim 1.5 30B, Q4_K_M | 15.8 | 25.3 | **30.5** | + 21 % |
+| AREX-2 27B, Q4_K_M | 16.0 | 22.9 | **28.8** | + 26 % |
+| Nemotron 3 Nano 30B, Q4_0 † | 17.0 | 100.7 | **131.1** | + 30 % |
+| Devstral Small 2 24B, Q6_K | 18.0 | 22.0 | **26.8** | + 22 % |
 
 - **Plain llama.cpp is far better here than under WSL2,** if you start it with `-sm tensor`: 100.7 instead of 14.0 for Nemotron, 35.5 instead of 7.5 for Gemma. Starting one job on a card costs the processor about 1.6 microseconds here, and about 14 under WSL2.
-- **llama.cpp built with NVIDIA's NCCL library comes closer.** All patches together are 12 to 22 % ahead of it with these four models, and 25 to 30 % ahead of llama.cpp without it. The table at the top has llama.cpp without it.
+- **llama.cpp built with NVIDIA's NCCL library comes closer.** We tried that with four models: 107.7 for Nemotron, 116.1 for GPT-OSS, 24.5 for AREX-2 and 86.5 for Qwen3.5. Second.Wind is 12 to 22 % ahead of that. The tables on this page have llama.cpp without it.
 - **Patch 1 helped all five models we tried it with here,** Gemma included, by 10 to 20 %. Patches 3 and 5 add another 8 to 15 % for the three of them in the Q4_K and Q6_K formats.
 - **Patch 2 depends on the model.** On top of patch 1 it adds 11 % for Nemotron and 3 % for GPT-OSS, and nothing we could measure for AREX-2, Qwen3.5 and Gemma, or for Mellum2.1 on one card. By itself it made Qwen3.5 4 % slower. hschougaard measured 25 % more from CUDA graphs on native Linux, with another model with experts on a P102-100 ([#27721](https://github.com/ggml-org/llama.cpp/pull/27721)). None of ours gained that much.
 - **Vulkan** was a little faster than plain CUDA and slower than Second.Wind: 37.1 against 45.6 for Gemma on two cards.
-- Not tested here: Qwen3.6, Qwen4 and the Q4_K_M Gemma. [All the numbers](docs/results.md#native-linux).
+- Qwen3.5, Mellum2.1, GPT-OSS, AREX-2 and Nemotron are the middle of six runs, the others are one run of three repetitions, and Gemma, Hermes and Relic ran without the overclock. Qwen3.6, Qwen4 and the Q4_K_M Gemma have not been run here yet. [All the numbers](docs/results.md#native-linux), also [patch by patch](docs/results.md#second-round-five-models).
 
 ## The patches
 
