@@ -1,85 +1,98 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 786" width="860" height="786" role="img" aria-label="Writing speed of eleven models">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 906" width="860" height="906" role="img" aria-label="Writing speed of thirteen models">
 <title>Tokens per second while writing</title>
-<desc>Qwen3.5 4B: llama.cpp 62.2, Second.Wind 82.5; Gemma 4 12B, Q4_K_M: llama.cpp 29.9, Second.Wind 43.0; Gemma 4 12B, Q6_K: llama.cpp 25.4, Second.Wind 40.7; Hermes 4 14B: llama.cpp 21.0, Second.Wind 44.3; GPT-OSS 20B: llama.cpp 67.9, Second.Wind 107.2; Relic-Y2K 20B: llama.cpp 17.4, Second.Wind 32.2; Muse-Glim 1.5 30B: llama.cpp 14.6, Second.Wind 31.8; Nemotron 3 Nano 30B, with an open pull request: llama.cpp 67.3, Second.Wind 99.3; Devstral Small 2 24B: llama.cpp 13.7, Second.Wind 27.2; Qwen3.6 35B-A3B: llama.cpp 38.7, Second.Wind 54.7; Qwen4 35B-A3B: llama.cpp 16.5, Second.Wind 36.3</desc>
-<rect width="860" height="786" rx="10" fill="#ffffff"/>
+<desc>Tokens per second while writing, for each bar the faster of WSL2 and native Linux. Qwen3.5 4B, Q6_K: llama.cpp 77.1 (Linux), Second.Wind 96.9 (Linux); Gemma 4 12B, Q4_K_M: llama.cpp 29.9 (WSL2), Second.Wind 43.0 (WSL2); Mellum2.1 12B-A2.5B, Q4_K_M, on one card: llama.cpp 113.0 (Linux), Second.Wind 113.6 (WSL2); Gemma 4 12B, Q6_K: llama.cpp 35.5 (Linux), Second.Wind 45.6 (Linux); Hermes 4 14B, Q6_K: llama.cpp 35.7 (Linux), Second.Wind 45.1 (Linux); GPT-OSS 20B, MXFP4: llama.cpp 103.9 (Linux), Second.Wind 129.6 (Linux); Relic-Y2K 20B, Q4_K_M: llama.cpp 29.0 (Linux), Second.Wind 32.7 (Linux); Muse-Glim 1.5 30B, Q4_K_M: llama.cpp 25.3 (Linux), Second.Wind 31.8 (WSL2); AREX-2 27B, Q4_K_M: llama.cpp 22.9 (Linux), Second.Wind 30.0 (WSL2); Nemotron 3 Nano 30B, Q4_0, with an open pull request: llama.cpp 100.7 (Linux), Second.Wind 131.1 (Linux); Devstral Small 2 24B, Q6_K: llama.cpp 22.0 (Linux), Second.Wind 27.2 (WSL2); Qwen3.6 35B-A3B, Q4_K_S: llama.cpp 38.7 (WSL2), Second.Wind 54.7 (WSL2); Qwen4 35B-A3B, Q4_K_S: llama.cpp 16.5 (WSL2), Second.Wind 36.3 (WSL2).</desc>
+<rect width="860" height="906" rx="10" fill="#ffffff"/>
 <g font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif">
 <text x="20" y="32" font-size="17" font-weight="600" fill="#191919">Tokens per second while writing</text>
-<text x="20" y="53" font-size="13" fill="#666666">Two GTX 1080 Ti under WSL2. Each program in its fastest mode for that model. Higher is better.</text>
+<text x="20" y="53" font-size="13" fill="#666666">Two GTX 1080 Ti. For each bar the faster system, WSL2 or native Linux. Higher is better.</text>
 <rect x="224" y="64" width="11" height="11" rx="2.5" fill="#ee6c1e"/><text x="242" y="74" font-size="13" fill="#666666">llama.cpp</text>
 <rect x="324" y="64" width="11" height="11" rx="2.5" fill="#76b900"/><text x="342" y="74" font-size="13" fill="#666666">Second.Wind</text>
-<line x1="224" y1="92" x2="224" y2="758" stroke="#e7e7e7"/><text x="224" y="775" font-size="12" text-anchor="middle" fill="#666666">0</text>
-<line x1="322" y1="92" x2="322" y2="758" stroke="#e7e7e7"/><text x="322" y="775" font-size="12" text-anchor="middle" fill="#666666">20</text>
-<line x1="420" y1="92" x2="420" y2="758" stroke="#e7e7e7"/><text x="420" y="775" font-size="12" text-anchor="middle" fill="#666666">40</text>
-<line x1="518" y1="92" x2="518" y2="758" stroke="#e7e7e7"/><text x="518" y="775" font-size="12" text-anchor="middle" fill="#666666">60</text>
-<line x1="616" y1="92" x2="616" y2="758" stroke="#e7e7e7"/><text x="616" y="775" font-size="12" text-anchor="middle" fill="#666666">80</text>
-<line x1="714" y1="92" x2="714" y2="758" stroke="#e7e7e7"/><text x="714" y="775" font-size="12" text-anchor="middle" fill="#666666">100</text>
+<line x1="224" y1="92" x2="224" y2="878" stroke="#e7e7e7"/><text x="224" y="895" font-size="12" text-anchor="middle" fill="#666666">0</text>
+<line x1="303" y1="92" x2="303" y2="878" stroke="#e7e7e7"/><text x="303" y="895" font-size="12" text-anchor="middle" fill="#666666">20</text>
+<line x1="382" y1="92" x2="382" y2="878" stroke="#e7e7e7"/><text x="382" y="895" font-size="12" text-anchor="middle" fill="#666666">40</text>
+<line x1="461" y1="92" x2="461" y2="878" stroke="#e7e7e7"/><text x="461" y="895" font-size="12" text-anchor="middle" fill="#666666">60</text>
+<line x1="540" y1="92" x2="540" y2="878" stroke="#e7e7e7"/><text x="540" y="895" font-size="12" text-anchor="middle" fill="#666666">80</text>
+<line x1="619" y1="92" x2="619" y2="878" stroke="#e7e7e7"/><text x="619" y="895" font-size="12" text-anchor="middle" fill="#666666">100</text>
+<line x1="698" y1="92" x2="698" y2="878" stroke="#e7e7e7"/><text x="698" y="895" font-size="12" text-anchor="middle" fill="#666666">120</text>
 <text x="210" y="120" font-size="14" text-anchor="end" fill="#191919">Qwen3.5 4B</text>
 <text x="210" y="136" font-size="12" text-anchor="end" fill="#666666">3.2 GiB</text>
-<path d="M224 103 h300.78 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-300.78z" fill="#ee6c1e"/>
-<text x="535.78" y="116.5" font-size="13" fill="#191919"><tspan font-weight="400">62.2</tspan><tspan dx="8" fill="#666666">llama.cpp</tspan></text>
-<path d="M224 123 h400.25 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-400.25z" fill="#76b900"/>
-<text x="635.25" y="136.5" font-size="13" fill="#191919"><tspan font-weight="700">82.5</tspan><tspan dx="8" fill="#666666">Second.Wind</tspan></text>
+<path d="M224 103 h300.545 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-300.545z" fill="#ee6c1e"/>
+<text x="535.545" y="116.5" font-size="13" fill="#191919"><tspan font-weight="400">77.1</tspan><tspan dx="7" font-size="12" fill="#666666">Linux</tspan></text>
+<path d="M224 123 h378.755 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-378.755z" fill="#76b900"/>
+<text x="613.755" y="136.5" font-size="13" fill="#191919"><tspan font-weight="700">96.9</tspan><tspan dx="7" font-size="12" fill="#666666">Linux</tspan></text>
 <text x="210" y="180" font-size="14" text-anchor="end" fill="#191919">Gemma 4 12B, Q4_K_M</text>
 <text x="210" y="196" font-size="12" text-anchor="end" fill="#666666">6.9 GiB</text>
-<path d="M224 163 h142.51 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-142.51z" fill="#ee6c1e"/>
-<text x="377.51" y="176.5" font-size="13" fill="#191919"><tspan font-weight="400">29.9</tspan></text>
-<path d="M224 183 h206.7 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-206.7z" fill="#76b900"/>
-<text x="441.7" y="196.5" font-size="13" fill="#191919"><tspan font-weight="700">43.0</tspan></text>
-<text x="210" y="240" font-size="14" text-anchor="end" fill="#191919">Gemma 4 12B, Q6_K</text>
-<text x="210" y="256" font-size="12" text-anchor="end" fill="#666666">9.1 GiB</text>
-<path d="M224 223 h120.46 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-120.46z" fill="#ee6c1e"/>
-<text x="355.46" y="236.5" font-size="13" fill="#191919"><tspan font-weight="400">25.4</tspan></text>
-<path d="M224 243 h195.43 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-195.43z" fill="#76b900"/>
-<text x="430.43" y="256.5" font-size="13" fill="#191919"><tspan font-weight="700">40.7</tspan></text>
-<text x="210" y="300" font-size="14" text-anchor="end" fill="#191919">Hermes 4 14B</text>
-<text x="210" y="316" font-size="12" text-anchor="end" fill="#666666">11.3 GiB</text>
-<path d="M224 283 h98.9 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-98.9z" fill="#ee6c1e"/>
-<text x="333.9" y="296.5" font-size="13" fill="#191919"><tspan font-weight="400">21.0</tspan></text>
-<path d="M224 303 h213.07 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-213.07z" fill="#76b900"/>
-<text x="448.07" y="316.5" font-size="13" fill="#191919"><tspan font-weight="700">44.3</tspan></text>
-<text x="210" y="360" font-size="14" text-anchor="end" fill="#191919">GPT-OSS 20B</text>
+<path d="M224 163 h114.105 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-114.105z" fill="#ee6c1e"/>
+<text x="349.105" y="176.5" font-size="13" fill="#191919"><tspan font-weight="400">29.9</tspan><tspan dx="7" font-size="12" fill="#666666">WSL2</tspan></text>
+<path d="M224 183 h165.85 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-165.85z" fill="#76b900"/>
+<text x="400.85" y="196.5" font-size="13" fill="#191919"><tspan font-weight="700">43.0</tspan><tspan dx="7" font-size="12" fill="#666666">WSL2</tspan></text>
+<text x="210" y="240" font-size="14" text-anchor="end" fill="#191919">Mellum2.1 12B-A2.5B ‡</text>
+<text x="210" y="256" font-size="12" text-anchor="end" fill="#666666">7.5 GiB</text>
+<path d="M224 223 h442.35 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-442.35z" fill="#ee6c1e"/>
+<text x="677.35" y="236.5" font-size="13" fill="#191919"><tspan font-weight="400">113.0</tspan><tspan dx="7" font-size="12" fill="#666666">Linux</tspan></text>
+<path d="M224 243 h444.72 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-444.72z" fill="#76b900"/>
+<text x="679.72" y="256.5" font-size="13" fill="#191919"><tspan font-weight="700">113.6</tspan><tspan dx="7" font-size="12" fill="#666666">WSL2</tspan></text>
+<text x="210" y="300" font-size="14" text-anchor="end" fill="#191919">Gemma 4 12B, Q6_K</text>
+<text x="210" y="316" font-size="12" text-anchor="end" fill="#666666">9.1 GiB</text>
+<path d="M224 283 h136.225 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-136.225z" fill="#ee6c1e"/>
+<text x="371.225" y="296.5" font-size="13" fill="#191919"><tspan font-weight="400">35.5</tspan><tspan dx="7" font-size="12" fill="#666666">Linux</tspan></text>
+<path d="M224 303 h176.12 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-176.12z" fill="#76b900"/>
+<text x="411.12" y="316.5" font-size="13" fill="#191919"><tspan font-weight="700">45.6</tspan><tspan dx="7" font-size="12" fill="#666666">Linux</tspan></text>
+<text x="210" y="360" font-size="14" text-anchor="end" fill="#191919">Hermes 4 14B</text>
 <text x="210" y="376" font-size="12" text-anchor="end" fill="#666666">11.3 GiB</text>
-<path d="M224 343 h328.71 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-328.71z" fill="#ee6c1e"/>
-<text x="563.71" y="356.5" font-size="13" fill="#191919"><tspan font-weight="400">67.9</tspan></text>
-<path d="M224 363 h521.28 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-521.28z" fill="#76b900"/>
-<text x="756.28" y="376.5" font-size="13" fill="#191919"><tspan font-weight="700">107.2</tspan></text>
-<text x="210" y="420" font-size="14" text-anchor="end" fill="#191919">Relic-Y2K 20B</text>
-<text x="210" y="436" font-size="12" text-anchor="end" fill="#666666">13.9 GiB</text>
-<path d="M224 403 h81.26 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-81.26z" fill="#ee6c1e"/>
-<text x="316.26" y="416.5" font-size="13" fill="#191919"><tspan font-weight="400">17.4</tspan></text>
-<path d="M224 423 h153.78 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-153.78z" fill="#76b900"/>
-<text x="388.78" y="436.5" font-size="13" fill="#191919"><tspan font-weight="700">32.2</tspan></text>
-<text x="210" y="480" font-size="14" text-anchor="end" fill="#191919">Muse-Glim 1.5 30B</text>
-<text x="210" y="496" font-size="12" text-anchor="end" fill="#666666">15.8 GiB</text>
-<path d="M224 463 h67.54 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-67.54z" fill="#ee6c1e"/>
-<text x="302.54" y="476.5" font-size="13" fill="#191919"><tspan font-weight="400">14.6</tspan></text>
-<path d="M224 483 h151.82 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-151.82z" fill="#76b900"/>
-<text x="386.82" y="496.5" font-size="13" fill="#191919"><tspan font-weight="700">31.8</tspan></text>
-<text x="210" y="540" font-size="14" text-anchor="end" fill="#191919">Nemotron 3 Nano 30B †</text>
-<text x="210" y="556" font-size="12" text-anchor="end" fill="#666666">17.0 GiB</text>
-<path d="M224 523 h325.77 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-325.77z" fill="#ee6c1e"/>
-<text x="560.77" y="536.5" font-size="13" fill="#191919"><tspan font-weight="400">67.3</tspan></text>
-<path d="M224 543 h482.57 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-482.57z" fill="#76b900"/>
-<text x="717.57" y="556.5" font-size="13" fill="#191919"><tspan font-weight="700">99.3</tspan></text>
-<text x="210" y="600" font-size="14" text-anchor="end" fill="#191919">Devstral Small 2 24B</text>
-<text x="210" y="616" font-size="12" text-anchor="end" fill="#666666">18.0 GiB</text>
-<path d="M224 583 h63.13 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-63.13z" fill="#ee6c1e"/>
-<text x="298.13" y="596.5" font-size="13" fill="#191919"><tspan font-weight="400">13.7</tspan></text>
-<path d="M224 603 h129.28 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-129.28z" fill="#76b900"/>
-<text x="364.28" y="616.5" font-size="13" fill="#191919"><tspan font-weight="700">27.2</tspan></text>
-<text x="210" y="660" font-size="14" text-anchor="end" fill="#191919">Qwen3.6 35B-A3B</text>
-<text x="210" y="676" font-size="12" text-anchor="end" fill="#666666">19.0 GiB</text>
-<path d="M224 643 h185.63 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-185.63z" fill="#ee6c1e"/>
-<text x="420.63" y="656.5" font-size="13" fill="#191919"><tspan font-weight="400">38.7</tspan></text>
-<path d="M224 663 h264.03 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-264.03z" fill="#76b900"/>
-<text x="499.03" y="676.5" font-size="13" fill="#191919"><tspan font-weight="700">54.7</tspan></text>
-<text x="210" y="720" font-size="14" text-anchor="end" fill="#191919">Qwen4 35B-A3B</text>
-<text x="210" y="736" font-size="12" text-anchor="end" fill="#666666">39.5 GiB</text>
-<path d="M224 703 h76.85 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-76.85z" fill="#ee6c1e"/>
-<text x="311.85" y="716.5" font-size="13" fill="#191919"><tspan font-weight="400">16.5</tspan></text>
-<path d="M224 723 h173.87 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-173.87z" fill="#76b900"/>
-<text x="408.87" y="736.5" font-size="13" fill="#191919"><tspan font-weight="700">36.3</tspan></text>
-<text x="840" y="74" font-size="12" text-anchor="end" fill="#666666">† with an open pull request by others, see below</text>
-<line x1="224" y1="92" x2="224" y2="758" stroke="#c2c2c2"/>
+<path d="M224 343 h137.015 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-137.015z" fill="#ee6c1e"/>
+<text x="372.015" y="356.5" font-size="13" fill="#191919"><tspan font-weight="400">35.7</tspan><tspan dx="7" font-size="12" fill="#666666">Linux</tspan></text>
+<path d="M224 363 h174.145 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-174.145z" fill="#76b900"/>
+<text x="409.145" y="376.5" font-size="13" fill="#191919"><tspan font-weight="700">45.1</tspan><tspan dx="7" font-size="12" fill="#666666">Linux</tspan></text>
+<text x="210" y="420" font-size="14" text-anchor="end" fill="#191919">GPT-OSS 20B</text>
+<text x="210" y="436" font-size="12" text-anchor="end" fill="#666666">11.3 GiB</text>
+<path d="M224 403 h406.405 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-406.405z" fill="#ee6c1e"/>
+<text x="641.405" y="416.5" font-size="13" fill="#191919"><tspan font-weight="400">103.9</tspan><tspan dx="7" font-size="12" fill="#666666">Linux</tspan></text>
+<path d="M224 423 h507.92 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-507.92z" fill="#76b900"/>
+<text x="742.92" y="436.5" font-size="13" fill="#191919"><tspan font-weight="700">129.6</tspan><tspan dx="7" font-size="12" fill="#666666">Linux</tspan></text>
+<text x="210" y="480" font-size="14" text-anchor="end" fill="#191919">Relic-Y2K 20B</text>
+<text x="210" y="496" font-size="12" text-anchor="end" fill="#666666">13.9 GiB</text>
+<path d="M224 463 h110.55 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-110.55z" fill="#ee6c1e"/>
+<text x="345.55" y="476.5" font-size="13" fill="#191919"><tspan font-weight="400">29.0</tspan><tspan dx="7" font-size="12" fill="#666666">Linux</tspan></text>
+<path d="M224 483 h125.165 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-125.165z" fill="#76b900"/>
+<text x="360.165" y="496.5" font-size="13" fill="#191919"><tspan font-weight="700">32.7</tspan><tspan dx="7" font-size="12" fill="#666666">Linux</tspan></text>
+<text x="210" y="540" font-size="14" text-anchor="end" fill="#191919">Muse-Glim 1.5 30B</text>
+<text x="210" y="556" font-size="12" text-anchor="end" fill="#666666">15.8 GiB</text>
+<path d="M224 523 h95.935 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-95.935z" fill="#ee6c1e"/>
+<text x="330.935" y="536.5" font-size="13" fill="#191919"><tspan font-weight="400">25.3</tspan><tspan dx="7" font-size="12" fill="#666666">Linux</tspan></text>
+<path d="M224 543 h121.61 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-121.61z" fill="#76b900"/>
+<text x="356.61" y="556.5" font-size="13" fill="#191919"><tspan font-weight="700">31.8</tspan><tspan dx="7" font-size="12" fill="#666666">WSL2</tspan></text>
+<text x="210" y="600" font-size="14" text-anchor="end" fill="#191919">AREX-2 27B</text>
+<text x="210" y="616" font-size="12" text-anchor="end" fill="#666666">16.0 GiB</text>
+<path d="M224 583 h86.455 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-86.455z" fill="#ee6c1e"/>
+<text x="321.455" y="596.5" font-size="13" fill="#191919"><tspan font-weight="400">22.9</tspan><tspan dx="7" font-size="12" fill="#666666">Linux</tspan></text>
+<path d="M224 603 h114.5 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-114.5z" fill="#76b900"/>
+<text x="349.5" y="616.5" font-size="13" fill="#191919"><tspan font-weight="700">30.0</tspan><tspan dx="7" font-size="12" fill="#666666">WSL2</tspan></text>
+<text x="210" y="660" font-size="14" text-anchor="end" fill="#191919">Nemotron 3 Nano 30B †</text>
+<text x="210" y="676" font-size="12" text-anchor="end" fill="#666666">17.0 GiB</text>
+<path d="M224 643 h393.765 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-393.765z" fill="#ee6c1e"/>
+<text x="628.765" y="656.5" font-size="13" fill="#191919"><tspan font-weight="400">100.7</tspan><tspan dx="7" font-size="12" fill="#666666">Linux</tspan></text>
+<path d="M224 663 h513.845 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-513.845z" fill="#76b900"/>
+<text x="748.845" y="676.5" font-size="13" fill="#191919"><tspan font-weight="700">131.1</tspan><tspan dx="7" font-size="12" fill="#666666">Linux</tspan></text>
+<text x="210" y="720" font-size="14" text-anchor="end" fill="#191919">Devstral Small 2 24B</text>
+<text x="210" y="736" font-size="12" text-anchor="end" fill="#666666">18.0 GiB</text>
+<path d="M224 703 h82.9 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-82.9z" fill="#ee6c1e"/>
+<text x="317.9" y="716.5" font-size="13" fill="#191919"><tspan font-weight="400">22.0</tspan><tspan dx="7" font-size="12" fill="#666666">Linux</tspan></text>
+<path d="M224 723 h103.44 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-103.44z" fill="#76b900"/>
+<text x="338.44" y="736.5" font-size="13" fill="#191919"><tspan font-weight="700">27.2</tspan><tspan dx="7" font-size="12" fill="#666666">WSL2</tspan></text>
+<text x="210" y="780" font-size="14" text-anchor="end" fill="#191919">Qwen3.6 35B-A3B</text>
+<text x="210" y="796" font-size="12" text-anchor="end" fill="#666666">19.0 GiB</text>
+<path d="M224 763 h148.865 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-148.865z" fill="#ee6c1e"/>
+<text x="383.865" y="776.5" font-size="13" fill="#191919"><tspan font-weight="400">38.7</tspan><tspan dx="7" font-size="12" fill="#666666">WSL2</tspan></text>
+<path d="M224 783 h212.065 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-212.065z" fill="#76b900"/>
+<text x="447.065" y="796.5" font-size="13" fill="#191919"><tspan font-weight="700">54.7</tspan><tspan dx="7" font-size="12" fill="#666666">WSL2</tspan></text>
+<text x="210" y="840" font-size="14" text-anchor="end" fill="#191919">Qwen4 35B-A3B</text>
+<text x="210" y="856" font-size="12" text-anchor="end" fill="#666666">39.5 GiB</text>
+<path d="M224 823 h61.175 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-61.175z" fill="#ee6c1e"/>
+<text x="296.175" y="836.5" font-size="13" fill="#191919"><tspan font-weight="400">16.5</tspan><tspan dx="7" font-size="12" fill="#666666">WSL2</tspan></text>
+<path d="M224 843 h139.385 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-139.385z" fill="#76b900"/>
+<text x="374.385" y="856.5" font-size="13" fill="#191919"><tspan font-weight="700">36.3</tspan><tspan dx="7" font-size="12" fill="#666666">WSL2</tspan></text>
+<text x="840" y="74" font-size="12" text-anchor="end" fill="#666666">† with an open pull request by others &#160; ‡ on one card</text>
+<line x1="224" y1="92" x2="224" y2="878" stroke="#c2c2c2"/>
 </g>
 </svg>

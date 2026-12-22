@@ -19,42 +19,46 @@
 
 ---
 
-[llama.cpp](https://github.com/ggml-org/llama.cpp) can already split a model over two GTX 1080 Ti. Under Windows with WSL2, a single chat just doesn't get any faster from it. These patches change that, and the answers stay the same. On native Linux llama.cpp already gets part of the way by itself, and the patches [add another 13 to 28 %](#on-native-linux). Second.Wind improves these results further, by one order of magnitude, as demonstrated below.
+[llama.cpp](https://github.com/ggml-org/llama.cpp) can already split a model over two GTX 1080 Ti. Under Windows with WSL2, a single chat just doesn't get any faster from it. These patches change that, and the answers stay the same. On native Linux llama.cpp already gets part of the way by itself, and the patches [add another 13 to 30 %](#on-native-linux). Under Windows with WSL2, Second.Wind writes 1.3 to 2.4 times as fast as llama.cpp in its fastest mode, and up to 8 times as fast in the same mode.
 
-**Under Windows with WSL2:**
+**For each bar the faster of the two systems, Windows with WSL2 or native Linux:**
 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="images/models-dark.svg">
-    <img src="images/models-light.svg" alt="Tokens per second while writing, under WSL2. Qwen3.5 4B, Q6_K: llama.cpp 62.2, Second.Wind 82.5; Gemma 4 12B, Q4_K_M: llama.cpp 29.9, Second.Wind 43.0; Gemma 4 12B, Q6_K: llama.cpp 25.4, Second.Wind 40.7; Hermes 4 14B, Q6_K: llama.cpp 21.0, Second.Wind 44.3; GPT-OSS 20B, MXFP4: llama.cpp 67.9, Second.Wind 107.2; Relic-Y2K 20B, Q4_K_M: llama.cpp 17.4, Second.Wind 32.2; Muse-Glim 1.5 30B, Q4_K_M: llama.cpp 14.6, Second.Wind 31.8; Nemotron 3 Nano 30B, Q4_0, with an open pull request: llama.cpp 67.3, Second.Wind 99.3; Devstral Small 2 24B, Q6_K: llama.cpp 13.7, Second.Wind 27.2; Qwen3.6 35B-A3B, Q4_K_S: llama.cpp 38.7, Second.Wind 54.7; Qwen4 35B-A3B, Q4_K_S: llama.cpp 16.5, Second.Wind 36.3." width="760">
+    <img src="images/models-light.svg" alt="Tokens per second while writing, for each bar the faster of WSL2 and native Linux. Qwen3.5 4B, Q6_K: llama.cpp 77.1 (Linux), Second.Wind 96.9 (Linux); Gemma 4 12B, Q4_K_M: llama.cpp 29.9 (WSL2), Second.Wind 43.0 (WSL2); Mellum2.1 12B-A2.5B, Q4_K_M, on one card: llama.cpp 113.0 (Linux), Second.Wind 113.6 (WSL2); Gemma 4 12B, Q6_K: llama.cpp 35.5 (Linux), Second.Wind 45.6 (Linux); Hermes 4 14B, Q6_K: llama.cpp 35.7 (Linux), Second.Wind 45.1 (Linux); GPT-OSS 20B, MXFP4: llama.cpp 103.9 (Linux), Second.Wind 129.6 (Linux); Relic-Y2K 20B, Q4_K_M: llama.cpp 29.0 (Linux), Second.Wind 32.7 (Linux); Muse-Glim 1.5 30B, Q4_K_M: llama.cpp 25.3 (Linux), Second.Wind 31.8 (WSL2); AREX-2 27B, Q4_K_M: llama.cpp 22.9 (Linux), Second.Wind 30.0 (WSL2); Nemotron 3 Nano 30B, Q4_0, with an open pull request: llama.cpp 100.7 (Linux), Second.Wind 131.1 (Linux); Devstral Small 2 24B, Q6_K: llama.cpp 22.0 (Linux), Second.Wind 27.2 (WSL2); Qwen3.6 35B-A3B, Q4_K_S: llama.cpp 38.7 (WSL2), Second.Wind 54.7 (WSL2); Qwen4 35B-A3B, Q4_K_S: llama.cpp 16.5 (WSL2), Second.Wind 36.3 (WSL2)." width="760">
   </picture>
 </p>
 
-| Writing, tokens per second | GiB | llama.cpp | Second.Wind | Second.Wind against llama.cpp |
-| --- | ---: | ---: | ---: | ---: |
-| [Qwen3.5 4B](https://huggingface.co/prithivMLmods/Q3.5-4B-OpusGLM-MAX-0731-ablated-GGUF/blob/main/Q3.5-4B-OpusGLM-MAX-0731-ablated.Q6_K.gguf), Q6_K | 3.2 | 62.2 | **82.5** | x 1.3 |
-| [Gemma 4 12B](https://huggingface.co/unsloth/gemma-4-12b-it-GGUF/blob/main/gemma-4-12b-it-Q4_K_M.gguf), Q4_K_M | 6.9 | 29.9 | **43.0** | x 1.4 |
-| [Gemma 4 12B](https://huggingface.co/unsloth/gemma-4-12b-it-GGUF/blob/main/gemma-4-12b-it-Q6_K.gguf), Q6_K | 9.1 | 25.4 | **40.7** | x 1.6 |
-| [Hermes 4 14B](https://huggingface.co/bartowski/NousResearch_Hermes-4-14B-GGUF/blob/main/NousResearch_Hermes-4-14B-Q6_K.gguf), Q6_K | 11.3 | 21.0 \* | **44.3** | x 2.1 |
-| [GPT-OSS 20B](https://huggingface.co/ggml-org/gpt-oss-20b-GGUF/blob/main/gpt-oss-20b-MXFP4.gguf), MXFP4 | 11.3 | 67.9 | **107.2** | x 1.6 |
-| [Relic-Y2K 20B](https://huggingface.co/ngxson/Relic-Y2K-20B-Chat-GGUF/blob/main/Relic-Y2K-20B-Chat-Q4_K_M.gguf), Q4_K_M | 13.9 | 17.4 \* | **32.2** | x 1.9 |
-| [Muse-Glim 1.5 30B](https://huggingface.co/AtomicChat/Muse-Glimmer-1.5-30B-Uncensored-GGUF/blob/main/Muse-Glimmer-1.5-30B-Uncensored-Q4_K_M.gguf), Q4_K_M | 15.8 | 14.6 \* | **31.8** | x 2.2 |
-| [Nemotron 3 Nano 30B](https://huggingface.co/unsloth/Nemotron-3-Nano-30B-A3B-GGUF/blob/main/Nemotron-3-Nano-30B-A3B-Q4_0.gguf), Q4_0 † | 17.0 | 67.3 | **99.3** | x 1.5 |
-| [Devstral Small 2 24B](https://huggingface.co/bartowski/mistralai_Devstral-Small-2-24B-Instruct-2512-GGUF/blob/main/mistralai_Devstral-Small-2-24B-Instruct-2512-Q6_K.gguf), Q6_K | 18.0 | 13.7 \* | **27.2** | x 2.0 |
-| [Qwen3.6 35B-A3B](https://huggingface.co/llmfan46/Qwen3.6-35B-A3B-uncensored-heretic-Native-MTP-Preserved-GGUF/blob/main/Qwen3.6-35B-A3B-uncensored-heretic-Native-MTP-Preserved-Q4_K_S.gguf), Q4_K_S | 19.0 | 38.7 | **54.7** | x 1.4 |
-| [Qwen4 35B-A3B](https://huggingface.co/huihui-ai/Huihui-Qwen4-35B-A3B-abliterated-GGUF/tree/main/unsloth/UD-Q6_K_XL), Q4_K_S | 39.5 | 16.5 | **36.3** | x 2.2 |
+| Writing, tokens per second | GiB | WSL2, llama.cpp | WSL2, Second.Wind | Linux, llama.cpp | Linux, Second.Wind |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| [Qwen3.5 4B](https://huggingface.co/prithivMLmods/Q3.5-4B-OpusGLM-MAX-0731-ablated-GGUF/blob/main/Q3.5-4B-OpusGLM-MAX-0731-ablated.Q6_K.gguf), Q6_K | 3.2 | 62.2 | **82.5** (x 1.3) | 77.1 | **96.9** (x 1.3) |
+| [Gemma 4 12B](https://huggingface.co/unsloth/gemma-4-12b-it-GGUF/blob/main/gemma-4-12b-it-Q4_K_M.gguf), Q4_K_M | 6.9 | 29.9 | **43.0** (x 1.4) | not tested | not tested |
+| [Mellum2.1 12B-A2.5B](https://huggingface.co/JetBrains/Mellum2.1-12B-A2.5B-Thinking-GGUF/blob/main/Mellum2.1-12B-A2.5B-Thinking-Q4_K_M.gguf), Q4_K_M ‡ | 7.5 | 47.4 | **113.6** (x 2.4) | 113.0 | **113.2** (x 1.0) |
+| [Gemma 4 12B](https://huggingface.co/unsloth/gemma-4-12b-it-GGUF/blob/main/gemma-4-12b-it-Q6_K.gguf), Q6_K | 9.1 | 25.4 | **40.7** (x 1.6) | 35.5 | **45.6** (x 1.3) |
+| [Hermes 4 14B](https://huggingface.co/bartowski/NousResearch_Hermes-4-14B-GGUF/blob/main/NousResearch_Hermes-4-14B-Q6_K.gguf), Q6_K | 11.3 | 21.0 \* | **44.3** (x 2.1) | 35.7 | **45.1** (x 1.3) |
+| [GPT-OSS 20B](https://huggingface.co/ggml-org/gpt-oss-20b-GGUF/blob/main/gpt-oss-20b-MXFP4.gguf), MXFP4 | 11.3 | 67.9 | **107.2** (x 1.6) | 103.9 | **129.6** (x 1.2) |
+| [Relic-Y2K 20B](https://huggingface.co/ngxson/Relic-Y2K-20B-Chat-GGUF/blob/main/Relic-Y2K-20B-Chat-Q4_K_M.gguf), Q4_K_M | 13.9 | 17.4 \* | **32.2** (x 1.9) | 29.0 | **32.7** (x 1.1) |
+| [Muse-Glim 1.5 30B](https://huggingface.co/AtomicChat/Muse-Glimmer-1.5-30B-Uncensored-GGUF/blob/main/Muse-Glimmer-1.5-30B-Uncensored-Q4_K_M.gguf), Q4_K_M | 15.8 | 14.6 \* | **31.8** (x 2.2) | 25.3 | **30.5** (x 1.2) |
+| [AREX-2 27B](https://huggingface.co/bartowski/BAAI_AREX-2-GGUF/blob/main/BAAI_AREX-2-Q4_K_M.gguf), Q4_K_M | 16.0 | 14.1 \* | **30.0** (x 2.1) | 22.9 | **28.8** (x 1.3) |
+| [Nemotron 3 Nano 30B](https://huggingface.co/unsloth/Nemotron-3-Nano-30B-A3B-GGUF/blob/main/Nemotron-3-Nano-30B-A3B-Q4_0.gguf), Q4_0 † | 17.0 | 67.3 | **99.3** (x 1.5) | 100.7 | **131.1** (x 1.3) |
+| [Devstral Small 2 24B](https://huggingface.co/bartowski/mistralai_Devstral-Small-2-24B-Instruct-2512-GGUF/blob/main/mistralai_Devstral-Small-2-24B-Instruct-2512-Q6_K.gguf), Q6_K | 18.0 | 13.7 \* | **27.2** (x 2.0) | 22.0 | **26.8** (x 1.2) |
+| [Qwen3.6 35B-A3B](https://huggingface.co/llmfan46/Qwen3.6-35B-A3B-uncensored-heretic-Native-MTP-Preserved-GGUF/blob/main/Qwen3.6-35B-A3B-uncensored-heretic-Native-MTP-Preserved-Q4_K_S.gguf), Q4_K_S | 19.0 | 38.7 | **54.7** (x 1.4) | not tested | not tested |
+| [Qwen4 35B-A3B](https://huggingface.co/huihui-ai/Huihui-Qwen4-35B-A3B-abliterated-GGUF/tree/main/unsloth/UD-Q6_K_XL), Q4_K_S | 39.5 | 16.5 | **36.3** (x 2.2) | not tested | not tested |
 
-**† Nemotron 3 Nano works on both cards thanks to other people.** llama.cpp refuses to share its Mamba-2 layers between two cards. The open pull request [#32220](https://github.com/ggml-org/llama.cpp/pull/32220) by MrNicolass and cwozny adds that, and it is included in the 99.3. Without our patches it writes 14.0 tokens per second on this PC. [The three steps side by side](docs/results.md#a-model-with-mamba-2-layers).
+**† Nemotron 3 Nano works on both cards thanks to other people.** llama.cpp refuses to share its Mamba-2 layers between two cards. The open pull request [#32220](https://github.com/ggml-org/llama.cpp/pull/32220) by MrNicolass and cwozny adds that, and it is included in every number here except the 67.3. With both cards on every layer, but without our patches, it writes 14.0 tokens per second under WSL2 and 100.7 on native Linux. [The three steps side by side](docs/results.md#a-model-with-mamba-2-layers).
+
+**‡ Mellum2.1 runs on one card here, with patch 2 alone.** llama.cpp doesn't let two cards share every layer of it, and half the layers on each was no faster. Under WSL2 the patch wins back what WSL2 costs. On native Linux plain llama.cpp is just as fast without it. [Both systems side by side](docs/results.md#a-coding-model-on-one-card).
 
 **The names link to the files.** Four of them are community versions with the refusals removed: Qwen3.5, Muse-Glim, Qwen3.6 and Qwen4. The Q4_K_M Gemma and the Qwen4 we converted ourselves from a 6-bit version, so the tested files can't be downloaded. Those links go to Unsloth's ready-made Q4_K_M, which is not quite the same, and to the 6-bit Qwen4 we started from. [Exact files and fingerprints](docs/results.md#the-files).
 
-**[GPT-OSS](docs/results.md#gpt-oss-20b), [Nemotron](docs/results.md#a-model-with-mamba-2-layers), [Muse-Glim](docs/results.md#a-30b-model-and-very-long-chats), [Devstral](docs/results.md#a-model-that-fills-both-cards) and [Qwen3.6](docs/results.md#a-35b-model-with-experts) are new,** added on 21 December. With 122,000 tokens in the chat, Muse-Glim still wrote 25.6 tokens per second and found a fact hidden near the start. Qwen3.6 answered a longer real request with 66.3 tokens per second, against 40.5 with llama.cpp.
+**[AREX-2](docs/results.md#a-27b-model-with-linear-attention) and [Mellum2.1](docs/results.md#a-coding-model-on-one-card) are new,** added on 22 December together with most of the Linux numbers. [GPT-OSS](docs/results.md#gpt-oss-20b), [Nemotron](docs/results.md#a-model-with-mamba-2-layers), [Muse-Glim](docs/results.md#a-30b-model-and-very-long-chats), [Devstral](docs/results.md#a-model-that-fills-both-cards) and [Qwen3.6](docs/results.md#a-35b-model-with-experts) came a day earlier. With 122,000 tokens in the chat, Muse-Glim still wrote 25.6 tokens per second and found a fact hidden near the start. Qwen3.6 answered a longer real request with 66.3 tokens per second, against 40.5 with llama.cpp.
 
 Both run in their fastest mode for that model: on one card, with half the layers on each, or with both cards on every layer. Mostly, the bigger the model, the more the second card helps. Qwen3.6 gains less, because only a part of it works on each word.
 
-Speeds vary from run to run. **We kept the lower values:** for Second.Wind this is the lowest of four runs on the same evening. Gemma Q4_K_M, for example, is listed with 43.0 and also reached 48.1. llama.cpp is from one clean run right after that, with less than 3 % between its repetitions for most models. Muse-Glim and Devstral are from one clean run each, Qwen3.6 is the lowest of five, GPT-OSS the lowest of four and Nemotron the lowest of three, all five with the cards' memory 2 % faster than for the others. We ran GPT-OSS and Nemotron again the next night, in turns with llama.cpp: x 1.6 twice for GPT-OSS, x 1.4 and x 1.5 for Nemotron.
+Speeds vary from run to run. **Under WSL2 we kept the lower values:** for Second.Wind this is the lowest of four runs on the same evening. Gemma Q4_K_M, for example, is listed with 43.0 and also reached 48.1. llama.cpp is from one clean run right after that, with less than 3 % between its repetitions for most models. Muse-Glim and Devstral are from one clean run each, Qwen3.6 is the lowest of five, GPT-OSS the lowest of four and Nemotron the lowest of three, all five with the cards' memory 2 % faster than for the others. We ran GPT-OSS and Nemotron again the next night, in turns with llama.cpp: x 1.6 twice for GPT-OSS, x 1.4 and x 1.5 for Nemotron. AREX-2 and Mellum2.1 are the middle of six runs, in turns, for both programs. So are the Linux numbers of Qwen3.5, Mellum2.1, GPT-OSS, AREX-2 and Nemotron. The other five on Linux are one run each.
 
-**SLI was switched on in the driver for all of this, and that matters when both cards work on every layer.** With it off, the three models we tried wrote 12 to 18 % slower. We don't know why yet. [On and off, side by side](docs/results.md#sli-on-or-off).
+**SLI was switched on in the Windows driver for all the WSL2 numbers, and that matters when both cards work on every layer.** With it off, the three models we tried wrote 12 to 18 % slower. We don't know why yet. [On and off, side by side](docs/results.md#sli-on-or-off).
 
 <details>
 <summary><b>What exactly was compared</b></summary>
@@ -84,35 +88,37 @@ With an MTP helper file, or with several chats at once. These are real chats wit
 
 ## On native Linux
 
-The same PC and the same files, started with Zorin OS instead of Windows, and without the overclock. Tokens per second while writing:
+The same PC and the same files, started with Zorin OS instead of Windows. Here is what each step brings when both cards work on every layer. Tokens per second while writing, the middle of six runs, in turns:
 
-| | llama.cpp, one card | llama.cpp, two cards | Second.Wind, two cards | Second.Wind against the best of llama.cpp |
-| --- | ---: | ---: | ---: | ---: |
-| Qwen3.5 4B, Q6_K | 67.8 | 79.7 | **99.5** | + 25 % |
-| Gemma 4 12B, Q6_K | 25.4 | 35.5 | **45.6** | + 28 % |
-| Hermes 4 14B, Q6_K | does not fit | 35.7 | **45.1** | + 26 % |
-| Relic-Y2K 20B, Q4_K_M | does not fit | 29.0 | **32.7** | + 13 % |
+| | llama.cpp | with patch 2 | with NCCL | with patch 1 | with patches 1 and 2 | all patches |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Nemotron 3 Nano 30B, Q4_0 † | 100.7 | 105.9 | 107.7 | 117.9 | 131.1 | **131.1** |
+| GPT-OSS 20B, MXFP4 | 103.9 | 104.8 | 116.1 | 124.5 | 128.1 | **129.6** |
+| AREX-2 27B, Q4_K_M | 22.9 | 22.6 | 24.5 | 25.1 | 25.1 | **28.8** |
+| Qwen3.5 4B, Q6_K | 77.1 | 74.2 | 86.5 | 89.9 | 90.1 | **96.9** |
 
-- **Plain llama.cpp is far better here than under WSL2,** if you start it with `-sm tensor`: 35.5 instead of 7.5 for Gemma. Starting one job on a card costs the processor about 1.6 microseconds here, and about 14 under WSL2.
-- **Patches 1 and 3 bring almost all of the gain,** about 14 and 13 % for Gemma. Patch 2 made no difference for it, and we have not tried it with other models here. hschougaard measured 25 % more from CUDA graphs on native Linux, with a model with experts on a P102-100 ([#27721](https://github.com/ggml-org/llama.cpp/pull/27721)).
+- **Plain llama.cpp is far better here than under WSL2,** if you start it with `-sm tensor`: 100.7 instead of 14.0 for Nemotron, 35.5 instead of 7.5 for Gemma. Starting one job on a card costs the processor about 1.6 microseconds here, and about 14 under WSL2.
+- **llama.cpp built with NVIDIA's NCCL library comes closer.** All patches together are 12 to 22 % ahead of it with these four models, and 25 to 30 % ahead of llama.cpp without it. The table at the top has llama.cpp without it.
+- **Patch 1 helped all five models we tried it with here,** Gemma included, by 10 to 20 %. Patches 3 and 5 add another 8 to 15 % for the three of them in the Q4_K and Q6_K formats.
+- **Patch 2 depends on the model.** On top of patch 1 it adds 11 % for Nemotron and 3 % for GPT-OSS, and nothing we could measure for AREX-2, Qwen3.5 and Gemma, or for Mellum2.1 on one card. By itself it made Qwen3.5 4 % slower. hschougaard measured 25 % more from CUDA graphs on native Linux, with another model with experts on a P102-100 ([#27721](https://github.com/ggml-org/llama.cpp/pull/27721)). None of ours gained that much.
 - **Vulkan** was a little faster than plain CUDA and slower than Second.Wind: 37.1 against 45.6 for Gemma on two cards.
-- One run of 3 repetitions each. The other models were not tested here. [All the numbers](docs/results.md#native-linux).
+- Not tested here: Qwen3.6, Qwen4 and the Q4_K_M Gemma. [All the numbers](docs/results.md#native-linux).
 
 ## The patches
 
 | | What it does | Switch |
 | --- | --- | --- |
 | **[1. Faster adding up](patches/1-allreduce-on-pascal.patch)** | When both cards work on every layer, they have to add up their halves about a hundred times per token. llama.cpp has a fast way to do that, but not for GTX 10 cards, because its waiting loop uses an instruction they don't have. This one waits in a plain loop instead. | on by itself with `-sm tensor` |
-| **[2. Fewer starts](patches/2-cuda-graphs-on-pascal.patch)** | One token takes about 2,650 small jobs on two cards, started one by one. CUDA graphs record them and start them in piles. llama.cpp has this too, but not for GTX 10 cards. A big step under WSL2. On [native Linux](#on-native-linux) it depends on the model. | `GGML_CUDA_GRAPHS_PASCAL=1` |
+| **[2. Fewer starts](patches/2-cuda-graphs-on-pascal.patch)** | One token takes about 2,650 small jobs on two cards, started one by one. CUDA graphs record them and start them in piles. llama.cpp has this too, but not for GTX 10 cards. A big step under WSL2. On [native Linux](#on-native-linux) it added 11 % for one model, 3 % for another, and nothing we could measure for four more. | `GGML_CUDA_GRAPHS_PASCAL=1` |
 | **[3. Bigger bites](patches/3-faster-q4k-and-q6k-on-gtx10.patch)** | A new version of the main calculation for models in the Q4_K and Q6_K formats. Eight rows share one copy of the input, and the model is read in bigger pieces. Helps plain chat only. | `GGML_CUDA_STAGED_MATVEC=1` |
 | **[4. No more crash](patches/4-helper-file-crash.patch)** | Two cards sharing every layer, plus an MTP helper file: stock llama.cpp stops on the second chat. This fixes it and keeps the speed. [Others found the cause first](docs/what-we-learned.md#a-crash-in-stock-llamacpp). | always on |
 | **[5. Convert it once](patches/5-convert-the-input-once.patch)** | Before each big calculation, its input is converted to a compact format. Several calculations in a row often read the same input. On one card llama.cpp already converts it only once, but that step is [skipped when two cards share every layer](docs/what-we-learned.md#the-same-input-converted-again-and-again). This one remembers the last input. | on by itself, `GGML_CUDA_SRC1_REUSE=0` turns it off |
 
-**The simplest version is patch 2 alone.** With half the layers on each card (`-sm layer`) under WSL2, it took Nemotron from 64 to 95 tokens per second and GPT-OSS from 67 to 87. Both cards on every layer with patches 1 and 2 gave 97 and 106, and read about 55 % faster. With SLI off, the simple version wrote about as fast or faster. [Side by side](docs/results.md#patch-2-alone-and-nccl).
+**The simplest version is patch 2 alone.** With half the layers on each card (`-sm layer`) under WSL2, it took Nemotron from 64 to 95 tokens per second and GPT-OSS from 67 to 87. Both cards on every layer with patches 1 and 2 gave 97 and 106, and read about 55 % faster. With SLI off, the simple version wrote about as fast or faster. On native Linux it made no difference with any of the five models we tried. [Side by side](docs/results.md#patch-2-alone-and-nccl).
 
 When both cards work on every layer under WSL2, patches 1 and 2 need each other. With Gemma, two cards write 8 tokens per second without them, 18 with only the first, 12 with only the second, and 37 with both. Patch 3 makes it 40. Patch 5 helps small models most: the 4B model went from 67 to 83, the others gained a few percent or nothing.
 
-Instead of patch 1, llama.cpp can also add up with NVIDIA's NCCL library, if you build it in. That was [about as fast here](docs/results.md#patch-2-alone-and-nccl), with the same answers.
+Instead of patch 1, llama.cpp can also add up with NVIDIA's NCCL library, if you build it in. Under WSL2 that was [about as fast](docs/results.md#patch-2-alone-and-nccl). On native Linux patch 1 was 2 to 9 % faster. The answers are the same either way.
 
 **Using Unsloth's engine?** The patches fit there too, as [one file](patches/unsloth). With them it is about as fast as Second.Wind, and still a little faster on the small 4B model. The [results](docs/results.md#what-patch-5-brings) have the details.
 
@@ -170,7 +176,8 @@ Yes, as far as we could test it. With patches 2, 3 and 5 the most likely next to
 - **The new calculation on its own:** identical to the last bit, for 118 matrix shapes in each of the two formats.
 - **Text:** three questions in four modes gave the same text with and without patches 2 and 3, and on two cards also with and without patch 5.
 - **llama.cpp's own tests:** `test-backend-allreduce` 162 of 162. `test-llama-archs` with everything on: 1,674 cases passed, none failed, 714 skipped. `test-backend-ops` for matrix multiplication with the new calculation on: 3,055 of 3,055, including cases with the sizes of real models that patch 3 adds.
-- **On native Linux too:** Gemma 4 12B on one and two cards, 0.000000 and the same most likely token in 100 %. The crash with the helper file shows up there in plain llama.cpp as well, and patch 4 fixes it.
+- **AREX-2 and Mellum2.1:** 0.000000 to 0.000001 for AREX-2 on two cards, and the same most likely token in 100 %. For Mellum2.1 on one card, the file with the results for every word is the same byte for byte, with and without patch 2.
+- **On native Linux too:** Gemma 4 12B on one and two cards, and Nemotron, GPT-OSS and AREX-2 on two: 0.000000 to 0.000001 either way, and the same most likely token in 100 %. The crash with the helper file shows up there in plain llama.cpp as well, and patch 4 fixes it.
 - **Thirteen minutes of four chats at once** with all five patches: 492 chats, no errors, no broken answers. Before that, nine minutes with patches 1 and 2: 348 chats, no errors.
 
 Splitting a model over two cards adds up numbers in a different order than one card does. So one card and two cards can word an answer differently, and so can the MTP helper file. With several chats at once, the same question can also come back worded differently from one time to the next. All of this happens without the patches too, and the last one even on one card. By default llama.cpp also shortens big sums to 16 bits when it sends them between the cards. `GGML_CUDA_AR_BF16_THRESHOLD=0` turns that off, and the comparisons above were made that way, except for Muse-Glim and Qwen3.6, which ran with the default on both sides. The speeds are measured with the default.
@@ -186,7 +193,7 @@ Splitting a model over two cards adds up numbers in a different order than one c
 
 ## Standing on other people's shoulders
 
-[**Kmic-68/llama.cpp**](https://github.com/Kmic-68/llama.cpp/tree/p100-optimizations) did this kind of work first, for two Tesla P100 on native Linux, and documented it very well. It tried the same ideas as patches 1 and 2, where neither helped plain writing. On native Linux, patch 2 made no difference for us either, with the one model we tried. The idea behind patch 3 comes from there. The code here is new, for a different chip.
+[**Kmic-68/llama.cpp**](https://github.com/Kmic-68/llama.cpp/tree/p100-optimizations) did this kind of work first, for two Tesla P100 on native Linux, and documented it very well. It tried the same ideas as patches 1 and 2, where neither helped plain writing. On native Linux patch 2 made little or no difference for us either, apart from 11 % with Nemotron. The idea behind patch 3 comes from there. The code here is new, for a different chip.
 
 **Others were earlier with patches 1, 2 and 5.** ArtyomITA proposed CUDA graphs for these very cards in August 2026 ([#27721](https://github.com/ggml-org/llama.cpp/pull/27721), still open), and already ran them with a Mamba hybrid on a GTX 1080: Granite 4.0 tiny wrote 38.5 % faster on one card under Windows, with the same perplexity. The same proposal explains why llama.cpp had them switched off: in 2024 they made a Tesla P40 slightly slower ([#6766](https://github.com/ggml-org/llama.cpp/pull/6766)). [chen114514-h](https://github.com/chen114514-h/llama.cpp-pascal-cuda-graphs) offers CUDA graphs for these cards as a ready build for Windows. [qr0n/p100-llama-cpp](https://github.com/qr0n/p100-llama-cpp) made the faster adding up work on two Tesla P100, in nearly the same way as patch 1. [shinbunbun/llama-cpp-p100-patches](https://github.com/shinbunbun/llama-cpp-p100-patches) keeps the converted input like patch 5, and describes the very mistake that ours had. We only learned about them on 21 December, when Gemini, an AI by Google, reviewed these patches. That review also led us to the mistake.
 
