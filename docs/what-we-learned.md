@@ -6,10 +6,10 @@ The things that went wrong are written down here too, because they cost the most
 
 With `-sm tensor` both cards work on every layer and have to add up their halves about a hundred times per token. Under WSL2 that was slow before the patches, for two reasons:
 
-1. **Adding up** took about half a millisecond each time. Patch 1 brings that down to about 50 microseconds.
+1. **Adding up** took about half a millisecond each time. Patch 1 brings that down to about 50 microseconds, with each sum started on its own. Inside a token with patch 2 it is only about 10.
 2. **Starting the jobs.** One token needs about 2,650 kernel launches on the two cards, and each takes the processor about 14 microseconds under WSL2. That alone is 37 ms per token, while one card needs about 40 ms for the whole thing. Patch 2 starts them in piles.
 
-**Native Linux is different.** Starting a job costs only about 1.6 microseconds there, so patch 2 makes no difference. Plain llama.cpp with `-sm tensor` writes 35.5 tokens per second with Gemma 4 12B, against 7.5 under WSL2. We first measured only under WSL2 and took its slowness for the cards' own.
+**Native Linux is different.** Starting a job costs only about 1.6 microseconds there, so patch 2 made no difference for Gemma 4 12B. Plain llama.cpp with `-sm tensor` writes 35.5 tokens per second with Gemma 4 12B, against 7.5 under WSL2. We first measured only under WSL2 and took its slowness for the cards' own.
 
 ## The same input, converted again and again
 
@@ -29,6 +29,7 @@ The patches bring Gemma 4 12B from 25 to about 42 tokens per second. Then we tri
 
 - **A second processor thread to start the jobs.** One thread per card sounds obvious, but under WSL2 the driver lets only one through at a time, and it was never clearly faster. `tests/launch_cost.cu` shows it. On native Linux it does halve the time in that small test, from 4.1 to 2.1 ms. We have not tried it in llama.cpp there.
 - **The new calculation for several tokens at once (tried with Q6_K).** The MTP helper file and parallel chats use a version that works on several inputs together. Two attempts gave correct results, about 10 % more speed for two inputs, nothing to speak of for three, and were slower for four. The stock code is already good there, so it stayed.
+- **Even faster adding up.** Every sum cuts the CUDA graphs in two, about 50 times per token, so we expected a lot from putting the sums inside them. A small program that plays through one token (`tests/sum_turns.cu`) says otherwise: with patch 2 in place, all the sums together cost about 0.5 of roughly 10 ms. Writing straight into the other card's memory saves 0.2 ms of that. One single graph for the whole token was 0.6 to 0.9 ms slower, because the cards only start when all of it has been handed over. We did not build any of it into llama.cpp.
 - **More buffers for the adding up, and `GGML_CUDA_P2P=1`.** No difference for a single chat.
 - **Hoping for the 50 to 86 % that the P100 got from the idea behind patch 3.** llama.cpp already has a setting tuned for this chip, so there was only about 20 % left in that part of the work.
 

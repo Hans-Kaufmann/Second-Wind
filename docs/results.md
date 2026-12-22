@@ -6,7 +6,7 @@ All numbers are tokens per second, measured on 20 December 2026 on one PC, after
 
 | | |
 | --- | --- |
-| Cards | 2x EVGA GTX 1080 Ti (one SC, one SC2), each on PCIe 3.0 x16, with an SLI HB bridge fitted and SLI switched on in the driver (the bridge carries none of this data) |
+| Cards | 2x EVGA GTX 1080 Ti (one SC, one SC2), each on PCIe 3.0 x16, with an SLI HB bridge fitted and SLI switched on in the driver (as far as we know, the bridge carries none of this data) |
 | Clocks | graphics chips overclocked and locked at about 2.0 GHz. Under full load they hold about 1.95 GHz (HWiNFO, 21 December: 1,947 and 1,937 MHz on average over six minutes). The memory is set to 1400 MHz (stock is 1376), but for CUDA the driver uses a slower state. There it ran at 1276 MHz on 20 December, in every busy second HWiNFO recorded, and at 1300 MHz on 21 December, after a small step up. Without the overclock that state is 1251 MHz, so the memory was 2 and 4 % faster than stock. Only Muse-Glim, Devstral and Qwen3.6 are from the 21st |
 | Power | about 300 W per card under full load (HWiNFO, 21 December, while reading a long text for six minutes: 285 and 286 W on average, below 330 W for 95 % of the time, 353 W in the highest second). One chat at a time takes less, see [power](#power) |
 | Cooling | phase-change thermal pads and thermal putty, good airflow |
@@ -161,7 +161,7 @@ Patch 5 brings nothing here. Patch 3 was switched off: it only knows Q4_K and Q6
 
 - llama.cpp b13448 (3ea58b1), and the pull request as it was on 21 December 2026 (c64c265). Steps 1 and 2 were built without any of our code.
 - Windows 11 (build 26100), driver 582.78, WSL2 with Ubuntu 22.04. SLI was switched on in the driver.
-- About 2.0 GHz on the graphics chips and 1,300 MHz memory while busy, at most 52 C. Read with nvidia-smi, which shows one card twice while SLI is on.
+- About 2.0 GHz on the graphics chips and 1,300 MHz memory while busy, at most 53 C on the second card. Read with HWiNFO, because nvidia-smi shows one card twice while SLI is on.
 - Not tested: longer chats than 8,192 tokens, several chats at once, native Linux, other formats of this model.
 
 </details>
@@ -177,7 +177,7 @@ GPT-OSS 20B in its own format, MXFP4, 11.3 GiB, measured on 21 December 2026 und
 | both on every layer, patches 1, 2 and 5 | **107.2** (105.5, 108.5, 107.7) | 2714 |
 
 - **The patches gave 107.2, 107.6, 110.1 and 111.5** in four runs, the table has the lowest. A fifth one is left out: 95.6, with a big download running, which also pushed a run of stock down to 58.5.
-- **Patches 1 and 2 need each other here too:** 14.3 without them, 23.6 with only the first, 27.9 with only the second, 106.6 with both. Patch 5 adds next to nothing, and patch 3 does not know this format.
+- **With both cards on every layer, patches 1 and 2 need each other here too:** 14.3 without them, 23.6 with only the first, 27.9 with only the second, 106.6 with both. Patch 5 adds next to nothing, and patch 3 does not know this format.
 - **This model wobbles a lot by itself.** Stock llama.cpp against itself, read in one go instead of token by token: mean KLD 0.045 and the same top token in 91.4 % (one text of 2,048 tokens).
 - **The patches add nothing to that.** With the sums sent in full, both cards on every layer give exactly the same numbers with and without them, down to the last digit: mean 0.036623, maximum 5.023767, same top token 93.060 %, against half the layers each.
 
@@ -300,7 +300,7 @@ All five patches, Gemma 4 12B Q6_K on both cards, four chats at once without a p
 | 13 | 492 | 0 | 0 | 55.8 t/s | 6,402 MB | 87 C |
 
 - **No errors,** and none in the engine's log either. The memory grew by about 70 MB in the first two minutes, then stayed flat. The engine's own memory in the PC went from 1.5 to 1.8 GB in the first minute, then moved between 1.7 and 1.9 GB without growing further.
-- **We stopped after 13 minutes because of the heat.** The warmer card reached 87 C, 101 C at its hottest point, and slowed itself down from 1,949 MHz to between 1,860 and 1,890. The other one reached 79 C. The cards drew up to about 320 W each, against about 225 W with one chat at a time.
+- **We stopped after 13 minutes because of the heat.** The warmer card reached 87 C and slowed itself down from 1,949 MHz to between 1,860 and 1,890. The other one reached 79 C. The cards drew up to about 320 W each, against about 225 W with one chat at a time.
 - **The question asked on its own came back in seven wordings in 13 tries.** With several chats at once, llama.cpp does not always put a chat in the same place in its memory, and that changes the order of some sums. Stock llama.cpp on one card did the same in a short check: two wordings in three tries.
 - Memory per card is from `nvidia-smi`, which shows the same numbers for both cards with SLI on. HWiNFO showed 6,438 to 6,443 MB for the second card over the last five minutes. Temperatures are from HWiNFO.
 
@@ -344,7 +344,7 @@ Gemma with all patches gave 45.6 here, and 44.0 and 43.6 in two other tests, wit
 | patches 1, 2 and 3 | 964 | 43.7 |
 | all patches | 959 | 44.0 |
 
-- **Patch 2 does nothing on native Linux.** Starting a job costs the processor about 1.6 microseconds there, against about 14 under WSL2 (`tests/launch_cost.cu`).
+- **Patch 2 made no difference for this model on native Linux.** Others gained from CUDA graphs there: hschougaard measured 88.4 instead of 70.8 tokens per second with a model with experts on a P102-100 ([#27721](https://github.com/ggml-org/llama.cpp/pull/27721)). We have not tried such a model there yet. Starting a job costs the processor about 1.6 microseconds there, against about 14 under WSL2 (`tests/launch_cost.cu`).
 - **Patch 5** changes next to nothing for Gemma Q6_K, as under WSL2. What it does for the 4B model alone was not measured there.
 
 ### Real chats
@@ -377,18 +377,57 @@ Plain llama.cpp b13448 built for Vulkan, against CUDA:
 
 Vulkan writes 1 to 9 % faster than stock CUDA and reads about three times slower. Its answers were not compared.
 
+## Patch 2 alone, and NCCL
+
+Two fair questions about sharing every layer: how far does patch 2 get by itself, with half the layers on each card? And is patch 1 needed at all, when llama.cpp can also be built with NVIDIA's own library for adding up, NCCL? Measured in the night to 22 December 2026 under WSL2, with SLI on. 512 tokens read, 128 written, all versions taking turns. Tokens per second while writing, the middle run, with the lowest and highest in brackets, and reading speed at the end:
+
+| 8 runs each | Nemotron 3 Nano 30B † | GPT-OSS 20B |
+| --- | ---: | ---: |
+| half the layers each, stock | 64.3 (52.5 to 68.5), 1616 | 67.4 (44.4 to 68.9), 1746 |
+| half the layers each, **patch 2 alone** | **95.3** (94.8 to 95.9), 1611 | 87.3 (86.1 to 87.7), 1727 |
+| both on every layer, patches 1 and 2 | **96.6** (83.3 to 104.4), 2498 | **105.5** (82.4 to 114.2), 2710 |
+
+| 10 runs each | Nemotron 3 Nano 30B † | GPT-OSS 20B | Qwen3.5 4B |
+| --- | ---: | ---: | ---: |
+| half the layers each, stock | 63.7 | 67.3 | 62.5 |
+| both on every layer, NCCL | 22.6 | 23.5 | 20.0 |
+| both on every layer, patch 1 | 25.4 | 26.9 | 21.7 |
+| both on every layer, NCCL and patch 2 | 86.2 (56.0 to 94.0) | 98.7 (87.3 to 102.4) | 70.4 |
+| both on every layer, patches 1 and 2 | 88.2 (57.0 to 100.6) | 104.5 (67.0 to 110.8) | 68.4 |
+
+† with the pull request [#32220](https://github.com/ggml-org/llama.cpp/pull/32220), in every row.
+
+- **Most of the writing speed comes from patch 2.** On Nemotron it gets there alone, and more steadily. On GPT-OSS, sharing every layer adds another 21 %.
+- **Sharing every layer reads about 55 % faster,** and patch 2 does not change that.
+- **NCCL and patch 1 are about level.** If you build llama.cpp with NCCL, you don't need patch 1. Under WSL2, NCCL 2.32.7 goes through the PC's memory by itself, like patch 1. Forced onto the direct way from card to card (`NCCL_P2P_LEVEL=SYS`) it was not faster in 6 runs: 82.2, 100.0 and 69.9 with patch 2, for the three models in the same order.
+- **The answers stay the same with NCCL,** with and without patch 2: mean KLD 0.000000, maximum 0.000058, same top token in 100 % (Nemotron and GPT-OSS, 2,048 tokens, sums sent in full).
+- The front page has our lowest of several runs against one clean run of llama.cpp. In turns, as here, sharing every layer comes to x 1.4 and x 1.5 for Nemotron and x 1.6 twice for GPT-OSS.
+
 ## SLI on or off
 
-You don't need an SLI bridge or SLI for these patches. The numbers from Windows on this page were made with SLI switched on in the driver, so we tried it without, on 21 December, with all patches and both cards on every layer. Writing 128 tokens, the middle one of six runs (4B) and the average of two (Gemma), with the lowest and highest run in brackets:
+You don't need SLI for these patches, but it makes a difference. All the numbers from Windows on this page were made with SLI switched on in the driver, unless it says otherwise. In the night to 22 December 2026 we switched it on, off, on and off again, and ran the same tests each time, at the same clocks. Tokens per second while writing, average of six passes, with the lowest and highest pass in brackets:
 
 | | SLI on | SLI off |
 | --- | ---: | ---: |
-| Qwen3.5 4B Q6_K | **78.5** (58.5 to 82.0) | 73.2 (51.7 to 74.9) |
-| Gemma 4 12B Q6_K | **42.4** (42.1 to 42.7) | 41.5 (41.3 to 41.6) |
+| Qwen3.5 4B, one card | 78.0 | 77.9 |
+| Qwen3.5 4B, both on every layer | **86.5** (81 to 89) | 73.5 (70 to 75) |
+| GPT-OSS 20B, both on every layer | **102.2** (88 to 110) | 83.8 (69 to 92) |
+| Nemotron 3 Nano 30B, both on every layer | **97.7** (93 to 101) | 85.7 (73 to 91) |
 
-- **A small model is a little faster with SLI on,** about 7 % here. For a bigger one it makes almost no difference.
-- **One of the six 4B runs was much slower, both with SLI on and with it off.** We don't know why.
-- **With SLI off the driver does not let the cards read each other's memory.** The patches don't use that, so we can't say what makes the small model faster.
+And in turns with the simpler way, the middle one of 6 to 8 runs:
+
+| | SLI on | SLI off |
+| --- | ---: | ---: |
+| Nemotron, half the layers each, patch 2 alone | 95.3 | **93.1** |
+| Nemotron, both on every layer, patches 1 and 2 | **96.6** | 85.8 |
+| GPT-OSS, half the layers each, patch 2 alone | 87.3 | 86.4 |
+| GPT-OSS, both on every layer, patches 1 and 2 | **105.5** | 88.4 |
+
+- **It matters when both cards work on every layer.** They wrote 12 to 18 % slower with SLI off, both times. One card alone, or half the layers on each, hardly changes.
+- **We don't know why.** The patches don't use the direct way between the cards, and a small program that only plays through the adding up shows almost no difference. Nothing here says that the bridge itself carries data.
+- **Reading is not faster with SLI on.** With the patches it is about the same. Stock llama.cpp with both cards on every layer even read the 4B model faster with SLI off, 2,178 against 1,717 tokens per second.
+- **Two other things changed with SLI off:** the first card read its own memory at about 380 GB/s instead of 405, and the driver did not let the cards read each other's memory.
+- **An earlier, smaller test** on 21 December pointed the same way, but less: 7 % for the 4B model, 2 % for Gemma 4 12B Q6_K.
 - **With SLI off there is more room:** Windows then used nothing on the card without the monitor, before about 0.4 GB.
 - Without a running program both cards took the same power either way, 76 and 81 W, with their clocks locked.
 
@@ -417,7 +456,7 @@ Patches 1, 2 and 4 go into their source as they are, patch 3 had to be adapted, 
 
 Hermes gave 44.5 and Qwen 35.2 on two cards, in one run each. This was before patch 5. Most of the difference was one idea, which [patch 5](#what-patch-5-brings) brings over. Their answers stay the same with and without the patches (mean KLD 0.000000, same top token in 100 %), and the MTP helper file works.
 
-Unsloth's engine can also let the cards write straight into each other's memory when they add up their halves. It was only written for newer cards. The patch opens it for GTX 10, where it passes their own check of every number. It was not faster here, with 35.5 against 36.5 us for 32 KiB, and it stays off unless it is.
+Unsloth's engine can also let the cards write straight into each other's memory when they add up their halves. It was only written for newer cards. The patch opens it for GTX 10, where it passes their own check of every number. With every sum started on its own it was not faster here, 35.5 against 36.5 us for 32 KiB, and it stays off unless it is. Inside a CUDA graph it does halve the cost of a sum, but that is only [about 0.2 ms per token](what-we-learned.md#what-did-not-work). It needs SLI switched on.
 
 ## llama-bench
 

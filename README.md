@@ -52,7 +52,9 @@
 
 Both run in their fastest mode for that model: on one card, with half the layers on each, or with both cards on every layer. Mostly, the bigger the model, the more the second card helps. Qwen3.6 gains less, because only a part of it works on each word.
 
-Speeds vary from run to run. **We kept the lower values:** for Second.Wind this is the lowest of four runs on the same evening. Gemma Q4_K_M, for example, is listed with 43.0 and also reached 48.1. llama.cpp is from one clean run right after that, with less than 3 % between its repetitions for most models. Muse-Glim and Devstral are from one clean run each, Qwen3.6 is the lowest of five, GPT-OSS the lowest of four and Nemotron the lowest of three, all five with the cards' memory 2 % faster than for the others.
+Speeds vary from run to run. **We kept the lower values:** for Second.Wind this is the lowest of four runs on the same evening. Gemma Q4_K_M, for example, is listed with 43.0 and also reached 48.1. llama.cpp is from one clean run right after that, with less than 3 % between its repetitions for most models. Muse-Glim and Devstral are from one clean run each, Qwen3.6 is the lowest of five, GPT-OSS the lowest of four and Nemotron the lowest of three, all five with the cards' memory 2 % faster than for the others. We ran GPT-OSS and Nemotron again the next night, in turns with llama.cpp: x 1.6 twice for GPT-OSS, x 1.4 and x 1.5 for Nemotron.
+
+**SLI was switched on in the driver for all of this, and that matters when both cards work on every layer.** With it off, the three models we tried wrote 12 to 18 % slower. We don't know why yet. [On and off, side by side](docs/results.md#sli-on-or-off).
 
 <details>
 <summary><b>What exactly was compared</b></summary>
@@ -92,7 +94,7 @@ The same PC and the same files, started with Zorin OS instead of Windows, and wi
 | Relic-Y2K 20B, Q4_K_M | does not fit | 29.0 | **32.7** | + 13 % |
 
 - **Plain llama.cpp is far better here than under WSL2,** if you start it with `-sm tensor`: 35.5 instead of 7.5 for Gemma. Starting one job on a card costs the processor about 1.6 microseconds here, and about 14 under WSL2.
-- **Patches 1 and 3 bring almost all of the gain,** about 14 and 13 % for Gemma. Patch 2 does nothing here.
+- **Patches 1 and 3 bring almost all of the gain,** about 14 and 13 % for Gemma. Patch 2 made no difference for it, and we have not tried it with other models here. hschougaard measured 25 % more from CUDA graphs on native Linux, with a model with experts on a P102-100 ([#27721](https://github.com/ggml-org/llama.cpp/pull/27721)).
 - **Vulkan** was a little faster than plain CUDA and slower than Second.Wind: 37.1 against 45.6 for Gemma on two cards.
 - One run of 3 repetitions each. The other models were not tested here. [All the numbers](docs/results.md#native-linux).
 
@@ -101,12 +103,16 @@ The same PC and the same files, started with Zorin OS instead of Windows, and wi
 | | What it does | Switch |
 | --- | --- | --- |
 | **[1. Faster adding up](patches/1-allreduce-on-pascal.patch)** | When both cards work on every layer, they have to add up their halves about a hundred times per token. llama.cpp has a fast way to do that, but not for GTX 10 cards, because its waiting loop uses an instruction they don't have. This one waits in a plain loop instead. | on by itself with `-sm tensor` |
-| **[2. Fewer starts](patches/2-cuda-graphs-on-pascal.patch)** | One token takes about 2,650 small jobs on two cards, started one by one. CUDA graphs record them and start them in piles. llama.cpp has this too, but not for GTX 10 cards. A big step under WSL2, no difference on native Linux. | `GGML_CUDA_GRAPHS_PASCAL=1` |
+| **[2. Fewer starts](patches/2-cuda-graphs-on-pascal.patch)** | One token takes about 2,650 small jobs on two cards, started one by one. CUDA graphs record them and start them in piles. llama.cpp has this too, but not for GTX 10 cards. A big step under WSL2. On [native Linux](#on-native-linux) it depends on the model. | `GGML_CUDA_GRAPHS_PASCAL=1` |
 | **[3. Bigger bites](patches/3-faster-q4k-and-q6k-on-gtx10.patch)** | A new version of the main calculation for models in the Q4_K and Q6_K formats. Eight rows share one copy of the input, and the model is read in bigger pieces. Helps plain chat only. | `GGML_CUDA_STAGED_MATVEC=1` |
 | **[4. No more crash](patches/4-helper-file-crash.patch)** | Two cards sharing every layer, plus an MTP helper file: stock llama.cpp stops on the second chat. This fixes it and keeps the speed. [Others found the cause first](docs/what-we-learned.md#a-crash-in-stock-llamacpp). | always on |
 | **[5. Convert it once](patches/5-convert-the-input-once.patch)** | Before each big calculation, its input is converted to a compact format. Several calculations in a row often read the same input. On one card llama.cpp already converts it only once, but that step is [skipped when two cards share every layer](docs/what-we-learned.md#the-same-input-converted-again-and-again). This one remembers the last input. | on by itself, `GGML_CUDA_SRC1_REUSE=0` turns it off |
 
-Under WSL2, patches 1 and 2 need each other. Two cards write 8 tokens per second without them, 18 with only the first, 12 with only the second, and 37 with both. Patch 3 makes it 40. Patch 5 helps small models most: the 4B model went from 67 to 83, the others gained a few percent or nothing.
+**The simplest version is patch 2 alone.** With half the layers on each card (`-sm layer`) under WSL2, it took Nemotron from 64 to 95 tokens per second and GPT-OSS from 67 to 87. Both cards on every layer with patches 1 and 2 gave 97 and 106, and read about 55 % faster. With SLI off, the simple version wrote about as fast or faster. [Side by side](docs/results.md#patch-2-alone-and-nccl).
+
+When both cards work on every layer under WSL2, patches 1 and 2 need each other. With Gemma, two cards write 8 tokens per second without them, 18 with only the first, 12 with only the second, and 37 with both. Patch 3 makes it 40. Patch 5 helps small models most: the 4B model went from 67 to 83, the others gained a few percent or nothing.
+
+Instead of patch 1, llama.cpp can also add up with NVIDIA's NCCL library, if you build it in. That was [about as fast here](docs/results.md#patch-2-alone-and-nccl), with the same answers.
 
 **Using Unsloth's engine?** The patches fit there too, as [one file](patches/unsloth). With them it is about as fast as Second.Wind, and still a little faster on the small 4B model. The [results](docs/results.md#what-patch-5-brings) have the details.
 
@@ -180,7 +186,7 @@ Splitting a model over two cards adds up numbers in a different order than one c
 
 ## Standing on other people's shoulders
 
-[**Kmic-68/llama.cpp**](https://github.com/Kmic-68/llama.cpp/tree/p100-optimizations) did this kind of work first, for two Tesla P100 on native Linux, and documented it very well. It tried the same ideas as patches 1 and 2, where neither helped plain writing. On native Linux, patch 2 does nothing for us either. The idea behind patch 3 comes from there. The code here is new, for a different chip.
+[**Kmic-68/llama.cpp**](https://github.com/Kmic-68/llama.cpp/tree/p100-optimizations) did this kind of work first, for two Tesla P100 on native Linux, and documented it very well. It tried the same ideas as patches 1 and 2, where neither helped plain writing. On native Linux, patch 2 made no difference for us either, with the one model we tried. The idea behind patch 3 comes from there. The code here is new, for a different chip.
 
 **Others were earlier with patches 1, 2 and 5.** ArtyomITA proposed CUDA graphs for these very cards in August 2026 ([#27721](https://github.com/ggml-org/llama.cpp/pull/27721), still open), and already ran them with a Mamba hybrid on a GTX 1080: Granite 4.0 tiny wrote 38.5 % faster on one card under Windows, with the same perplexity. The same proposal explains why llama.cpp had them switched off: in 2024 they made a Tesla P40 slightly slower ([#6766](https://github.com/ggml-org/llama.cpp/pull/6766)). [chen114514-h](https://github.com/chen114514-h/llama.cpp-pascal-cuda-graphs) offers CUDA graphs for these cards as a ready build for Windows. [qr0n/p100-llama-cpp](https://github.com/qr0n/p100-llama-cpp) made the faster adding up work on two Tesla P100, in nearly the same way as patch 1. [shinbunbun/llama-cpp-p100-patches](https://github.com/shinbunbun/llama-cpp-p100-patches) keeps the converted input like patch 5, and describes the very mistake that ours had. We only learned about them on 21 December, when Gemini, an AI by Google, reviewed these patches. That review also led us to the mistake.
 
