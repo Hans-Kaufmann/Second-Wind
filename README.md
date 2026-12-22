@@ -21,34 +21,36 @@
 
 [llama.cpp](https://github.com/ggml-org/llama.cpp) can already split a model over two GTX 1080 Ti. Under Windows with WSL2, a single chat just doesn't get any faster from it. These patches change that, and the answers stay the same. On native Linux llama.cpp already gets part of the way by itself, and the patches [add another 13 to 30 %](#on-native-linux). Under Windows with WSL2, Second.Wind writes 1.3 to 2.4 times as fast as llama.cpp in its fastest mode, and up to 8 times as fast in the same mode.
 
-**For each bar the faster of the two systems, Windows with WSL2 or native Linux:**
+**Each model on the system where it ran fastest, Windows with WSL2 or native Linux:**
 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="images/models-dark.svg">
-    <img src="images/models-light.svg" alt="Tokens per second while writing, for each bar the faster of WSL2 and native Linux. Qwen3.5 4B, Q6_K: llama.cpp 77.1 (Linux), Second.Wind 96.9 (Linux); Gemma 4 12B, Q4_K_M: llama.cpp 29.9 (WSL2), Second.Wind 43.0 (WSL2); Mellum2.1 12B-A2.5B, Q4_K_M, on one card: llama.cpp 113.0 (Linux), Second.Wind 113.6 (WSL2); Gemma 4 12B, Q6_K: llama.cpp 35.5 (Linux), Second.Wind 45.6 (Linux); Hermes 4 14B, Q6_K: llama.cpp 35.7 (Linux), Second.Wind 45.1 (Linux); GPT-OSS 20B, MXFP4: llama.cpp 103.9 (Linux), Second.Wind 129.6 (Linux); Relic-Y2K 20B, Q4_K_M: llama.cpp 29.0 (Linux), Second.Wind 32.7 (Linux); Muse-Glim 1.5 30B, Q4_K_M: llama.cpp 25.3 (Linux), Second.Wind 31.8 (WSL2); AREX-2 27B, Q4_K_M: llama.cpp 22.9 (Linux), Second.Wind 30.0 (WSL2); Nemotron 3 Nano 30B, Q4_0, with an open pull request: llama.cpp 100.7 (Linux), Second.Wind 131.1 (Linux); Devstral Small 2 24B, Q6_K: llama.cpp 22.0 (Linux), Second.Wind 27.2 (WSL2); Qwen3.6 35B-A3B, Q4_K_S: llama.cpp 38.7 (WSL2), Second.Wind 54.7 (WSL2); Qwen4 35B-A3B, Q4_K_S: llama.cpp 16.5 (WSL2), Second.Wind 36.3 (WSL2)." width="760">
+    <img src="images/models-light.svg" alt="Tokens per second while writing, each model on its faster system. Qwen3.5 4B, Q6_K: llama.cpp 77.1, Second.Wind 96.9; Gemma 4 12B, Q4_K_M: llama.cpp 29.9, Second.Wind 43.0; Mellum2.1 12B-A2.5B, Q4_K_M, on one card: llama.cpp 47.4, Second.Wind 113.6; Gemma 4 12B, Q6_K: llama.cpp 35.5, Second.Wind 45.6; Hermes 4 14B, Q6_K: llama.cpp 35.7, Second.Wind 45.1; GPT-OSS 20B, MXFP4: llama.cpp 103.9, Second.Wind 129.6; Relic-Y2K 20B, Q4_K_M: llama.cpp 29.0, Second.Wind 32.7; Muse-Glim 1.5 30B, Q4_K_M: llama.cpp 14.6, Second.Wind 31.8; AREX-2 27B, Q4_K_M: llama.cpp 14.1, Second.Wind 30.0; Nemotron 3 Nano 30B, Q4_0, with an open pull request: llama.cpp 100.7, Second.Wind 131.1; Devstral Small 2 24B, Q6_K: llama.cpp 13.7, Second.Wind 27.2; Qwen3.6 35B-A3B, Q4_K_S: llama.cpp 38.7, Second.Wind 54.7; Qwen4 35B-A3B, Q4_K_S: llama.cpp 16.5, Second.Wind 36.3." width="760">
   </picture>
 </p>
 
-| Writing, tokens per second | GiB | WSL2, llama.cpp | WSL2, Second.Wind | Linux, llama.cpp | Linux, Second.Wind |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| [Qwen3.5 4B](https://huggingface.co/prithivMLmods/Q3.5-4B-OpusGLM-MAX-0731-ablated-GGUF/blob/main/Q3.5-4B-OpusGLM-MAX-0731-ablated.Q6_K.gguf), Q6_K | 3.2 | 62.2 | **82.5** (x 1.3) | 77.1 | **96.9** (x 1.3) |
-| [Gemma 4 12B](https://huggingface.co/unsloth/gemma-4-12b-it-GGUF/blob/main/gemma-4-12b-it-Q4_K_M.gguf), Q4_K_M | 6.9 | 29.9 | **43.0** (x 1.4) | not tested | not tested |
-| [Mellum2.1 12B-A2.5B](https://huggingface.co/JetBrains/Mellum2.1-12B-A2.5B-Thinking-GGUF/blob/main/Mellum2.1-12B-A2.5B-Thinking-Q4_K_M.gguf), Q4_K_M ‡ | 7.5 | 47.4 | **113.6** (x 2.4) | 113.0 | **113.2** (x 1.0) |
-| [Gemma 4 12B](https://huggingface.co/unsloth/gemma-4-12b-it-GGUF/blob/main/gemma-4-12b-it-Q6_K.gguf), Q6_K | 9.1 | 25.4 | **40.7** (x 1.6) | 35.5 | **45.6** (x 1.3) |
-| [Hermes 4 14B](https://huggingface.co/bartowski/NousResearch_Hermes-4-14B-GGUF/blob/main/NousResearch_Hermes-4-14B-Q6_K.gguf), Q6_K | 11.3 | 21.0 \* | **44.3** (x 2.1) | 35.7 | **45.1** (x 1.3) |
-| [GPT-OSS 20B](https://huggingface.co/ggml-org/gpt-oss-20b-GGUF/blob/main/gpt-oss-20b-MXFP4.gguf), MXFP4 | 11.3 | 67.9 | **107.2** (x 1.6) | 103.9 | **129.6** (x 1.2) |
-| [Relic-Y2K 20B](https://huggingface.co/ngxson/Relic-Y2K-20B-Chat-GGUF/blob/main/Relic-Y2K-20B-Chat-Q4_K_M.gguf), Q4_K_M | 13.9 | 17.4 \* | **32.2** (x 1.9) | 29.0 | **32.7** (x 1.1) |
-| [Muse-Glim 1.5 30B](https://huggingface.co/AtomicChat/Muse-Glimmer-1.5-30B-Uncensored-GGUF/blob/main/Muse-Glimmer-1.5-30B-Uncensored-Q4_K_M.gguf), Q4_K_M | 15.8 | 14.6 \* | **31.8** (x 2.2) | 25.3 | **30.5** (x 1.2) |
-| [AREX-2 27B](https://huggingface.co/bartowski/BAAI_AREX-2-GGUF/blob/main/BAAI_AREX-2-Q4_K_M.gguf), Q4_K_M | 16.0 | 14.1 \* | **30.0** (x 2.1) | 22.9 | **28.8** (x 1.3) |
-| [Nemotron 3 Nano 30B](https://huggingface.co/unsloth/Nemotron-3-Nano-30B-A3B-GGUF/blob/main/Nemotron-3-Nano-30B-A3B-Q4_0.gguf), Q4_0 † | 17.0 | 67.3 | **99.3** (x 1.5) | 100.7 | **131.1** (x 1.3) |
-| [Devstral Small 2 24B](https://huggingface.co/bartowski/mistralai_Devstral-Small-2-24B-Instruct-2512-GGUF/blob/main/mistralai_Devstral-Small-2-24B-Instruct-2512-Q6_K.gguf), Q6_K | 18.0 | 13.7 \* | **27.2** (x 2.0) | 22.0 | **26.8** (x 1.2) |
-| [Qwen3.6 35B-A3B](https://huggingface.co/llmfan46/Qwen3.6-35B-A3B-uncensored-heretic-Native-MTP-Preserved-GGUF/blob/main/Qwen3.6-35B-A3B-uncensored-heretic-Native-MTP-Preserved-Q4_K_S.gguf), Q4_K_S | 19.0 | 38.7 | **54.7** (x 1.4) | not tested | not tested |
-| [Qwen4 35B-A3B](https://huggingface.co/huihui-ai/Huihui-Qwen4-35B-A3B-abliterated-GGUF/tree/main/unsloth/UD-Q6_K_XL), Q4_K_S | 39.5 | 16.5 | **36.3** (x 2.2) | not tested | not tested |
+| Writing, tokens per second | GiB | llama.cpp | Second.Wind | Second.Wind against llama.cpp |
+| --- | ---: | ---: | ---: | ---: |
+| [Qwen3.5 4B](https://huggingface.co/prithivMLmods/Q3.5-4B-OpusGLM-MAX-0731-ablated-GGUF/blob/main/Q3.5-4B-OpusGLM-MAX-0731-ablated.Q6_K.gguf), Q6_K | 3.2 | 77.1 | **96.9** | x 1.3 |
+| [Gemma 4 12B](https://huggingface.co/unsloth/gemma-4-12b-it-GGUF/blob/main/gemma-4-12b-it-Q4_K_M.gguf), Q4_K_M | 6.9 | 29.9 | **43.0** | x 1.4 |
+| [Mellum2.1 12B-A2.5B](https://huggingface.co/JetBrains/Mellum2.1-12B-A2.5B-Thinking-GGUF/blob/main/Mellum2.1-12B-A2.5B-Thinking-Q4_K_M.gguf), Q4_K_M ‡ | 7.5 | 47.4 | **113.6** | x 2.4 |
+| [Gemma 4 12B](https://huggingface.co/unsloth/gemma-4-12b-it-GGUF/blob/main/gemma-4-12b-it-Q6_K.gguf), Q6_K | 9.1 | 35.5 | **45.6** | x 1.3 |
+| [Hermes 4 14B](https://huggingface.co/bartowski/NousResearch_Hermes-4-14B-GGUF/blob/main/NousResearch_Hermes-4-14B-Q6_K.gguf), Q6_K | 11.3 | 35.7 | **45.1** | x 1.3 |
+| [GPT-OSS 20B](https://huggingface.co/ggml-org/gpt-oss-20b-GGUF/blob/main/gpt-oss-20b-MXFP4.gguf), MXFP4 | 11.3 | 103.9 | **129.6** | x 1.2 |
+| [Relic-Y2K 20B](https://huggingface.co/ngxson/Relic-Y2K-20B-Chat-GGUF/blob/main/Relic-Y2K-20B-Chat-Q4_K_M.gguf), Q4_K_M | 13.9 | 29.0 | **32.7** | x 1.1 |
+| [Muse-Glim 1.5 30B](https://huggingface.co/AtomicChat/Muse-Glimmer-1.5-30B-Uncensored-GGUF/blob/main/Muse-Glimmer-1.5-30B-Uncensored-Q4_K_M.gguf), Q4_K_M | 15.8 | 14.6 \* | **31.8** | x 2.2 |
+| [AREX-2 27B](https://huggingface.co/bartowski/BAAI_AREX-2-GGUF/blob/main/BAAI_AREX-2-Q4_K_M.gguf), Q4_K_M | 16.0 | 14.1 \* | **30.0** | x 2.1 |
+| [Nemotron 3 Nano 30B](https://huggingface.co/unsloth/Nemotron-3-Nano-30B-A3B-GGUF/blob/main/Nemotron-3-Nano-30B-A3B-Q4_0.gguf), Q4_0 † | 17.0 | 100.7 | **131.1** | x 1.3 |
+| [Devstral Small 2 24B](https://huggingface.co/bartowski/mistralai_Devstral-Small-2-24B-Instruct-2512-GGUF/blob/main/mistralai_Devstral-Small-2-24B-Instruct-2512-Q6_K.gguf), Q6_K | 18.0 | 13.7 \* | **27.2** | x 2.0 |
+| [Qwen3.6 35B-A3B](https://huggingface.co/llmfan46/Qwen3.6-35B-A3B-uncensored-heretic-Native-MTP-Preserved-GGUF/blob/main/Qwen3.6-35B-A3B-uncensored-heretic-Native-MTP-Preserved-Q4_K_S.gguf), Q4_K_S | 19.0 | 38.7 | **54.7** | x 1.4 |
+| [Qwen4 35B-A3B](https://huggingface.co/huihui-ai/Huihui-Qwen4-35B-A3B-abliterated-GGUF/tree/main/unsloth/UD-Q6_K_XL), Q4_K_S | 39.5 | 16.5 | **36.3** | x 2.2 |
 
-**† Nemotron 3 Nano works on both cards thanks to other people.** llama.cpp refuses to share its Mamba-2 layers between two cards. The open pull request [#32220](https://github.com/ggml-org/llama.cpp/pull/32220) by MrNicolass and cwozny adds that, and it is included in every number here except the 67.3. With both cards on every layer, but without our patches, it writes 14.0 tokens per second under WSL2 and 100.7 on native Linux. [The three steps side by side](docs/results.md#a-model-with-mamba-2-layers).
+**Native Linux was the faster system for** Qwen3.5 4B, Gemma 4 12B Q6_K, Hermes 4 14B, GPT-OSS 20B, Relic-Y2K 20B and Nemotron 3 Nano 30B. The other numbers are from Windows with WSL2. [Both systems side by side](docs/results.md#both-systems-side-by-side).
 
-**‡ Mellum2.1 runs on one card here, with patch 2 alone.** llama.cpp doesn't let two cards share every layer of it, and half the layers on each was no faster. Under WSL2 the patch wins back what WSL2 costs. On native Linux plain llama.cpp is just as fast without it. [Both systems side by side](docs/results.md#a-coding-model-on-one-card).
+**† Nemotron 3 Nano works on both cards thanks to other people.** llama.cpp refuses to share its Mamba-2 layers between two cards. The open pull request [#32220](https://github.com/ggml-org/llama.cpp/pull/32220) by MrNicolass and cwozny adds that, and it is included in both numbers. With both cards on every layer, but without our patches, it writes 14.0 tokens per second under WSL2 and 100.7 on native Linux. [The three steps side by side](docs/results.md#a-model-with-mamba-2-layers).
+
+**‡ Mellum2.1 runs on one card here, with patch 2 alone.** llama.cpp doesn't let two cards share every layer of it, and half the layers on each was no faster. Under WSL2 the patch wins back what WSL2 costs. On native Linux plain llama.cpp writes 113.0 without it. [Both systems side by side](docs/results.md#a-coding-model-on-one-card).
 
 **The names link to the files.** Four of them are community versions with the refusals removed: Qwen3.5, Muse-Glim, Qwen3.6 and Qwen4. The Q4_K_M Gemma and the Qwen4 we converted ourselves from a 6-bit version, so the tested files can't be downloaded. Those links go to Unsloth's ready-made Q4_K_M, which is not quite the same, and to the 6-bit Qwen4 we started from. [Exact files and fingerprints](docs/results.md#the-files).
 

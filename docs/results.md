@@ -48,6 +48,28 @@ The WSL2 numbers on the front page. [Native Linux](#native-linux) is further dow
 
 ‡ on one card, with patch 2 alone, see [below](#a-coding-model-on-one-card).
 
+### Both systems side by side
+
+Writing, in tokens per second, with Second.Wind against llama.cpp in brackets. The front page shows, for each model, the pair from the system where it wrote fastest.
+
+| model | GiB | WSL2, llama.cpp | WSL2, Second.Wind | Linux, llama.cpp | Linux, Second.Wind |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Qwen3.5 4B, Q6_K | 3.2 | 62.2 | **82.5** (x 1.3) | 77.1 | **96.9** (x 1.3) |
+| Gemma 4 12B, Q4_K_M | 6.9 | 29.9 | **43.0** (x 1.4) | not tested | not tested |
+| Mellum2.1 12B-A2.5B, Q4_K_M ‡ | 7.5 | 47.4 | **113.6** (x 2.4) | 113.0 | **113.2** (x 1.0) |
+| Gemma 4 12B, Q6_K | 9.1 | 25.4 | **40.7** (x 1.6) | 35.5 | **45.6** (x 1.3) |
+| Hermes 4 14B, Q6_K | 11.3 | 21.0 \* | **44.3** (x 2.1) | 35.7 | **45.1** (x 1.3) |
+| GPT-OSS 20B, MXFP4 | 11.3 | 67.9 | **107.2** (x 1.6) | 103.9 | **129.6** (x 1.2) |
+| Relic-Y2K 20B, Q4_K_M | 13.9 | 17.4 \* | **32.2** (x 1.9) | 29.0 | **32.7** (x 1.1) |
+| Muse-Glim 1.5 30B, Q4_K_M | 15.8 | 14.6 \* | **31.8** (x 2.2) | 25.3 | **30.5** (x 1.2) |
+| AREX-2 27B, Q4_K_M | 16.0 | 14.1 \* | **30.0** (x 2.1) | 22.9 | **28.8** (x 1.3) |
+| Nemotron 3 Nano 30B, Q4_0 † | 17.0 | 67.3 | **99.3** (x 1.5) | 100.7 | **131.1** (x 1.3) |
+| Devstral Small 2 24B, Q6_K | 18.0 | 13.7 \* | **27.2** (x 2.0) | 22.0 | **26.8** (x 1.2) |
+| Qwen3.6 35B-A3B, Q4_K_S | 19.0 | 38.7 | **54.7** (x 1.4) | not tested | not tested |
+| Qwen4 35B-A3B, Q4_K_S | 39.5 | 16.5 | **36.3** (x 2.2) | not tested | not tested |
+
+\*, † and ‡ as above. On native Linux llama.cpp shares every layer, except for Mellum2.1. Where the numbers there come from is in [its own section](#native-linux).
+
 ### The files
 
 The exact files behind these numbers, all from Hugging Face.
