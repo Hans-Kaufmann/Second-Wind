@@ -38,7 +38,7 @@
 | [Hermes 4 14B](https://huggingface.co/bartowski/NousResearch_Hermes-4-14B-GGUF/blob/main/NousResearch_Hermes-4-14B-Q6_K.gguf), Q6_K | 11.3 | 35.7 | **45.1** | x 1.3 |
 | [GPT-OSS 20B](https://huggingface.co/ggml-org/gpt-oss-20b-GGUF/blob/main/gpt-oss-20b-MXFP4.gguf), MXFP4 | 11.3 | 103.9 | **129.6** | x 1.2 |
 | [Relic-Y2K 20B](https://huggingface.co/ngxson/Relic-Y2K-20B-Chat-GGUF/blob/main/Relic-Y2K-20B-Chat-Q4_K_M.gguf), Q4_K_M | 13.9 | 29.0 | **32.7** | x 1.1 |
-| [phi-4 14B](https://huggingface.co/bartowski/p-e-w_phi-4-heretic-GGUF/blob/main/p-e-w_phi-4-heretic-Q8_0.gguf), Q8_0 | 14.5 | 33.2 | **38.7** | x 1.2 |
+| [Phi-4 14B](https://huggingface.co/bartowski/p-e-w_phi-4-heretic-GGUF/blob/main/p-e-w_phi-4-heretic-Q8_0.gguf), Q8_0 | 14.5 | 33.2 | **38.7** | x 1.2 |
 | [Muse Glimmer 1.5 30B](https://huggingface.co/AtomicChat/Muse-Glimmer-1.5-30B-Uncensored-GGUF/blob/main/Muse-Glimmer-1.5-30B-Uncensored-Q4_K_M.gguf), Q4_K_M | 15.8 | 14.6 \* | **31.8** | x 2.2 |
 | [AREX-2 27B](https://huggingface.co/bartowski/BAAI_AREX-2-GGUF/blob/main/BAAI_AREX-2-Q4_K_M.gguf), Q4_K_M | 16.0 | 14.1 \* | **30.0** | x 2.1 |
 | [Nemotron 3 Nano 30B](https://huggingface.co/unsloth/Nemotron-3-Nano-30B-A3B-GGUF/blob/main/Nemotron-3-Nano-30B-A3B-Q4_0.gguf), Q4_0 † | 17.0 | 100.7 | **131.1** | x 1.3 |
@@ -101,7 +101,7 @@ The same PC and the same files, started with Zorin OS instead of Windows. All fi
 | Hermes 4 14B, Q6_K | 11.3 | 35.7 | **45.1** | + 26 % |
 | GPT-OSS 20B, MXFP4 | 11.3 | 103.9 | **129.6** | + 25 % |
 | Relic-Y2K 20B, Q4_K_M | 13.9 | 29.0 | **32.7** | + 13 % |
-| phi-4 14B, Q8_0 | 14.5 | 33.2 | **38.7** | + 17 % |
+| Phi-4 14B, Q8_0 | 14.5 | 33.2 | **38.7** | + 17 % |
 | Muse Glimmer 1.5 30B, Q4_K_M | 15.8 | 25.3 | **30.5** | + 21 % |
 | AREX-2 27B, Q4_K_M | 16.0 | 22.9 | **28.8** | + 26 % |
 | Nemotron 3 Nano 30B, Q4_0 † | 17.0 | 100.7 | **131.1** | + 30 % |
