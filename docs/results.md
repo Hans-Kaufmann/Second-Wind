@@ -584,17 +584,18 @@ On 22 December 2026, with all six patches, the pull request #32220 and the clock
 
 ## Rented cards
 
-On 22 and 23 December 2026 we rented seven PCs with two cards each on [vast.ai](https://vast.ai) and ran the same tests on all of them: build llama.cpp b13448 with the patches, run `tests/compare.sh` on three models and `tests/answers.sh` on the smallest one. The first three ran before patch 6 was public. All seven run native Linux in a container (Ubuntu 24.04), with CUDA 12.8 and driver 580, on the Tesla P100 driver 550. All cards are of the GTX 10 generation (compute capability 6.1, the Tesla P100 6.0), each on PCIe 3.0 x16.
+On 22 and 23 December 2026 we rented nine PCs with two cards each on [vast.ai](https://vast.ai) and ran the same tests on all of them: build llama.cpp b13448 with the patches, run `tests/compare.sh` on three models and `tests/answers.sh` on the smallest one. The first three ran before patch 6 was public. A tenth PC, again with two Quadro P4000, ran only the smallest model. All of them run native Linux in a container (Ubuntu 24.04), with CUDA 12.8 and driver 580, on the Tesla P100 driver 550. All cards are of the GTX 10 generation (compute capability 6.1, the Tesla P100 6.0).
 
-| | 2x Titan Xp | 2x Tesla P40 | 2x GTX 1070 | 2x Quadro P4000 | 2x GTX 1060 6 GB | 2x GTX 1060 3 GB | 2x Tesla P100 |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| Patches | 1 to 5 | 1 to 5 | 1 to 5 | 1 to 6 | 1 to 6 | 1 to 6 | 1 to 6, but 3 and 6 leave this chip out |
-| Memory per card | 12 GB | 24 GB | 8 GB | 8 GB | 6 GB | 3 GB | 16 GB |
-| Power limit | 150 W (standard is 250 W) | 250 W | 130 W | 105 W | 100 W | 120 W | 175 W (standard is 250 W) |
-| Highest clock in the test | 1,898 MHz | 1,531 MHz | 1,911 MHz | 1,708 MHz | 1,949 MHz | 1,974 MHz | 1,328 MHz |
-| Reading its own memory | 443 GB/s | 257 GB/s | 222 GB/s | 223 GB/s | 160 to 165 GB/s | 161 to 168 GB/s | not measured |
-| Hottest | 63 C | 54 C | 54 C | 83 C | 68 C | 55 C | 65 C |
-| Processor | Xeon E5-2630 v4 | two Xeon E5-2678 v3, one card on each | Xeon E5-2630 v4 | Xeon W-2123 | two Xeon E5-2698 v4, one card on each | Xeon E5-2697A v4 | Xeon E5-2696 v4 |
+| | 2x Titan Xp | 2x Tesla P40 | 2x GTX 1070 | 2x Quadro P4000 | 2x GTX 1060 6 GB | 2x GTX 1060 3 GB | 2x Tesla P100 | 2x GTX 1080 | 2x GTX 1070 Ti |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Patches | 1 to 5 | 1 to 5 | 1 to 5 | 1 to 6 | 1 to 6 | 1 to 6 | 1 to 6, but 3 and 6 leave this chip out | 1 to 6 | 1 to 6 |
+| Memory per card | 12 GB | 24 GB | 8 GB | 8 GB | 6 GB | 3 GB | 16 GB | 8 GB | 8 GB |
+| Power limit | 150 W (standard is 250 W) | 250 W | 130 W | 105 W | 100 W | 120 W | 175 W (standard is 250 W) | 130 W (standard is 180 W) | 130 W (standard is 180 W) |
+| Highest clock in the test | 1,898 MHz | 1,531 MHz | 1,911 MHz | 1,708 MHz | 1,949 MHz | 1,974 MHz | 1,328 MHz | 1,923 MHz | 1,873 and 1,898 MHz |
+| Reading its own memory | 443 GB/s | 257 GB/s | 222 GB/s | 223 GB/s | 160 to 165 GB/s | 161 to 168 GB/s | not measured | 248 to 250 GB/s | 222 GB/s |
+| Hottest | 63 C | 54 C | 54 C | 83 C | 68 C | 55 C | 65 C | 56 C | 74 C |
+| PCIe 3.0 lanes | 16 and 16 | 16 and 16 | 16 and 16 | 16 and 16 | 16 and 16 | 16 and 16 | 16 and 16 | 16 and 8 | 8 and 4 |
+| Processor | Xeon E5-2630 v4 | two Xeon E5-2678 v3, one card on each | Xeon E5-2630 v4 | Xeon W-2123 | two Xeon E5-2698 v4, one card on each | Xeon E5-2697A v4 | Xeon E5-2696 v4 | two Xeon E5-2680 v4, one card on each | Core i3-4160, two cores |
 
 Writing in tokens per second, reading speed in brackets, one run of three repetitions each:
 
@@ -621,6 +622,7 @@ Writing in tokens per second, reading speed in brackets, one run of three repeti
 | Qwen 3.5 4B Q6_K | 40.1 (741) | 44.0 (736) | 40.7 (733) | 53.7 (1223) | **64.6** (1311) | + 20 % |
 | Gemma 4 12B Q6_K | does not fit | does not fit | 14.8 (257) | 22.0 (411) | **24.9** (428) | + 13 % |
 | GPT-OSS 20B MXFP4, with patch 6 | does not fit | does not fit | 53.7 (719) | 75.5 (1182) | **94.5** (1231) | + 25 % |
+| Qwen 3.5 4B Q6_K in the tenth PC | 40.0 (745) | 44.1 (737) | 40.4 (733) | 52.2 (1101) | **64.1** (1251) | + 23 % |
 
 | 2x GTX 1060 6 GB | one card, stock | one card, patched | half the layers each, stock | both on every layer, stock | both on every layer, patched | gain |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -638,18 +640,31 @@ Writing in tokens per second, reading speed in brackets, one run of three repeti
 | Gemma 4 12B Q6_K | 21.5 (416) | 21.3 (416) | 21.4 (416) | 29.3 (545) | **32.7** (598) | + 12 % |
 | GPT-OSS 20B MXFP4 | 70.2 (522) | 70.2 (521) | 69.7 (522) | 90.9 (887) | **106.8** (944) | + 17 % |
 
+| 2x GTX 1080 | one card, stock | one card, patched | half the layers each, stock | both on every layer, stock | both on every layer, patched | gain |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Qwen 3.5 4B Q6_K | 46.6 (1016) | 51.0 (1005) | 48.1 (1037) | 60.1 (1417) | **72.5** (1561) | + 21 % |
+| Gemma 4 12B Q6_K | does not fit | does not fit | 17.4 (376) | 25.2 (518) | **32.0** (573) | + 27 % |
+| GPT-OSS 20B MXFP4, with patch 6 | does not fit | does not fit | 63.3 (1056) | 78.0 (1423) | **107.3** (1591) | + 38 % |
+
+| 2x GTX 1070 Ti | one card, stock | one card, patched | half the layers each, stock | both on every layer, stock | both on every layer, patched | gain |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Qwen 3.5 4B Q6_K | 46.4 (956) | 48.2 (948) | 47.4 (969) | 58.9 (1063) | **69.0** (1387) | + 17 % |
+| Gemma 4 12B Q6_K | does not fit | does not fit | 17.3 (354) | 24.9 (404) | **30.1** (505) | + 21 % |
+| GPT-OSS 20B MXFP4, with patch 6 | does not fit | does not fit | 61.7 (990) | 83.1 (1126) | **102.6** (1415) | + 23 % |
+
 - **Both cards on every layer was the fastest way everywhere,** for stock llama.cpp too. "Gain" is against that.
 - **Against half the layers each** the gain is 31 to 96 %. That is what llama.cpp does with two cards unless you tell it otherwise, so part of it is llama.cpp's own `-sm tensor`.
-- **The two GTX 1060 with 6 GB cannot reach each other's memory,** their driver says, and they hang on two different processors. Patch 1 goes through the PC's memory, so it works there too. GPT-OSS is too big for them, so they got a second Gemma instead. On the PC with the 3 GB ones our small test for the direct way got stuck, we don't know why. The patches ran there without trouble.
+- **The size of the processor hardly mattered.** The tenth PC has a Core i9-7960X with 16 cores and 8 lanes per card, the first one with Quadros a Xeon W-2123 with 4 cores and 16 lanes. Writing came out level, reading was 5 to 10 % slower with 8 lanes. The Core i3 with two cores was enough for two GTX 1070 Ti, but it needed 23 minutes to build llama.cpp.
+- **The two GTX 1060 with 6 GB cannot reach each other's memory,** their driver says, and they hang on two different processors. Patch 1 goes through the PC's memory, so it works there too. GPT-OSS is too big for them, so they got a second Gemma instead. The pairs of GTX 1080 and GTX 1070 Ti cannot do it either. On the PC with the 3 GB ones and on the tenth PC our small test for the direct way got stuck, we don't know why. The patches ran there without trouble.
 - **The same script on our own two 1080 Ti,** native Linux: 80.5 and 100.3 for Qwen 3.5, 109.8 and 134.6 for GPT-OSS. Gemma was not part of that run, the 35.5 and 45.6 on the front page are from the [first round](#speed).
 - **On one Tesla P100 the patches bring nothing we could measure,** because patches 3 and 6 leave it out. All of its gain comes from the two cards working together.
-- **On one card patch 3 brings less here** than on our 1080 Ti: 5 to 11 %, against 10 to 17 % there on native Linux. The Titans ran with a lowered power limit, which may be part of it. We did not look into the others.
+- **On one card patch 3 brings less here** than on our 1080 Ti: 4 to 11 %, against 10 to 17 % there on native Linux. The Titans ran with a lowered power limit, which may be part of it. We did not look into the others.
 - **GPT-OSS did not get faster on one card,** because patch 3 does not know its format.
-- **The answers,** Qwen 3.5 4B, 1,024 tokens one at a time: with every patch, on one card and on both, mean KLD 0.000001 at most and the same top token in 100 %, on six of the seven PCs. With 3 GB the model does not fit on one card, so there it was checked on both only.
+- **The answers,** Qwen 3.5 4B, 1,024 tokens one at a time: with every patch, on one card and on both, mean KLD 0.000001 at most and the same top token in 100 %, on nine of the ten PCs. With 3 GB the model does not fit on one card, so there it was checked on both only.
 - **On the Tesla P100 it was 99.804 %** with both cards, one token of 510. That comes from the test: llama.cpp saves the reference rounded to 16 bits, and two tokens that are nearly level can then change places. Compared with itself, with patches 2, 3, 5 and 6 off both times, the reference gives the same 99.804 %.
-- **One more pair gave no numbers.** On a PC with two GTX 1080 Ti, copies straight from card to card arrived wrong, in both directions, while copies through the PC's memory were right. The answer test gave no result there, not even with plain llama.cpp on one card, and we gave that PC up. The IOMMU, a protection for the PC's memory, can cause such wrong copies. We have not proven that it did here. On the pairs of Quadros and Tesla P100 the same copies were right.
+- **One more pair gave no numbers.** On a PC with two GTX 1080 Ti, copies straight from card to card arrived wrong, in both directions, while copies through the PC's memory were right. The answer test gave no result there, not even with plain llama.cpp on one card, and we gave that PC up. The IOMMU, a protection for the PC's memory, can cause such wrong copies. We have not proven that it did here. It was on there, and also on the two PCs where our test got stuck. It was off on the first PC with Quadros and on the one with the Tesla P100, where the same copies were right.
 
-**NCCL worked on none of the five PCs where we tried it. On four it stopped.** It was installed in the container, so llama.cpp used it by itself, and every run with both cards on every layer and patches broke off. On the P40 and the GTX 1070 we kept this message:
+**NCCL worked on none of the eight PCs where we tried it. On seven it stopped.** It was installed in the container, so llama.cpp used it by itself, and every run with both cards on every layer and patches broke off. On the P40 and the GTX 1070 we kept this message:
 
 ```
 CUDA error: unhandled cuda error (run with NCCL_DEBUG=INFO for details)
@@ -659,7 +674,7 @@ CUDA error: unhandled cuda error (run with NCCL_DEBUG=INFO for details)
 
 NCCL starts without a complaint and fails at the first sum. On the Quadros we asked it for more, and the reason it gave is `Cuda failure 'named symbol not found'`. It was NCCL 2.32.7 made for CUDA 13, and CUDA 13 dropped these cards. On our own PC the same version made for CUDA 12 works. So the code for these cards is very likely missing in the edition for CUDA 13. We have not tried the other edition on a rented PC.
 
-On the fifth, with the Tesla P100, it did not start: `CUDA driver version is insufficient for CUDA runtime version`. That PC has driver 550. llama.cpp then used its own way of adding up by itself and wrote 71.4 with Qwen 3.5 and the other patches, against 74.5 with patch 1.
+On the eighth, with the Tesla P100, it did not start: `CUDA driver version is insufficient for CUDA runtime version`. That PC has driver 550. llama.cpp then used its own way of adding up by itself and wrote 71.4 with Qwen 3.5 and the other patches, against 74.5 with patch 1.
 
 Two other ideas are ruled out: keeping NCCL from going straight from card to card (`NCCL_P2P_DISABLE=1`) gave the same error, and one of the containers had 94 GB of shared memory. All numbers above were made with `GGML_CUDA_ALLREDUCE=internal`, which picks patch 1.
 

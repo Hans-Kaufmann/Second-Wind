@@ -29,7 +29,7 @@ The patches bring Gemma 4 12B from 25 to about 42 tokens per second. Then we tri
 
 On the first rented PC every test with our patches on both cards stopped, while stock llama.cpp ran. It looked like our mistake. It was a library we had not asked for: when NVIDIA's NCCL is installed, llama.cpp builds it in and uses it by itself on Linux, instead of the code that patch 1 fixes. On our own PC it had never been installed, except where we wanted to compare it. So we had tested patch 1 there and not on the rented PC.
 
-NCCL works on our two cards and on none of the five rented pairs where we tried it. On four it stopped, [very likely](results.md#rented-cards) because the edition installed there was made for CUDA 13, which dropped these cards. On the fifth the driver was too old for it. What we changed: the build command on the front page leaves it out, and the test scripts now say which way of adding up they mean.
+NCCL works on our two cards and on none of the eight rented pairs where we tried it. On seven it stopped, [very likely](results.md#rented-cards) because the edition installed there was made for CUDA 13, which dropped these cards. On the eighth the driver was too old for it. What we changed: the build command on the front page leaves it out, and the test scripts now say which way of adding up they mean.
 
 ## What did not work
 
@@ -54,7 +54,7 @@ Without patch 4, `LLAMA_GRAPH_REUSE_DISABLE=1` avoids the crash, and so does pat
 ## Measuring
 
 - **Check each card on its own first.** Two cards always wait for the slower one, so one slow card makes every two-card number wrong. `tests/card_health/read_speed.py` takes a few seconds.
-- **Look at how many lanes each card has.** `nvidia-smi --query-gpu=name,pcie.link.width.current --format=csv` shows it. In a rented PC with four cards one had 4 lanes instead of 16, and the way where all cards work on every layer was [a fifth slower](results.md#four-cards) than in a PC where all had 16.
+- **Look at how many lanes each card has.** `nvidia-smi --query-gpu=name,pcie.link.width.current --format=csv` shows it. In a rented PC with four cards one had 4 lanes instead of 16, and the way where all cards work on every layer was [a fifth slower](results.md#four-cards) than in a PC where all had 16. The offer for a rented PC may only name the lanes of the first card: in two of ours the second card had half as many.
 - **A video playing in the browser costs two cards much more than one.** They wait for each other about a hundred times per token, so every interruption counts twice.
 - **With SLI switched on, `nvidia-smi` showed the same temperature and memory use for both cards** while one was busy and the other idle. Use something like HWiNFO.
 - **The memory clock you set is not the one CUDA gets.** These cards are set to 1400 MHz, but HWiNFO showed 1276 MHz in every second they spent on CUDA work. The driver uses a slower state for CUDA, 1251 MHz on these cards, and adds the overclock to that. Check what your card really runs at before you compare numbers.
