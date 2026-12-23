@@ -284,7 +284,7 @@ Splitting a model over two cards adds up numbers in a different order than one c
 ## Before you get excited
 
 > [!WARNING]
-> **Most of this comes from one PC,** under Windows 11 with WSL2 and under Zorin OS. Sixteen rented PCs, most of them with [other GTX 10 cards](#on-other-gtx-10-cards), ran a short version of it. Windows without WSL2 and two cards that do not match are not tested.
+> **These results come from limited testing,** under Windows 11 with WSL2 and under Zorin OS. Sixteen rented PCs, most of them with [other GTX 10 cards](#on-other-gtx-10-cards), ran a short version of it. Windows without WSL2 and two cards that do not match are not tested.
 
 - **On native Linux you gain less,** because llama.cpp is already better there. Try it with `-sm tensor` and no patches first.
 - **Patch 2 with a part of the model on the processor is not tested here.** On one GTX 1070, with the experts on the processor and a helper model, kaswani29 [measured the same idea](https://github.com/ggml-org/llama.cpp/pull/27721#issuecomment-7979378141) 10 to 50 % slower for Qwen 4, and about level or a little faster for two other models. If you run it that way, compare with and without the switch.
