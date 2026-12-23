@@ -89,7 +89,8 @@ With an MTP helper file, or with several chats at once. These are real chats wit
 > [!IMPORTANT]
 > **Who did what.** This was my idea: I have two 1080 Ti that I look after a bit too well, and the second one was mostly just sitting there. I set the goal, picked the direction, and kept sending things back to be tested again. **Claude, an AI by Anthropic, wrote the code, the tests and these pages, and ran the measurements.**
 >
-> I do physics, not CUDA, so nobody who reads this kind of code for a living has checked it yet. Please do before you trust it.
+> I do physics, not CUDA, so nobody who reads this kind of code for a living has checked it yet.
+> Please do so before you trust it.
 
 ## On native Linux
 
