@@ -29,7 +29,7 @@ The patches bring Gemma 4 12B from 25 to about 42 tokens per second. Then we tri
 
 On the first rented PC every test with our patches on both cards stopped, while stock llama.cpp ran. It looked like our mistake. It was a library we had not asked for: when NVIDIA's NCCL is installed, llama.cpp builds it in and uses it by itself on Linux, instead of the code that patch 1 fixes. On our own PC it had never been installed, except where we wanted to compare it. So we had tested patch 1 there and not on the rented PC.
 
-NCCL works on our two cards and stopped on the four rented pairs where we tried it. [Very likely](results.md#rented-cards) because the edition installed there was made for CUDA 13, which dropped these cards. What we changed: the build command on the front page leaves it out, and the test scripts now say which way of adding up they mean.
+NCCL works on our two cards and on none of the five rented pairs where we tried it. On four it stopped, [very likely](results.md#rented-cards) because the edition installed there was made for CUDA 13, which dropped these cards. On the fifth the driver was too old for it. What we changed: the build command on the front page leaves it out, and the test scripts now say which way of adding up they mean.
 
 ## What did not work
 
@@ -59,7 +59,10 @@ Without patch 4, `LLAMA_GRAPH_REUSE_DISABLE=1` avoids the crash, and so does pat
 - **With SLI switched on, `nvidia-smi` showed the same temperature and memory use for both cards** while one was busy and the other idle. Use something like HWiNFO.
 - **The memory clock you set is not the one CUDA gets.** These cards are set to 1400 MHz, but HWiNFO showed 1276 MHz in every second they spent on CUDA work. The driver uses a slower state for CUDA, 1251 MHz on these cards, and adds the overclock to that. Check what your card really runs at before you compare numbers.
 - **CUDA from NVIDIA's single archives needs one extra link.** They unpack into `lib`, but `nvcc` looks in `lib64`. On a PC with an older CUDA installed it then quietly took the old library, and `launch_cost` crashed. `ln -s lib lib64` in the CUDA folder fixes it.
-- **Four chats at once heat a card much more than one.** After 13 minutes the warmer card was at 87 C and slowing itself down, while the shorter tests that day never took it past 80 C.
+- **Four chats at once heat a card much more than one.** After 13 minutes the warmer card was at 87 C and slowing itself down, while the shorter tests that day never took it past 80 C. The glass side panel was on. Without it, even longer runs stay at 80 C or below.
+- **A low power limit eats part of the gain.** Rented cards often have one. Two Titan Xp held at 150 W gained 19 % in a short test and [8 % with four chats](results.md#the-longest-run) once they were warm.
+- **Compare the reference with itself.** On two Tesla P100 one token of 510 came out different with the patches. It came out different without them too, because llama.cpp saves the reference rounded.
+- **When a test counts a mistake, it should also keep the answer.** Our 55-minute test counted one wrong code word and threw the answer away. Only because every question can be repeated could we see that the model gets it wrong by itself.
 - **Loading the model anew for every run can fake a gain.** Patch 6 first seemed to bring 6.3 % for GPT-OSS under WSL2. The runs without it had probably caught more of the PC's slow moments. With the model loaded once, and the patch switched off and on in turns, it was 2 to 3 %. On native Linux, which is steadier, it is 6.7 %.
 - **"One card" is not enough, say which one.** We wrote that SLI makes no difference for one card alone. That was measured on the second card only. The first one does get slower.
 - **A test can pass without reaching the code.** llama.cpp's own tests passed at once with the new calculation switched on. Most of the small test cases never used it, because llama.cpp sends narrow matrices elsewhere. We counted, and added cases with the sizes of real models.
