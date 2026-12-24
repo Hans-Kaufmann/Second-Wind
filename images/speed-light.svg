@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 366" width="860" height="366" role="img" aria-label="Writing speed in four kinds of use">
 <title>Plain chat, helper file, several chats</title>
-<desc>Plain chat: llama.cpp on one card 24.8, Second.Wind on two cards 40.5; With the helper file, text: llama.cpp on one card 36, Second.Wind on two cards 47; With the helper file, code: llama.cpp on one card 56, Second.Wind on two cards 76; Four chats at once, together: llama.cpp on one card 73, Second.Wind on two cards 100</desc>
+<desc>Plain chat: llama.cpp on one card 24.6, Second.Wind on two cards 48.6; With the helper file, text: llama.cpp on one card 36, Second.Wind on two cards 68; With the helper file, code: llama.cpp on one card 56, Second.Wind on two cards 102; Four chats at once, together: llama.cpp on one card 72, Second.Wind on two cards 131</desc>
 <rect width="860" height="366" rx="10" fill="#ffffff"/>
 <g font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif">
 <text x="20" y="32" font-size="17" font-weight="600" fill="#191919">Plain chat, helper file, several chats</text>
@@ -8,32 +8,33 @@
 <rect x="224" y="64" width="11" height="11" rx="2.5" fill="#ee6c1e"/><text x="242" y="74" font-size="13" fill="#666666">llama.cpp, one card</text>
 <rect x="391" y="64" width="11" height="11" rx="2.5" fill="#76b900"/><text x="409" y="74" font-size="13" fill="#666666">Second.Wind, two cards</text>
 <line x1="224" y1="92" x2="224" y2="338" stroke="#e7e7e7"/><text x="224" y="355" font-size="12" text-anchor="middle" fill="#666666">0</text>
-<line x1="311.333" y1="92" x2="311.333" y2="338" stroke="#e7e7e7"/><text x="311.333" y="355" font-size="12" text-anchor="middle" fill="#666666">20</text>
-<line x1="398.667" y1="92" x2="398.667" y2="338" stroke="#e7e7e7"/><text x="398.667" y="355" font-size="12" text-anchor="middle" fill="#666666">40</text>
-<line x1="486" y1="92" x2="486" y2="338" stroke="#e7e7e7"/><text x="486" y="355" font-size="12" text-anchor="middle" fill="#666666">60</text>
-<line x1="573.333" y1="92" x2="573.333" y2="338" stroke="#e7e7e7"/><text x="573.333" y="355" font-size="12" text-anchor="middle" fill="#666666">80</text>
-<line x1="660.667" y1="92" x2="660.667" y2="338" stroke="#e7e7e7"/><text x="660.667" y="355" font-size="12" text-anchor="middle" fill="#666666">100</text>
-<line x1="748" y1="92" x2="748" y2="338" stroke="#e7e7e7"/><text x="748" y="355" font-size="12" text-anchor="middle" fill="#666666">120</text>
+<line x1="298.857" y1="92" x2="298.857" y2="338" stroke="#e7e7e7"/><text x="298.857" y="355" font-size="12" text-anchor="middle" fill="#666666">20</text>
+<line x1="373.714" y1="92" x2="373.714" y2="338" stroke="#e7e7e7"/><text x="373.714" y="355" font-size="12" text-anchor="middle" fill="#666666">40</text>
+<line x1="448.571" y1="92" x2="448.571" y2="338" stroke="#e7e7e7"/><text x="448.571" y="355" font-size="12" text-anchor="middle" fill="#666666">60</text>
+<line x1="523.429" y1="92" x2="523.429" y2="338" stroke="#e7e7e7"/><text x="523.429" y="355" font-size="12" text-anchor="middle" fill="#666666">80</text>
+<line x1="598.286" y1="92" x2="598.286" y2="338" stroke="#e7e7e7"/><text x="598.286" y="355" font-size="12" text-anchor="middle" fill="#666666">100</text>
+<line x1="673.143" y1="92" x2="673.143" y2="338" stroke="#e7e7e7"/><text x="673.143" y="355" font-size="12" text-anchor="middle" fill="#666666">120</text>
+<line x1="748" y1="92" x2="748" y2="338" stroke="#e7e7e7"/><text x="748" y="355" font-size="12" text-anchor="middle" fill="#666666">140</text>
 <text x="210" y="127" font-size="14" text-anchor="end" fill="#191919">Plain chat</text>
-<path d="M224 103 h104.293 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-104.293z" fill="#ee6c1e"/>
-<text x="339.293" y="116.5" font-size="13" fill="#191919"><tspan font-weight="400">24.8</tspan><tspan dx="8" fill="#666666">llama.cpp, one card</tspan></text>
-<path d="M224 123 h172.85 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-172.85z" fill="#76b900"/>
-<text x="407.85" y="136.5" font-size="13" fill="#191919"><tspan font-weight="700">40.5</tspan><tspan dx="8" fill="#666666">Second.Wind, two cards</tspan></text>
+<path d="M224 103 h88.0743 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-88.0743z" fill="#ee6c1e"/>
+<text x="323.074" y="116.5" font-size="13" fill="#191919"><tspan font-weight="400">24.6</tspan><tspan dx="8" fill="#666666">llama.cpp, one card</tspan></text>
+<path d="M224 123 h177.903 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-177.903z" fill="#76b900"/>
+<text x="412.903" y="136.5" font-size="13" fill="#191919"><tspan font-weight="700">48.6</tspan><tspan dx="8" fill="#666666">Second.Wind, two cards</tspan></text>
 <text x="210" y="187" font-size="14" text-anchor="end" fill="#191919">With the helper file, text</text>
-<path d="M224 163 h153.2 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-153.2z" fill="#ee6c1e"/>
-<text x="388.2" y="176.5" font-size="13" fill="#191919"><tspan font-weight="400">36</tspan></text>
-<path d="M224 183 h201.233 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-201.233z" fill="#76b900"/>
-<text x="436.233" y="196.5" font-size="13" fill="#191919"><tspan font-weight="700">47</tspan></text>
+<path d="M224 163 h130.743 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-130.743z" fill="#ee6c1e"/>
+<text x="365.743" y="176.5" font-size="13" fill="#191919"><tspan font-weight="400">36</tspan></text>
+<path d="M224 183 h250.514 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-250.514z" fill="#76b900"/>
+<text x="485.514" y="196.5" font-size="13" fill="#191919"><tspan font-weight="700">68</tspan></text>
 <text x="210" y="247" font-size="14" text-anchor="end" fill="#191919">With the helper file, code</text>
-<path d="M224 223 h240.533 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-240.533z" fill="#ee6c1e"/>
-<text x="475.533" y="236.5" font-size="13" fill="#191919"><tspan font-weight="400">56</tspan></text>
-<path d="M224 243 h327.867 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-327.867z" fill="#76b900"/>
-<text x="562.867" y="256.5" font-size="13" fill="#191919"><tspan font-weight="700">76</tspan></text>
+<path d="M224 223 h205.6 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-205.6z" fill="#ee6c1e"/>
+<text x="440.6" y="236.5" font-size="13" fill="#191919"><tspan font-weight="400">56</tspan></text>
+<path d="M224 243 h377.771 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-377.771z" fill="#76b900"/>
+<text x="612.771" y="256.5" font-size="13" fill="#191919"><tspan font-weight="700">102</tspan></text>
 <text x="210" y="307" font-size="14" text-anchor="end" fill="#191919">Four chats at once, together</text>
-<path d="M224 283 h314.767 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-314.767z" fill="#ee6c1e"/>
-<text x="549.767" y="296.5" font-size="13" fill="#191919"><tspan font-weight="400">73</tspan></text>
-<path d="M224 303 h432.667 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-432.667z" fill="#76b900"/>
-<text x="667.667" y="316.5" font-size="13" fill="#191919"><tspan font-weight="700">100</tspan></text>
+<path d="M224 283 h265.486 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-265.486z" fill="#ee6c1e"/>
+<text x="500.486" y="296.5" font-size="13" fill="#191919"><tspan font-weight="400">72</tspan></text>
+<path d="M224 303 h486.314 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-486.314z" fill="#76b900"/>
+<text x="721.314" y="316.5" font-size="13" fill="#191919"><tspan font-weight="700">131</tspan></text>
 <line x1="224" y1="92" x2="224" y2="338" stroke="#c2c2c2"/>
 </g>
 </svg>
