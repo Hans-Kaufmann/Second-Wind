@@ -1,0 +1,197 @@
+diff --git a/ggml/src/ggml-cuda/ggml-cuda.cu b/ggml/src/ggml-cuda/ggml-cuda.cu
+index 588450f..9996fe8 100644
+--- a/ggml/src/ggml-cuda/ggml-cuda.cu
++++ b/ggml/src/ggml-cuda/ggml-cuda.cu
+@@ -2769,6 +2769,10 @@ static void ggml_cuda_graph_evaluate_and_capture(ggml_backend_cuda_context * cud
+             ggml_cuda_src1_reuse & src1_reuse = cuda_ctx->src1_reuse;
+             src1_reuse.release();
+ 
++            // Q6_K matrices in planes that were computed together with an earlier one
++            static const int planes_merge = ggml_cuda_env_int("GGML_CUDA_Q6K_MERGE", 1);
++            std::unordered_set<const ggml_tensor *> computed_early;
++
+             for (int i = 0; i < cgraph->n_nodes; i++) {
+                 ggml_tensor * node = cgraph->nodes[i];
+ #ifdef USE_CUDA_GRAPH
+@@ -2820,6 +2824,10 @@ static void ggml_cuda_graph_evaluate_and_capture(ggml_backend_cuda_context * cud
+                     continue;
+                 }
+ 
++                if (computed_early.count(node) != 0) {
++                    continue;
++                }
++
+                 ggml_cuda_internal_async_join(*cuda_ctx, node);
+ 
+                 if (is_concurrent_event_active) {
+@@ -2864,12 +2872,24 @@ static void ggml_cuda_graph_evaluate_and_capture(ggml_backend_cuda_context * cud
+                 GGML_UNUSED(integrated);
+ #endif  // NDEBUG
+ 
++                std::vector<ggml_tensor *> partners;
++                if (planes_merge != 0 && node->op == GGML_OP_MUL_MAT && stream_ctx.concurrent_events.empty() && !ggml_cuda_internal_async_open(*cuda_ctx)) {
++                    partners = ggml_cuda_q6k_planes_partners(cgraph, i);
++                    for (const ggml_tensor * t : partners) {
++                        ggml_cuda_internal_async_join(*cuda_ctx, t);
++                    }
++                }
++
+                 bool ok = ggml_cuda_compute_forward(*cuda_ctx, node);
+                 if (!ok) {
+                     GGML_LOG_ERROR("%s: op not supported %s (%s)\n", __func__, node->name, ggml_op_name(node->op));
+                 }
+                 GGML_ASSERT(ok);
+                 src1_reuse.written(node);
++                for (const ggml_tensor * t : partners) {
++                    src1_reuse.written(t);
++                    computed_early.insert(t);
++                }
+ 
+                 if (!is_concurrent_event_active) {
+                     try_launch_concurrent_event(node);
+@@ -2877,6 +2897,9 @@ static void ggml_cuda_graph_evaluate_and_capture(ggml_backend_cuda_context * cud
+             }
+ 
+             src1_reuse.enabled = false;
++            if (planes_merge == 2 && !computed_early.empty()) { // test only
++                fprintf(stderr, "MERGED card %d: %zu of %d nodes computed early\n", cuda_ctx->device, computed_early.size(), cgraph->n_nodes);
++            }
+             src1_reuse.release();
+ 
+             ggml_cuda_internal_async_join(*cuda_ctx, nullptr);
+diff --git a/ggml/src/ggml-cuda/mmvq-staged.cuh b/ggml/src/ggml-cuda/mmvq-staged.cuh
+index 7ec0713..e97fa65 100644
+--- a/ggml/src/ggml-cuda/mmvq-staged.cuh
++++ b/ggml/src/ggml-cuda/mmvq-staged.cuh
+@@ -110,9 +110,17 @@ static __global__ void q6_K_to_planes(const uint8_t * __restrict__ in, uint8_t *
+     }
+ }
+ 
++// Up to 4 matrices that read the same input, computed in one launch, so the card has to fill and empty itself only once for all of them.
++struct q6k_planes_set {
++    const char * x[4];
++    float * dst[4];
++    int groups[4];     // rows/8
++    int stride_dst[4];
++};
++
+ // NC columns (tokens) at once: the weights are read and unpacked once for all of them
+ template <int NC> __launch_bounds__(8*32, NC >= 4 ? 3 : 1) // 3 blocks at once need at most 80 registers per thread
+-static __global__ void mul_mat_vec_q6_K_planes(const char * __restrict__ x, const block_q8_1 * __restrict__ y, float * __restrict__ dst, const int nb, const int stride_y, const int stride_dst) {
++static __global__ void mul_mat_vec_q6_K_planes(const q6k_planes_set set, const block_q8_1 * __restrict__ y, const int nb, const int stride_y) {
+ #if __CUDA_ARCH__ >= 610
+     constexpr int W = 8, CH = NC <= 4 ? 16 : 8; // rows per block, Q6_K blocks of input staged at a time
+     __shared__ __align__(16) int4   u[NC][CH*16];  // 16 groups of 16 numbers per block
+@@ -123,7 +131,21 @@ static __global__ void mul_mat_vec_q6_K_planes(const char * __restrict__ x, cons
+     // this turns the sums into floats with one subtraction, conversions are slow on Pascal.
+     constexpr int MAGIC = 0x4B400000; constexpr float MAGIC_F = 12582912.0f;
+     const int lane = threadIdx.x, w = threadIdx.y, tid = w*32 + lane, e = lane >> 3, p = lane & 7;
+-    const char * base = x + (size_t) blockIdx.x*nb*8*sizeof(block_q6_K);
++    // This block computes 8 rows of one matrix of the set. Written out, because with a variable index the compiler
++    // copies the whole set to the stack first, and the loop took twice as long.
++    int group = blockIdx.x, stride_dst = set.stride_dst[0];
++    const char * x = set.x[0];
++    float * dst = set.dst[0];
++    if (group >= set.groups[0]) {
++        group -= set.groups[0]; x = set.x[1]; dst = set.dst[1]; stride_dst = set.stride_dst[1];
++        if (group >= set.groups[1]) {
++            group -= set.groups[1]; x = set.x[2]; dst = set.dst[2]; stride_dst = set.stride_dst[2];
++            if (group >= set.groups[2]) {
++                group -= set.groups[2]; x = set.x[3]; dst = set.dst[3]; stride_dst = set.stride_dst[3];
++            }
++        }
++    }
++    const char * base = x + (size_t) group*nb*8*sizeof(block_q6_K);
+     const uint4 * ql = (const uint4 *) base + (w*nb + e)*8 + p;
+     const uint2 * qh = (const uint2 *) (base + nb*1024) + (w*nb + e)*8 + p;
+     const uint4 * sc = (const uint4 *) (base + nb*1536) + w*nb;
+@@ -175,7 +197,7 @@ static __global__ void mul_mat_vec_q6_K_planes(const char * __restrict__ x, cons
+ #pragma unroll
+     for (int j = 0; j < NC; j++) {
+         const float sum = warp_reduce_sum<32, true>(t[j]);
+-        if (lane == 0) dst[(size_t) j*stride_dst + blockIdx.x*W + w] = sum;
++        if (lane == 0) dst[(size_t) j*stride_dst + group*W + w] = sum;
+     }
+ #endif
+ }
+diff --git a/ggml/src/ggml-cuda/mmvq.cu b/ggml/src/ggml-cuda/mmvq.cu
+index 0f32c71..768d735 100644
+--- a/ggml/src/ggml-cuda/mmvq.cu
++++ b/ggml/src/ggml-cuda/mmvq.cu
+@@ -1261,6 +1261,42 @@ void ggml_cuda_q6k_planes_forget(const void * data, const size_t size) {
+     }
+ }
+ 
++static thread_local std::vector<ggml_tensor *> q6k_planes_next; // to be computed together with the next matrix
++
++std::vector<ggml_tensor *> ggml_cuda_q6k_planes_partners(const ggml_cgraph * cgraph, const int i) {
++    q6k_planes_next.clear();
++    const auto fits = [](const ggml_tensor * t) {
++        return t->op == GGML_OP_MUL_MAT && (t->flags & GGML_TENSOR_FLAG_COMPUTE) != 0 && t->type == GGML_TYPE_F32 && t->src[0]->type == GGML_TYPE_Q6_K &&
++            t->src[1]->ne[1] <= MMVQ_MAX_BATCH_SIZE && t->src[1]->ne[2]*t->src[1]->ne[3] == 1 && ggml_cuda_q6k_planes_has(t->src[0]->data);
++    };
++    const auto overlap = [](const ggml_tensor * a, const ggml_tensor * b) {
++        return (const char *) a->data < (const char *) b->data + ggml_nbytes(b) && (const char *) b->data < (const char *) a->data + ggml_nbytes(a);
++    };
++    const ggml_tensor * first = cgraph->nodes[i];
++    if (!fits(first)) {
++        return {};
++    }
++    for (int j = i + 1; j < cgraph->n_nodes && j < i + 64 && q6k_planes_next.size() < 3; j++) {
++        ggml_tensor * t = cgraph->nodes[j];
++        if (!fits(t) || t->src[1] != first->src[1]) {
++            continue;
++        }
++        // t is written earlier than planned: nothing in between may still use that memory
++        bool unused = !overlap(t, first) && !overlap(t, first->src[1]);
++        for (int k = i + 1; k < j && unused; k++) {
++            const ggml_tensor * between = cgraph->nodes[k];
++            unused = !overlap(t, between);
++            for (int s = 0; s < GGML_MAX_SRC && unused; s++) {
++                unused = between->src[s] == nullptr || between->src[s]->data == nullptr || !overlap(t, between->src[s]);
++            }
++        }
++        if (unused) {
++            q6k_planes_next.push_back(t);
++        }
++    }
++    return q6k_planes_next;
++}
++
+ // called before a graph is computed or recorded, so the rearranging is never part of a recording
+ void ggml_cuda_q6k_planes_prepare(ggml_backend_cuda_context & ctx, const ggml_cgraph * cgraph) {
+     const int cc = ggml_cuda_info().devices[ctx.device].cc;
+@@ -1320,8 +1356,18 @@ static void mul_mat_vec_q_switch_fusion(
+     if constexpr (type == GGML_TYPE_Q6_K) {
+         if (ggml_cuda_q6k_planes_has(vx)) {
+             GGML_ASSERT(!has_fusion && ids == nullptr && block_nums.y == 1 && block_nums.z == 1 && type_dst == GGML_TYPE_F32);
+-            const ggml_cuda_kernel_launch_params lp = ggml_cuda_kernel_launch_params(dim3(nrows_dst/8), dim3(32, 8), 0, stream);
+-            ggml_cuda_kernel_launch(mul_mat_vec_q6_K_planes<c_ncols_dst>, lp, (const char *) vx, (const block_q8_1 *) vy, (float *) dst, (int) (ncols_x/QK_K), (int) stride_col_y, (int) stride_col_dst);
++            q6k_planes_set set = {{(const char *) vx}, {(float *) dst}, {(int) nrows_dst/8}, {(int) stride_col_dst}};
++            int n = 1, groups = nrows_dst/8;
++            for (const ggml_tensor * t : q6k_planes_next) {
++                set.x[n] = (const char *) t->src[0]->data;
++                set.dst[n] = (float *) t->data;
++                set.groups[n] = t->ne[0]/8;
++                set.stride_dst[n] = t->nb[1]/sizeof(float);
++                groups += set.groups[n++];
++            }
++            q6k_planes_next.clear();
++            const ggml_cuda_kernel_launch_params lp = ggml_cuda_kernel_launch_params(dim3(groups), dim3(32, 8), 0, stream);
++            ggml_cuda_kernel_launch(mul_mat_vec_q6_K_planes<c_ncols_dst>, lp, set, (const block_q8_1 *) vy, (int) (ncols_x/QK_K), (int) stride_col_y);
+             return;
+         }
+     }
+diff --git a/ggml/src/ggml-cuda/mmvq.cuh b/ggml/src/ggml-cuda/mmvq.cuh
+index d98eb93..e2944db 100644
+--- a/ggml/src/ggml-cuda/mmvq.cuh
++++ b/ggml/src/ggml-cuda/mmvq.cuh
+@@ -9,6 +9,8 @@ bool ggml_cuda_should_use_mmvq(enum ggml_type type, int cc, int64_t ne11);
+ void ggml_cuda_q6k_planes_prepare(ggml_backend_cuda_context & ctx, const ggml_cgraph * cgraph);
+ bool ggml_cuda_q6k_planes_has(const void * data);
+ void ggml_cuda_q6k_planes_forget(const void * data, size_t size);
++// matrices after node i that read the same input and are computed together with it by the next launch
++std::vector<ggml_tensor *> ggml_cuda_q6k_planes_partners(const ggml_cgraph * cgraph, int i);
+ 
+ // Returns the maximum batch size for which MMVQ should be used for MUL_MAT_ID,
+ // based on the quantization type and GPU architecture (compute capability).

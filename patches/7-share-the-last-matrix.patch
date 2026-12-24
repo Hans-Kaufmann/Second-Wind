@@ -1,0 +1,18 @@
+diff --git a/src/llama-model.cpp b/src/llama-model.cpp
+index 8c46152..1c51f2e 100644
+--- a/src/llama-model.cpp
++++ b/src/llama-model.cpp
+@@ -736,8 +736,11 @@ struct ggml_backend_meta_split_state llama_meta_device_get_split_state(const str
+             return get_tensor_config_impl(GGML_BACKEND_SPLIT_AXIS_PARTIAL, "ffn_down_exps.weight");
+         }
+ 
+-        // output
+-        if (std::regex_match(tensor_name, pattern_output_weight)) {
++        // output, a model with tied embeddings uses a copy of token_embd.weight here,
++        // the input side has the same name, so look at the tensor and not at the name
++        static const bool split_tied = getenv("LLAMA_TIED_SPLIT") != nullptr && atoi(getenv("LLAMA_TIED_SPLIT")) != 0;
++        const bool is_tied_output = split_tied && tensor == ud->model->output && tensor != ud->model->tok_embd;
++        if (std::regex_match(tensor_name, pattern_output_weight) || is_tied_output) {
+             if (is_dsv4) {
+                 return get_tensor_config_impl(GGML_BACKEND_SPLIT_AXIS_MIRRORED);
+             }

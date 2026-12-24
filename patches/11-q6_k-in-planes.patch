@@ -1,0 +1,403 @@
+diff --git a/ggml/src/ggml-cuda/common-context.cuh b/ggml/src/ggml-cuda/common-context.cuh
+index eac77f4..985d379 100644
+--- a/ggml/src/ggml-cuda/common-context.cuh
++++ b/ggml/src/ggml-cuda/common-context.cuh
+@@ -2,6 +2,7 @@
+ 
+ #include "common.cuh"
+ 
++#include <unordered_set>
+ #include <array>
+ #include <memory>
+ #include <string>
+@@ -232,6 +233,8 @@ struct ggml_backend_cuda_context {
+ 
+     int curr_stream_no = 0;
+ 
++    std::unordered_set<uint64_t> q6k_planes_seen; // graphs whose Q6_K weights have been looked through
++
+     // [TAG_CONVERT_SCRATCH] convert scratches written in the current graph_compute call
+     std::vector<ggml_tensor *> convert_written;
+ 
+diff --git a/ggml/src/ggml-cuda/ggml-cuda.cu b/ggml/src/ggml-cuda/ggml-cuda.cu
+index f13f729..588450f 100644
+--- a/ggml/src/ggml-cuda/ggml-cuda.cu
++++ b/ggml/src/ggml-cuda/ggml-cuda.cu
+@@ -1,3 +1,4 @@
++#include "ggml-cuda/mmvq.cuh"
+ #include "ggml-cuda.h"
+ #include "ggml-impl.h"
+ #include "ggml-backend-impl.h"
+@@ -1144,6 +1145,7 @@ struct ggml_backend_cuda_buffer_context {
+ 
+ static void ggml_backend_cuda_buffer_free_buffer(ggml_backend_buffer_t buffer) {
+     ggml_backend_cuda_buffer_context * ctx = (ggml_backend_cuda_buffer_context *)buffer->context;
++    ggml_cuda_q6k_planes_forget(ctx->dev_ptr, buffer->size);
+     delete ctx;
+ }
+ 
+@@ -2935,6 +2937,15 @@ static enum ggml_status ggml_backend_cuda_graph_compute(ggml_backend_t backend,
+ 
+     ggml_cuda_set_device(cuda_ctx->device);
+ 
++    // Q6_K weights in planes: each graph is looked through once
++    static const bool q6k_planes_enabled = ggml_cuda_env_int("GGML_CUDA_Q6K_PLANES", 0) != 0;
++    if (q6k_planes_enabled && (cgraph->uid == 0 || cuda_ctx->q6k_planes_seen.insert(cgraph->uid).second)) {
++        if (cuda_ctx->q6k_planes_seen.size() > 100000) {
++            cuda_ctx->q6k_planes_seen.clear();
++        }
++        ggml_cuda_q6k_planes_prepare(*cuda_ctx, cgraph);
++    }
++
+     bool use_cuda_graph             = false;
+     bool cuda_graph_update_required = false;
+     const void * graph_key = nullptr;
+diff --git a/ggml/src/ggml-cuda/mm.cu b/ggml/src/ggml-cuda/mm.cu
+index 31fe254..cd91637 100644
+--- a/ggml/src/ggml-cuda/mm.cu
++++ b/ggml/src/ggml-cuda/mm.cu
+@@ -497,6 +497,14 @@ static bool ggml_cuda_mul_mat(ggml_backend_cuda_context & ctx, const ggml_tensor
+         ggml_cuda_mul_mat_f(ctx, src0, src1, nullptr, dst);
+         return false;
+     }
++    if (src0->type == GGML_TYPE_Q6_K && ggml_cuda_q6k_planes_has(src0->data)) { // only these two know the layout
++        if (ne11 <= MMVQ_MAX_BATCH_SIZE && ne12*ne13 == 1 && dst->type == GGML_TYPE_F32) {
++            ggml_cuda_mul_mat_vec_q(ctx, src0, src1, nullptr, dst, nullptr);
++        } else {
++            ggml_cuda_mul_mat_q(ctx, src0, src1, nullptr, dst, nullptr);
++        }
++        return false;
++    }
+     if (!use_mmq_few && ggml_cuda_should_use_mmvq(src0->type, cc, ne11)) {
+         const bool fold = scale_fold && ggml_cuda_should_fuse_mul_mat_vec_q(dst);
+         ggml_cuda_mul_mat_vec_q(ctx, src0, src1, nullptr, dst, fold ? &fusion : nullptr);
+diff --git a/ggml/src/ggml-cuda/mmq-config.cuh b/ggml/src/ggml-cuda/mmq-config.cuh
+index 994d637..58b53f2 100644
+--- a/ggml/src/ggml-cuda/mmq-config.cuh
++++ b/ggml/src/ggml-cuda/mmq-config.cuh
+@@ -350,6 +350,7 @@ struct mmq_args {
+     int64_t ntj;
+     int J_best; // Tile width in ne11(dense)/ne12(MoE) direction to use for optimal performance.
+     ggml_cuda_mm_fusion_args_device fusion = {}; // gate != nullptr selects the fused gate/up/GLU path
++    const void * planes = nullptr; // same as x if x is stored in planes, see mmvq-staged.cuh
+ };
+ 
+ static size_t mmq_get_nbytes_shared(const ggml_cuda_mmq_config & config, const int cc) {
+diff --git a/ggml/src/ggml-cuda/mmq-load-tiles.cuh b/ggml/src/ggml-cuda/mmq-load-tiles.cuh
+index 8944438..4986590 100644
+--- a/ggml/src/ggml-cuda/mmq-load-tiles.cuh
++++ b/ggml/src/ggml-cuda/mmq-load-tiles.cuh
+@@ -1001,6 +1001,50 @@ template <ggml_type type, int J, bool fallback, bool has_fusion> static __device
+     constexpr int nrows = warp_size / threads_per_row;
+     const int txi = warp_size > threads_per_row ? threadIdx.x % threads_per_row : threadIdx.x;
+ 
++#if !defined(AMD_MFMA_AVAILABLE) && !defined(TURING_MMA_AVAILABLE) && !defined(AMD_WMMA_AVAILABLE)
++    // x in planes (mmvq-staged.cuh): marked by x_gate, which has no other use without fusion
++    if (!has_fusion && x_gate != nullptr) {
++        const int row0 = kbx0/stride, col = kbx0 - row0*stride;
++        const auto at = [&](const int i, const int plane, const int bytes) {
++            const int row = row0 + i;
++            return x + (size_t) (row >> 3)*stride*8*sizeof(block_q6_K) + (size_t) stride*plane + ((row & 7)*stride + col)*bytes;
++        };
++#pragma unroll
++        for (int i0 = 0; i0 < I; i0 += nrows*nwarps) {
++            int i = i0 + (nrows == 1 ? threadIdx.y : threadIdx.y*nrows + threadIdx.x/threads_per_row);
++            if (fallback) {
++                i = min(i, i_max);
++            }
++            const int ql = ((const int *) at(i, 0, 128))[txi], * qh = (const int *) at(i, 1024, 64) + 2*(txi >> 2), sh = 2*(txi & 3);
++            const int kq0 = 2*txi - txi % (QI6_K/2) + 0;
++            const int kq1 = 2*txi - txi % (QI6_K/2) + QI6_K/2;
++            x_qs[i*(2*MMQ_TILE_NE_K + 1) + kq0] = __vsub4( (ql       & 0x0F0F0F0F) | (((qh[0] >> sh) << 4) & 0x30303030), 0x20202020);
++            x_qs[i*(2*MMQ_TILE_NE_K + 1) + kq1] = __vsub4(((ql >> 4) & 0x0F0F0F0F) | (((qh[1] >> sh) << 4) & 0x30303030), 0x20202020);
++        }
++#pragma unroll
++        for (int i0 = 0; i0 < I; i0 += nwarps*warp_size) {
++            int i = (i0 + threadIdx.y*warp_size + threadIdx.x) % I;
++            if (fallback) {
++                i = min(i, i_max);
++            }
++            x_df[i*(MMQ_TILE_NE_K/QI6_K) + i/QI6_K] = *(const half *) at(i, 1664, 2);
++        }
++#pragma unroll
++        for (int i0 = 0; i0 < I; i0 += nwarps*(warp_size/4)) {
++            int i = (i0 + threadIdx.y*(warp_size/4) + threadIdx.x/(MMQ_TILE_NE_K/8)) % I;
++            if (fallback) {
++                i = min(i, i_max);
++            }
++            const int k = threadIdx.x % (QI6_K/8); // 4 scales, stored as every other byte of 8
++            const unsigned * sc = (const unsigned *) at(i, 1536, 16) + 2*(k >> 1);
++            unsigned lo = (sc[0] >> 8*(k & 1)) & 0x00FF00FF, hi = (sc[1] >> 8*(k & 1)) & 0x00FF00FF;
++            lo = (lo | (lo >> 8)) & 0xFFFF; hi = (hi | (hi >> 8)) & 0xFFFF;
++            x_sc[i*(MMQ_TILE_NE_K/8) + i/8 + threadIdx.x%(MMQ_TILE_NE_K/8)] = (int) (lo | (hi << 16));
++        }
++        return;
++    }
++#endif
++
+ #pragma unroll
+     for (int i0 = 0; i0 < I; i0 += nrows*nwarps) {
+         int i = i0 + (nrows == 1 ? threadIdx.y : threadIdx.y*nrows + threadIdx.x/threads_per_row);
+diff --git a/ggml/src/ggml-cuda/mmq.cu b/ggml/src/ggml-cuda/mmq.cu
+index 988b2ee..ef1b5e0 100644
+--- a/ggml/src/ggml-cuda/mmq.cu
++++ b/ggml/src/ggml-cuda/mmq.cu
+@@ -1,3 +1,4 @@
++#include "mmvq.cuh"
+ #include "common-arch.cuh"
+ #include "common-context.cuh"
+ #include "mmq-config.cuh"
+@@ -317,7 +318,7 @@ void ggml_cuda_mul_mat_q(
+             ne00, ne01, ne1, s01, ne11, s1,
+             ne02, ne12, s02, s12, s2,
+             ne03, ne13, s03, s13, s3,
+-            ntj, J_best, fusion_device};
++            ntj, J_best, fusion_device, src0->type == GGML_TYPE_Q6_K && ggml_cuda_q6k_planes_has(src0->data) ? src0_d : nullptr};
+         ggml_cuda_mul_mat_q_switch_type(ctx, args, stream, prec_src1);
+         return;
+     }
+diff --git a/ggml/src/ggml-cuda/mmq.cuh b/ggml/src/ggml-cuda/mmq.cuh
+index 7324320..e3344c8 100644
+--- a/ggml/src/ggml-cuda/mmq.cuh
++++ b/ggml/src/ggml-cuda/mmq.cuh
+@@ -1066,7 +1066,7 @@ static void launch_mul_mat_q_impl(ggml_backend_cuda_context & ctx, const mmq_arg
+     if (has_fusion || !config.stream_k) {
+         GGML_ASSERT((rows_innermost ? args.ntj : nti) <= 65535); // gridDim.y limit
+         mul_mat_q<type, J, fallback, prec_src1, has_fusion><<<block_nums_xy_tiling, block_dims, nbytes_shared, stream>>>
+-            (args.x, (const char *) args.fusion.gate, args.y, args.ids_dst, args.tile_spec, args.dst, nullptr,
++            (args.x, (const char *) (has_fusion ? args.fusion.gate : args.planes), args.y, args.ids_dst, args.tile_spec, args.dst, nullptr,
+              args.y_scale, args.fusion.glu_op, args.fusion.glu_limit, (const float *) args.fusion.x_scale, (const float *) args.fusion.gate_scale,
+              blocks_per_ne00_fd, args.nrows_x, args.ncols_dst, args.stride_row_x, args.ncols_y, args.nrows_dst,
+              channel_ratio_fd, nchannels_y_fd, args.stride_channel_x, args.stride_channel_y, args.stride_channel_dst,
+@@ -1098,7 +1098,7 @@ static void launch_mul_mat_q_impl(ggml_backend_cuda_context & ctx, const mmq_arg
+     if (force_tiling && block_nums_xy_tiling.y <= 65535) {
+         CUDA_SET_SHARED_MEMORY_LIMIT((mul_mat_q<type, J, fallback, prec_src1, has_fusion, true>), nbytes_shared);
+         mul_mat_q<type, J, fallback, prec_src1, has_fusion, true><<<block_nums_xy_tiling, block_dims, nbytes_shared, stream>>>
+-            (args.x, (const char *) args.fusion.gate, args.y, args.ids_dst, args.tile_spec, args.dst, nullptr,
++            (args.x, (const char *) (has_fusion ? args.fusion.gate : args.planes), args.y, args.ids_dst, args.tile_spec, args.dst, nullptr,
+              args.y_scale, args.fusion.glu_op, args.fusion.glu_limit, (const float *) args.fusion.x_scale, (const float *) args.fusion.gate_scale,
+              blocks_per_ne00_fd, args.nrows_x, args.ncols_dst, args.stride_row_x, args.ncols_y, args.nrows_dst,
+              channel_ratio_fd, nchannels_y_fd, args.stride_channel_x, args.stride_channel_y, args.stride_channel_dst,
+@@ -1155,7 +1155,7 @@ static void launch_mul_mat_q_impl(ggml_backend_cuda_context & ctx, const mmq_arg
+     }
+ #endif // !defined(GGML_USE_HIP) && !defined(GGML_USE_MUSA)
+     kernel<<<block_nums_stream_k, block_dims, nbytes_shared, stream>>>
+-        (args.x, (const char *) args.fusion.gate, args.y, args.ids_dst, args.tile_spec, args.dst, tmp_fixup.ptr,
++        (args.x, (const char *) (has_fusion ? args.fusion.gate : args.planes), args.y, args.ids_dst, args.tile_spec, args.dst, tmp_fixup.ptr,
+          args.y_scale, args.fusion.glu_op, args.fusion.glu_limit, (const float *) args.fusion.x_scale, (const float *) args.fusion.gate_scale,
+          blocks_per_ne00_fd, args.nrows_x, args.ncols_dst, args.stride_row_x, args.ncols_y, args.nrows_dst,
+          channel_ratio_fd, nchannels_y_fd, args.stride_channel_x, args.stride_channel_y, args.stride_channel_dst,
+diff --git a/ggml/src/ggml-cuda/mmvq-staged.cuh b/ggml/src/ggml-cuda/mmvq-staged.cuh
+index a071479..7ec0713 100644
+--- a/ggml/src/ggml-cuda/mmvq-staged.cuh
++++ b/ggml/src/ggml-cuda/mmvq-staged.cuh
+@@ -82,6 +82,104 @@ static __global__ void mul_mat_vec_q6_K_staged(
+     if (lane == 0) dst[row] = sum;
+ }
+ 
++// ---- Q6_K in planes: 8 rows of nb blocks are stored as 8*nb x 128 bytes of low bits, x 64 bytes of high bits, x 16 scales, x 2 bytes of d.
++// Same size as before, but 16-byte reads always line up, and a lane gets 32 numbers with one 16-byte and one 8-byte read, without a detour through shared memory.
++// Unit p (16 bytes) of the low bits holds numbers of scale g = (p/4)*8 + p%4 in the low halves and of scale g + 4 in the high halves of its bytes.
++// Its 8 bytes of high bits: 2 bits each for the 16 low numbers, then for the 16 high ones. Its scales g and g + 4 are neighbours.
++
++static __global__ void q6_K_to_planes(const uint8_t * __restrict__ in, uint8_t * __restrict__ out, const int nb, const int64_t nblocks) {
++    for (int64_t b = (int64_t) blockIdx.x*blockDim.x + threadIdx.x; b < nblocks; b += (int64_t) gridDim.x*blockDim.x) {
++        const int64_t row = b/nb, col = b - row*nb, n = (row & 7)*nb + col;
++        const uint8_t * x = in + b*sizeof(block_q6_K), * qh = x + 128, * sc = x + 192;
++        uint8_t * base = out + (row >> 3)*nb*8*sizeof(block_q6_K);
++        uint8_t * L = base + n*128, * H = base + nb*1024 + n*64, * S = base + nb*1536 + n*16, * D = base + nb*1664 + n*2;
++        for (int i = 0; i < 128; i++) { L[i] = x[i]; }
++        D[0] = x[208]; D[1] = x[209];
++        for (int p = 0; p < 8; p++) {
++            const int j = p >> 2, q = p & 3, g = j*8 + q;
++            S[2*p] = sc[g]; S[2*p + 1] = sc[g + 4];
++            for (int k = 0; k < 4; k++) {
++                int lo = 0, hi = 0;
++                for (int w = 0; w < 4; w++) {
++                    const int v = qh[j*32 + (q & 1)*16 + 4*w + k] >> 2*(q >> 1);
++                    lo |= (v & 3) << 2*w; hi |= ((v >> 4) & 3) << 2*w;
++                }
++                H[8*p + k] = lo; H[8*p + 4 + k] = hi;
++            }
++        }
++    }
++}
++
++// NC columns (tokens) at once: the weights are read and unpacked once for all of them
++template <int NC> __launch_bounds__(8*32, NC >= 4 ? 3 : 1) // 3 blocks at once need at most 80 registers per thread
++static __global__ void mul_mat_vec_q6_K_planes(const char * __restrict__ x, const block_q8_1 * __restrict__ y, float * __restrict__ dst, const int nb, const int stride_y, const int stride_dst) {
++#if __CUDA_ARCH__ >= 610
++    constexpr int W = 8, CH = NC <= 4 ? 16 : 8; // rows per block, Q6_K blocks of input staged at a time
++    __shared__ __align__(16) int4   u[NC][CH*16];  // 16 groups of 16 numbers per block
++    __shared__ __align__(16) float2 r[NC][CH*16];  // scale of the input; start of the whole-number sum: -32 x sum of the 16 numbers (the weights are stored + 32), plus MAGIC
++    __shared__ __align__(16) uint4  ss[W][CH]; // scales of the weights
++    __shared__ __align__(16) uint16_t sd[W][CH];
++    // MAGIC are the bits of 1.5 x 2^23 as a float. Adding a whole number v below 2^22 to them gives the bits of 1.5 x 2^23 + v:
++    // this turns the sums into floats with one subtraction, conversions are slow on Pascal.
++    constexpr int MAGIC = 0x4B400000; constexpr float MAGIC_F = 12582912.0f;
++    const int lane = threadIdx.x, w = threadIdx.y, tid = w*32 + lane, e = lane >> 3, p = lane & 7;
++    const char * base = x + (size_t) blockIdx.x*nb*8*sizeof(block_q6_K);
++    const uint4 * ql = (const uint4 *) base + (w*nb + e)*8 + p;
++    const uint2 * qh = (const uint2 *) (base + nb*1024) + (w*nb + e)*8 + p;
++    const uint4 * sc = (const uint4 *) (base + nb*1536) + w*nb;
++    const uint16_t * dd = (const uint16_t *) (base + nb*1664) + w*nb;
++    // int4 and float2 at these places would only use half of the 32 banks of the shared memory at once, so the groups swap places (idea by Gemini)
++    const auto swz_u = [](int i) { return i ^ ((i & 8) >> 1); };
++    const auto swz_r = [](int i) { return i ^ ((i & 16) >> 2); };
++    float t[NC];
++#pragma unroll
++    for (int j = 0; j < NC; j++) { t[j] = 0.0f; }
++    uint4 v = make_uint4(0, 0, 0, 0); uint2 h = make_uint2(0, 0);
++    if (e < nb) { v = ql[0]; h = qh[0]; }
++    for (int c = 0; c < nb; c += CH) {
++        const int n = min(CH, nb - c);
++        uint4 q = make_uint4(0, 0, 0, 0); uint16_t q2 = 0;
++        if (lane < n) { q = sc[c + lane]; q2 = dd[c + lane]; }
++        if (c) __syncthreads();
++        for (int m = tid; m < NC*n*16; m += W*32) { // all columns in one go, so that no thread is idle
++            int j = 0, i = m; while (i >= n*16) { i -= n*16; j++; }
++            const int * yb = (const int *) &y[(size_t) j*stride_y + (c*16 + i)/2], at = 1 + 4*(i & 1);
++            const int4 z = make_int4(yb[at], yb[at + 1], yb[at + 2], yb[at + 3]);
++            u[j][swz_u(i)] = z;
++            r[j][swz_r(i)] = make_float2(__low2float(*(const half2 *) yb), __int_as_float(MAGIC - 32*__dp4a(0x01010101, z.x, __dp4a(0x01010101, z.y, __dp4a(0x01010101, z.z, __dp4a(0x01010101, z.w, 0))))));
++        }
++        if (lane < n) { ss[w][lane] = q; sd[w][lane] = q2; }
++        __syncthreads();
++        for (int k = 0; k < n; k += 4) {
++            const uint4 a = v; const uint2 g = h;
++            const int next = c + k + 4;
++            if (next + e < nb) { v = ql[next*8]; h = qh[next*8]; } // the next read is on its way while this one is calculated
++            if (k + e >= n) continue;
++            const int at = (k + e)*16 + (p >> 2)*8 + (p & 3);
++            const uint16_t s = ((const uint16_t *) &ss[w][k + e])[p];
++            const float d = __half2float(*(const half *) &sd[w][k + e]);
++            const float g0 = d*(float) (int8_t) (s & 0xFF), g1 = d*(float) (int8_t) (s >> 8);
++            constexpr unsigned L = 0x0F0F0F0F, H = 0x30303030;
++            const int l0 = (a.x & L) | ((g.x << 4) & H), l1 = (a.y & L) | ((g.x << 2) & H), l2 = (a.z & L) | (g.x & H), l3 = (a.w & L) | ((g.x >> 2) & H);
++            const int h0 = ((a.x >> 4) & L) | ((g.y << 4) & H), h1 = ((a.y >> 4) & L) | ((g.y << 2) & H), h2 = ((a.z >> 4) & L) | (g.y & H), h3 = ((a.w >> 4) & L) | ((g.y >> 2) & H);
++            const int au = swz_u(at), ar = swz_r(at); // bit 2 of at is 0, so at + 4 becomes ^ 4
++#pragma unroll
++            for (int j = 0; j < NC; j++) {
++                const int4 u0 = u[j][au], u1 = u[j][au ^ 4]; const float2 r0 = r[j][ar], r1 = r[j][ar ^ 4];
++                const int s0 = __dp4a(l3, u0.w, __dp4a(l2, u0.z, __dp4a(l1, u0.y, __dp4a(l0, u0.x, __float_as_int(r0.y)))));
++                const int s1 = __dp4a(h3, u1.w, __dp4a(h2, u1.z, __dp4a(h1, u1.y, __dp4a(h0, u1.x, __float_as_int(r1.y)))));
++                t[j] += (__int_as_float(s0) - MAGIC_F)*(r0.x*g0) + (__int_as_float(s1) - MAGIC_F)*(r1.x*g1);
++            }
++        }
++    }
++#pragma unroll
++    for (int j = 0; j < NC; j++) {
++        const float sum = warp_reduce_sum<32, true>(t[j]);
++        if (lane == 0) dst[(size_t) j*stride_dst + blockIdx.x*W + w] = sum;
++    }
++#endif
++}
++
+ // ---- Q4_K: a block is 144 bytes, so 16-byte reads always line up ----
+ 
+ struct q4k_staged_in { int4 u; float4 r; }; // what one lane needs of the input for one block: 2 x 8 numbers; scale and sum of both halves
+diff --git a/ggml/src/ggml-cuda/mmvq.cu b/ggml/src/ggml-cuda/mmvq.cu
+index 3727eef..0f32c71 100644
+--- a/ggml/src/ggml-cuda/mmvq.cu
++++ b/ggml/src/ggml-cuda/mmvq.cu
+@@ -1242,6 +1242,69 @@ static std::pair<dim3, dim3> calc_launch_params(
+ 
+ #include "mmvq-staged.cuh"
+ 
++#include <mutex>
++#include <unordered_set>
++
++// Q6_K weights in planes: the matrices that have been rearranged, by address (CUDA addresses are unique over all cards)
++static std::mutex q6k_planes_mutex;
++static std::unordered_set<const void *> q6k_planes;
++
++bool ggml_cuda_q6k_planes_has(const void * data) {
++    std::lock_guard<std::mutex> lock(q6k_planes_mutex);
++    return !q6k_planes.empty() && q6k_planes.count(data) != 0;
++}
++
++void ggml_cuda_q6k_planes_forget(const void * data, const size_t size) {
++    std::lock_guard<std::mutex> lock(q6k_planes_mutex);
++    for (auto it = q6k_planes.begin(); it != q6k_planes.end();) {
++        it = (const char *) *it >= (const char *) data && (const char *) *it < (const char *) data + size ? q6k_planes.erase(it) : std::next(it);
++    }
++}
++
++// called before a graph is computed or recorded, so the rearranging is never part of a recording
++void ggml_cuda_q6k_planes_prepare(ggml_backend_cuda_context & ctx, const ggml_cgraph * cgraph) {
++    const int cc = ggml_cuda_info().devices[ctx.device].cc;
++    if (cc < GGML_CUDA_CC_DP4A || cc >= GGML_CUDA_CC_VOLTA) {
++        return;
++    }
++    std::lock_guard<std::mutex> lock(q6k_planes_mutex);
++    std::vector<const ggml_tensor *> todo;
++    size_t size = 0;
++    for (int i = 0; i < cgraph->n_nodes; i++) {
++        if (cgraph->nodes[i]->op != GGML_OP_MUL_MAT) {
++            continue;
++        }
++        const ggml_tensor * t = cgraph->nodes[i]->src[0];
++        // more than 32768 rows: the output matrix, which can also be read row by row as the word table
++        if (t->type != GGML_TYPE_Q6_K || t->op != GGML_OP_NONE || t->view_src != nullptr || t->buffer == nullptr || t->data == nullptr || ggml_nelements(t) == 0 ||
++            ggml_backend_buffer_get_usage(t->buffer) != GGML_BACKEND_BUFFER_USAGE_WEIGHTS || t->ne[2] != 1 || t->ne[3] != 1 || t->ne[1] % 8 != 0 || t->ne[1] > 32768 ||
++            !ggml_is_contiguous(t) || ((uintptr_t) t->data & 15) != 0 || !q6k_planes.insert(t->data).second) {
++            continue;
++        }
++        todo.push_back(t);
++        size = std::max(size, ggml_nbytes(t));
++    }
++    if (todo.empty()) {
++        return;
++    }
++    void * tmp = nullptr;
++    if (cudaMalloc(&tmp, size) != cudaSuccess) { // no room for the copy: leave them as they are
++        for (const ggml_tensor * t : todo) {
++            q6k_planes.erase(t->data);
++        }
++        return;
++    }
++    cudaStream_t stream = ctx.stream();
++    for (const ggml_tensor * t : todo) {
++        CUDA_CHECK(cudaMemcpyAsync(tmp, t->data, ggml_nbytes(t), cudaMemcpyDeviceToDevice, stream));
++        const ggml_cuda_kernel_launch_params lp = ggml_cuda_kernel_launch_params(dim3(1024, 1, 1), dim3(256, 1, 1), 0, stream);
++        ggml_cuda_kernel_launch(q6_K_to_planes, lp, (const uint8_t *) tmp, (uint8_t *) t->data, (int) (t->ne[0]/QK_K), (int64_t) (t->ne[0]/QK_K*t->ne[1]));
++    }
++    CUDA_CHECK(cudaStreamSynchronize(stream));
++    CUDA_CHECK(cudaFree(tmp));
++    GGML_LOG_INFO("%s: card %d, %zu Q6_K matrices rearranged\n", __func__, ctx.device, todo.size());
++}
++
+ template<ggml_type type, int c_ncols_dst, bool small_k = false, bool halve_iters = false>
+ static void mul_mat_vec_q_switch_fusion(
+         const void * vx, const void * vy, const int32_t * ids, const ggml_cuda_mm_fusion_args_device fusion, void * dst,
+@@ -1254,6 +1317,14 @@ static void mul_mat_vec_q_switch_fusion(
+ 
+     const bool has_fusion = fusion.gate != nullptr || fusion.x_bias != nullptr || fusion.gate_bias != nullptr ||
+                             fusion.x_scale != nullptr || fusion.gate_scale != nullptr;
++    if constexpr (type == GGML_TYPE_Q6_K) {
++        if (ggml_cuda_q6k_planes_has(vx)) {
++            GGML_ASSERT(!has_fusion && ids == nullptr && block_nums.y == 1 && block_nums.z == 1 && type_dst == GGML_TYPE_F32);
++            const ggml_cuda_kernel_launch_params lp = ggml_cuda_kernel_launch_params(dim3(nrows_dst/8), dim3(32, 8), 0, stream);
++            ggml_cuda_kernel_launch(mul_mat_vec_q6_K_planes<c_ncols_dst>, lp, (const char *) vx, (const block_q8_1 *) vy, (float *) dst, (int) (ncols_x/QK_K), (int) stride_col_y, (int) stride_col_dst);
++            return;
++        }
++    }
+     static const bool staged = [] {
+         const char * env = getenv("GGML_CUDA_STAGED_MATVEC");
+         return env != nullptr && atoi(env) != 0;
+diff --git a/ggml/src/ggml-cuda/mmvq.cuh b/ggml/src/ggml-cuda/mmvq.cuh
+index 0fbe23d..d98eb93 100644
+--- a/ggml/src/ggml-cuda/mmvq.cuh
++++ b/ggml/src/ggml-cuda/mmvq.cuh
+@@ -5,6 +5,11 @@
+ 
+ bool ggml_cuda_should_use_mmvq(enum ggml_type type, int cc, int64_t ne11);
+ 
++// Q6_K weights in planes, see mmvq-staged.cuh
++void ggml_cuda_q6k_planes_prepare(ggml_backend_cuda_context & ctx, const ggml_cgraph * cgraph);
++bool ggml_cuda_q6k_planes_has(const void * data);
++void ggml_cuda_q6k_planes_forget(const void * data, size_t size);
++
+ // Returns the maximum batch size for which MMVQ should be used for MUL_MAT_ID,
+ // based on the quantization type and GPU architecture (compute capability).
+ int get_mmvq_mmid_max_batch(ggml_type type, int cc);
