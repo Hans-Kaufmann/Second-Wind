@@ -8,6 +8,7 @@ PAUSE=${PAUSE:-5}; REPS=${REPS:-3}
 export LD_LIBRARY_PATH="$LLAMA_BIN:${LD_LIBRARY_PATH:-}"
 export GGML_CUDA_ALLREDUCE=internal # patch 1. Without this, llama.cpp uses NVIDIA's NCCL by itself if it was built with it
 GRAPHS=GGML_CUDA_GRAPHS_PASCAL=1; STAGED=GGML_CUDA_STAGED_MATVEC=1; GENERIC=GGML_CUDA_ALLREDUCE=none; NOTONCE=GGML_CUDA_SRC1_REUSE=0; FIRST=CUDA_VISIBLE_DEVICES=0
+NEW=(LLAMA_TIED_SPLIT=1 LLAMA_SHARE_KV=1 GGML_CUDA_Q6K_PLANES=1) # patches 7, 9 and 11, and 12 with them
 
 run() { # label, environment variables, --, llama-bench arguments
   local label=$1; shift; local e=(); while [ "$1" != -- ]; do e+=("$1"); shift; done; shift
@@ -25,4 +26,5 @@ run "tensor split, generic AllReduce + graphs"      "$GENERIC" "$GRAPHS" "$NOTON
 run "tensor split, internal AllReduce"              "$NOTONCE"               -- -sm tensor -ts 1/1
 run "tensor split, internal + graphs"               "$GRAPHS" "$NOTONCE"     -- -sm tensor -ts 1/1
 run "tensor split, internal + graphs + new calculation" "$GRAPHS" "$STAGED" "$NOTONCE" -- -sm tensor -ts 1/1
-run "tensor split, all patches"                     "$GRAPHS" "$STAGED"      -- -sm tensor -ts 1/1
+run "tensor split, patches 1 to 6"                  "$GRAPHS" "$STAGED"      -- -sm tensor -ts 1/1
+run "tensor split, all patches"                     "$GRAPHS" "$STAGED" "${NEW[@]}" -- -sm tensor -ts 1/1

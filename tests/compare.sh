@@ -3,6 +3,7 @@
 #   LLAMA_BIN=/path/to/build/bin ./compare.sh model1.gguf model2.gguf ...
 # "before" = the best that stock llama.cpp does with one chat, on one card or split by layers.
 # Patch 5 is on by itself, so "before" switches it off with GGML_CUDA_SRC1_REUSE=0.
+# Patch 8 has no switch, so it is in "before" too. It only matters for Gemma in long chats. Patch 10 plays no part here.
 # Stock llama.cpp adds up in its slow way here (GGML_CUDA_ALLREDUCE=none), without NCCL.
 # "after"  = both cards on every layer with all patches. A model that does not fit on one card shows "-" there.
 # PAUSE = seconds between runs (default 8), REPS = repetitions per run (default 3), EXTRA = more llama-bench arguments.
@@ -12,7 +13,7 @@ set -u
 PAUSE=${PAUSE:-8}; REPS=${REPS:-3}; TS=${TS:-1/1}; ONCE=GGML_CUDA_SRC1_REUSE
 export LD_LIBRARY_PATH="$LLAMA_BIN:${LD_LIBRARY_PATH:-}"
 export GGML_CUDA_ALLREDUCE=internal # patch 1. Without this, llama.cpp uses NVIDIA's NCCL by itself if it was built with it
-PATCHED="GGML_CUDA_GRAPHS_PASCAL=1 GGML_CUDA_STAGED_MATVEC=1"
+PATCHED="GGML_CUDA_GRAPHS_PASCAL=1 GGML_CUDA_STAGED_MATVEC=1 LLAMA_TIED_SPLIT=1 LLAMA_SHARE_KV=1 GGML_CUDA_Q6K_PLANES=1"
 
 run() { # model, environment variables, --, llama-bench arguments; prints "reading writing"
   local model=$1; shift; local e=(); while [ "$1" != -- ]; do e+=("$1"); shift; done; shift

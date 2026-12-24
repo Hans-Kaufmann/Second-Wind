@@ -8,6 +8,8 @@ export GGML_CUDA_ALLREDUCE=internal # patch 1. Without this, llama.cpp uses NVID
 HERE=$(cd "$(dirname "$0")" && pwd); PORT=${PORT:-11557}; TMP=$(mktemp -d); P=
 trap '[ -n "$P" ] && kill "$P" 2> /dev/null; rm -rf "$TMP"' EXIT
 GRAPHS=GGML_CUDA_GRAPHS_PASCAL=1; STAGED=GGML_CUDA_STAGED_MATVEC=1; NOREUSE=LLAMA_GRAPH_REUSE_DISABLE=1; NOTONCE=GGML_CUDA_SRC1_REUSE=0; FIRST=CUDA_VISIBLE_DEVICES=0
+NEW=(LLAMA_TIED_SPLIT=1 LLAMA_SHARE_KV=1 GGML_CUDA_Q6K_PLANES=1) # patches 7, 9 and 11, and 12 with them
+export LLAMA_QUICK_PICK=0; PICK=LLAMA_QUICK_PICK=1 # patch 10 is on by itself, so everything but "all patches" switches it off
 
 try() { # label, number of chats, environment variables, --, llama-server arguments
   local label=$1 chats=$2; shift 2; local e=(); while [ "$1" != -- ]; do e+=("$1"); shift; done; shift
@@ -21,16 +23,19 @@ try "one card, stock"                        1 "$FIRST" "$NOTONCE" -- $ONE
 try "two cards, internal AllReduce"          1 "$NOTONCE"        -- $TWO
 try "two cards, + graphs"                    1 "$GRAPHS" "$NOTONCE" -- $TWO
 try "two cards, + graphs + new calculation"  1 "$GRAPHS" "$STAGED" "$NOTONCE" -- $TWO
-try "two cards, all patches"                 1 "$GRAPHS" "$STAGED" -- $TWO
+try "two cards, patches 1 to 6"              1 "$GRAPHS" "$STAGED" -- $TWO
+try "two cards, all patches"                 1 "$GRAPHS" "$STAGED" "${NEW[@]}" "$PICK" -- $TWO
 if [ -n "${DRAFT:-}" ]; then
   MTP=(-md "$DRAFT" --spec-type draft-mtp --spec-draft-n-max 3 -ngld 99)
   try "one card, MTP"                        1 "$FIRST"          -- $ONE "${MTP[@]}"
   try "one card, MTP, graphs"                1 "$FIRST" "$GRAPHS" -- $ONE "${MTP[@]}"
   try "two cards, MTP, no graph reuse"       1 "$NOREUSE"        -- $TWO "${MTP[@]}"
   try "two cards, MTP, graphs"               1 "$GRAPHS" "$NOTONCE" -- $TWO "${MTP[@]}"
-  try "two cards, MTP, all patches"          1 "$GRAPHS" "$STAGED" -- $TWO "${MTP[@]}"
+  try "two cards, MTP, patches 1 to 6"       1 "$GRAPHS" "$STAGED" -- $TWO "${MTP[@]}"
+  try "two cards, MTP, all patches"          1 "$GRAPHS" "$STAGED" "${NEW[@]}" "$PICK" -- $TWO "${MTP[@]}"
 fi
 try "one card, stock"                        4 "$FIRST" "$NOTONCE" -- -sm none $FOUR
 try "two cards, internal AllReduce"          4 "$NOTONCE"        -- -sm tensor -ts 1,1 $FOUR
 try "two cards, + graphs"                    4 "$GRAPHS" "$NOTONCE" -- -sm tensor -ts 1,1 $FOUR
-try "two cards, all patches"                 4 "$GRAPHS" "$STAGED" -- -sm tensor -ts 1,1 $FOUR
+try "two cards, patches 1 to 6"              4 "$GRAPHS" "$STAGED" -- -sm tensor -ts 1,1 $FOUR
+try "two cards, all patches"                 4 "$GRAPHS" "$STAGED" "${NEW[@]}" "$PICK" -- -sm tensor -ts 1,1 $FOUR

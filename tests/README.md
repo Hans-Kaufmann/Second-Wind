@@ -29,4 +29,6 @@ Close browsers with videos first. Two cards that wait for each other notice ever
 
 The scripts always use patch 1 for adding up, also when llama.cpp was built with [NCCL](../README.md#nccl).
 
+Patch 8 has no switch, so it is in every row, also in the ones called "stock". It only matters for Gemma in long chats. For a clean "before", build llama.cpp without the patches.
+
 Patches 3 and 6 also add cases to llama.cpp's own `test-backend-ops`. Run them with `GGML_CUDA_STAGED_MATVEC=1 test-backend-ops test -o MUL_MAT,MUL_MAT_ID -b CUDA0`.
