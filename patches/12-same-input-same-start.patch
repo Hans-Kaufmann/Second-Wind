@@ -60,7 +60,7 @@ index 588450f..9996fe8 100644
  
              ggml_cuda_internal_async_join(*cuda_ctx, nullptr);
 diff --git a/ggml/src/ggml-cuda/mmvq-staged.cuh b/ggml/src/ggml-cuda/mmvq-staged.cuh
-index 7ec0713..e97fa65 100644
+index cf3bd5b..8c34a82 100644
 --- a/ggml/src/ggml-cuda/mmvq-staged.cuh
 +++ b/ggml/src/ggml-cuda/mmvq-staged.cuh
 @@ -110,9 +110,17 @@ static __global__ void q6_K_to_planes(const uint8_t * __restrict__ in, uint8_t *
@@ -115,7 +115,7 @@ index 7ec0713..e97fa65 100644
  #endif
  }
 diff --git a/ggml/src/ggml-cuda/mmvq.cu b/ggml/src/ggml-cuda/mmvq.cu
-index 0f32c71..768d735 100644
+index 0f32c71..185c5bb 100644
 --- a/ggml/src/ggml-cuda/mmvq.cu
 +++ b/ggml/src/ggml-cuda/mmvq.cu
 @@ -1261,6 +1261,42 @@ void ggml_cuda_q6k_planes_forget(const void * data, const size_t size) {
@@ -130,9 +130,6 @@ index 0f32c71..768d735 100644
 +        return t->op == GGML_OP_MUL_MAT && (t->flags & GGML_TENSOR_FLAG_COMPUTE) != 0 && t->type == GGML_TYPE_F32 && t->src[0]->type == GGML_TYPE_Q6_K &&
 +            t->src[1]->ne[1] <= MMVQ_MAX_BATCH_SIZE && t->src[1]->ne[2]*t->src[1]->ne[3] == 1 && ggml_cuda_q6k_planes_has(t->src[0]->data);
 +    };
-+    const auto overlap = [](const ggml_tensor * a, const ggml_tensor * b) {
-+        return (const char *) a->data < (const char *) b->data + ggml_nbytes(b) && (const char *) b->data < (const char *) a->data + ggml_nbytes(a);
-+    };
 +    const ggml_tensor * first = cgraph->nodes[i];
 +    if (!fits(first)) {
 +        return {};
@@ -143,12 +140,15 @@ index 0f32c71..768d735 100644
 +            continue;
 +        }
 +        // t is written earlier than planned: nothing in between may still use that memory
-+        bool unused = !overlap(t, first) && !overlap(t, first->src[1]);
++        bool unused = !ggml_cuda_tensors_overlap(t, first) && !ggml_cuda_tensors_overlap(t, first->src[1]);
 +        for (int k = i + 1; k < j && unused; k++) {
 +            const ggml_tensor * between = cgraph->nodes[k];
-+            unused = !overlap(t, between);
++            unused = !ggml_cuda_tensors_overlap(t, between);
 +            for (int s = 0; s < GGML_MAX_SRC && unused; s++) {
-+                unused = between->src[s] == nullptr || between->src[s]->data == nullptr || !overlap(t, between->src[s]);
++                unused = between->src[s] == nullptr || between->src[s]->data == nullptr || !ggml_cuda_tensors_overlap(t, between->src[s]);
++            }
++            for (int s = 0; s < GGML_MAX_SRC && unused; s++) {
++                unused = t->src[s] == nullptr || t->src[s]->data == nullptr || !ggml_cuda_tensors_overlap(t->src[s], between);
 +            }
 +        }
 +        if (unused) {

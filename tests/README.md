@@ -25,6 +25,8 @@ DRAFT=~/models/helper.gguf bash chat.sh
 TEXT=text.txt bash answers.sh
 ```
 
+`answers.sh` also needs `llama-perplexity`. Add it to the end of the last build command.
+
 Close browsers with videos first. Two cards that wait for each other notice every interruption.
 
 The scripts always use patch 1 for adding up, also when llama.cpp was built with [NCCL](../README.md#nccl).

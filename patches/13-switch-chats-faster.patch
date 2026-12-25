@@ -1,5 +1,5 @@
 diff --git a/ggml/src/ggml-backend-meta.cpp b/ggml/src/ggml-backend-meta.cpp
-index c874ca1..68290f2 100644
+index c874ca1..0244823 100644
 --- a/ggml/src/ggml-backend-meta.cpp
 +++ b/ggml/src/ggml-backend-meta.cpp
 @@ -10,6 +10,7 @@
@@ -10,7 +10,7 @@ index c874ca1..68290f2 100644
  #include <cstring>
  #include <map>
  #include <memory>
-@@ -1900,6 +1901,138 @@ static void ggml_backend_meta_buffer_get_tensor(ggml_backend_buffer_t buffer, co
+@@ -1900,6 +1901,142 @@ static void ggml_backend_meta_buffer_get_tensor(ggml_backend_buffer_t buffer, co
      }
  }
  
@@ -44,7 +44,10 @@ index c874ca1..68290f2 100644
 +// Returns the small pieces of each device. Entries that are better moved on their own go to rest.
 +static std::vector<ggml_backend_meta_pieces> ggml_backend_meta_buffer_collect_pieces(ggml_backend_buffer_t buffer, const struct ggml_tensor * const * tensors,
 +        const size_t * offsets, const size_t * sizes, size_t n_tensors, bool write, std::vector<size_t> & rest) {
-+    static const bool bundle = getenv("GGML_META_BUNDLE") == nullptr || atoi(getenv("GGML_META_BUNDLE")) != 0;
++    static const bool bundle = [] {
++        const char * env = getenv("GGML_META_BUNDLE");
++        return env == nullptr || atoi(env) != 0;
++    }();
 +    constexpr size_t max_rows  = 32;         // an entry with more rows is one 2D copy per device already
 +    constexpr size_t max_bytes = 128 * 1024; // a mirrored entry above this size is worth a copy of its own
 +
@@ -91,7 +94,7 @@ index c874ca1..68290f2 100644
 +            continue;
 +        }
 +
-+        const size_t unit = axis == GGML_BACKEND_SPLIT_AXIS_0 ? tensor->nb[0] : tensor->nb[1];
++        const size_t unit = tensor->nb[axis];
 +        const size_t blck = axis == GGML_BACKEND_SPLIT_AXIS_0 ? ggml_blck_size(tensor->type) : 1;
 +        size_t pos = 0;
 +        for (size_t r = 0; r < sizes[i]/row; r++) {
@@ -118,6 +121,7 @@ index c874ca1..68290f2 100644
 +        const size_t * offsets, const size_t * sizes, size_t n_tensors) {
 +    std::vector<size_t> rest;
 +    const auto pieces = ggml_backend_meta_buffer_collect_pieces(buffer, tensors, offsets, sizes, n_tensors, /*write =*/ true, rest);
++    // rest is written first, whatever the order of the entries was: they must not overlap
 +    for (size_t i : rest) {
 +        ggml_backend_tensor_set(tensors[i], data[i], offsets[i], sizes[i]);
 +    }
@@ -149,7 +153,7 @@ index c874ca1..68290f2 100644
  static void ggml_backend_meta_buffer_clear(ggml_backend_buffer_t buffer, uint8_t value) {
      const size_t n_buffers = ggml_backend_meta_buffer_n_bufs(buffer);
      for (size_t i = 0; i < n_buffers; i++) {
-@@ -1927,8 +2060,8 @@ static const ggml_backend_buffer_i ggml_backend_meta_buffer_iface = {
+@@ -1927,8 +2064,8 @@ static const ggml_backend_buffer_i ggml_backend_meta_buffer_iface = {
      /* .cpy_tensor      = */ nullptr,
      /* .clear           = */ ggml_backend_meta_buffer_clear,
      /* .reset           = */ ggml_backend_meta_buffer_reset,

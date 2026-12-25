@@ -56,7 +56,7 @@
 
 **The names link to the files.** Eight of them are community versions with the refusals removed: both Qwen 3.5, the Q6_K Gemma, Phi-4, Muse Glimmer, Dark Champion, Qwen 3.6 and Qwen 4. The Q4_K_M Gemma and the Qwen 4 we converted ourselves from a 6-bit version, so the tested files can't be downloaded. Those links go to Unsloth's ready-made Q4_K_M, which is not quite the same, and to the 6-bit Qwen 4 we started from. [Exact files and fingerprints](docs/results.md#the-files).
 
-**New on 25 December:** [patch 13](docs/results.md#what-patch-13-brings), for when several short chats run at once. There the two cards now write 11 to 47 % faster, with the four models we tried.
+**New on 25 December:** [patch 13](docs/results.md#what-patch-13-brings), for when several short chats run at once. There the two cards now write 11 to 47 % faster with new chats, and 4 to 77 % faster when you go back to old ones, with the four models we tried.
 
 **New on 24 December:** [patches 7 to 12](docs/results.md#what-patches-7-to-12-bring), which make Gemma, Qwen 3.5 4B, Hermes and Devstral another 6 to 17 % faster, and [Qwen 3.5 9B](docs/results.md#a-9b-model-at-full-size) at full size, 16 bits per weight.
 
@@ -77,7 +77,7 @@ Both programs run in their fastest mode for that model: on one card, with half t
 
 - **llama.cpp** is b13448, unchanged, with CUDA. Others have [measured its Vulkan version faster](https://github.com/ggml-org/llama.cpp/issues/34604) at writing than CUDA on a GTX 1080 Ti. WSL2 has no Vulkan for these cards, so we tested it on [native Linux](#on-native-linux): 1 to 9 % faster than CUDA without the patches.
 - **\*** llama.cpp b13448 stops on GTX 10 cards with these models. We measured it with a workaround that costs about 6 %. A fix was merged into llama.cpp on 20 December 2026, after b13448. The [results](docs/results.md#every-mode-before-patch-5) have the details.
-- **Second.Wind** is llama.cpp b13448 with the patches below. The numbers of GPT-OSS and Nemotron are from before patch 6, which [adds another 7 and 2 %](docs/results.md#what-patch-6-brings). Patches 7 to 12 brought 1 % or nothing for nine of the models, so those keep their older numbers.
+- **Second.Wind** is llama.cpp b13448 with the patches below. The numbers of GPT-OSS and Nemotron are from before patch 6, which [adds another 7 and 2 %](docs/results.md#what-patch-6-brings). Patches 7 to 12 brought 1 % or nothing for ten of the models. Nine of those keep their older numbers.
 - **Without NCCL.** On Linux, llama.cpp can also use NVIDIA's NCCL library for the adding up. The tables here are without it, [and this is why it matters](#nccl).
 - Same files, same commands, same cards. 20 GiB of Qwen 4 is a lookup table that stays off the cards.
 
@@ -221,7 +221,7 @@ We also rented PCs with four cards each. **Patch 1 only knows two cards,** so th
 | **[10. Pick the next word faster](patches/10-pick-the-next-word-faster.patch)** | For every token, llama.cpp lists all the words the model knows, 262,144 for Gemma, and looks for the best 40. This one only lists those that were among the best when it got to them, and picks the same word. That saves the processor about 0.5 ms per word, and more with a helper file. It has nothing to do with the cards, so it may help on other PCs too. | on by itself, `LLAMA_QUICK_PICK=0` turns it off |
 | **[11. Q6_K in a better order](patches/11-q6_k-in-planes.patch)** | Q6_K keeps its numbers in blocks of 210 bytes, and a card reads best in pieces of 16. The first time a matrix is used, this one rearranges it inside the card's memory so that the pieces line up. The size and the numbers stay the same. It also needs less power. [Reading gets a little slower](#before-you-get-excited) with some models. | `GGML_CUDA_Q6K_PLANES=1` |
 | **[12. Same input, one start](patches/12-same-input-same-start.patch)** | Up to four matrices that read the same input are calculated in one go instead of one after the other. Works only together with patch 11. | on with patch 11, `GGML_CUDA_Q6K_MERGE=0` turns it off |
-| **[13. Switch chats faster](patches/13-switch-chats-faster.patch)** | When a chat ends and another one starts, llama.cpp copies the old one to the PC's memory, and back again if you return to it. After two chats at once on two cards that is thousands of small pieces. It moved them one by one, and all writing stopped, with Gemma for 2.5 seconds and more. Now each card gets and sends its pieces in one go. [With several short chats at once](docs/results.md#what-patch-13-brings) that made Gemma 41 % faster. A single answer doesn't get any faster. | on by itself, `GGML_META_BUNDLE=0` turns it off |
+| **[13. Switch chats faster](patches/13-switch-chats-faster.patch)** | When a chat ends and another one starts, llama.cpp copies the old one to the PC's memory, and back again if you return to it. After two chats at once on two cards that is thousands of small pieces. It moved them one by one, and all writing stopped, with Gemma for 2.5 seconds and more. Now each card gets and sends its pieces in one go. [With several short chats at once](docs/results.md#what-patch-13-brings) that made Gemma 41 % faster. A single answer doesn't get any faster. It only matters when all chats share one memory. `llama-server` does that by itself, unless you set the number of chats with `-np`: then add `-kvu`. | on by itself, `GGML_META_BUNDLE=0` turns it off |
 
 **The simplest version is patch 2 alone.** With half the layers on each card (`-sm layer`) under WSL2, it took Nemotron from 64 to 95 tokens per second and GPT-OSS from 67 to 87. Both cards on every layer with patches 1 and 2 gave 97 and 106, and read about 55 % faster. With SLI off, the simple version wrote about as fast or faster. On native Linux it made no difference with any of the four models we tried. [Side by side](docs/results.md#patch-2-alone-and-nccl).
 
@@ -229,9 +229,9 @@ When both cards work on every layer under WSL2, patches 1 and 2 need each other.
 
 **Using Unsloth's engine?** Patches 1 to 4 fit there too, as [one file](patches/unsloth). With them it is about as fast as Second.Wind, and still a little faster on the small 4B model. The [results](docs/results.md#what-patch-5-brings) have the details.
 
-**Changed on 25 December 2026:** patch 13 is new. The commands below stay the same.
+**Changed on 25 December 2026:** patch 13 is new. Patch 12 could calculate a matrix too early, if a step in between still changed its input. That is fixed, and we know of no model where it happened. The steps below now download this repo too, so there is no path to fill in.
 
-**Changed on 24 December 2026:** patches 7 to 12 are new, and three of them have a switch of their own. The command below now uses `ls -v`, so that patch 10 comes after patch 9 and not after patch 1.
+**Changed on 24 December 2026:** patches 7 to 12 are new. 7, 9 and 11 each need their own switch, the others work by themselves. The command below now uses `ls -v`, so that patch 10 comes after patch 9 and not after patch 1.
 
 **Changed on 22 December 2026:** patch 6 is new. The build command below now leaves NCCL out, and the test scripts always use patch 1.
 
@@ -249,14 +249,15 @@ The build command below leaves NCCL out. If your llama.cpp already has it, `GGML
 
 ## Try it
 
-You need two GTX 10 cards and CUDA 12.x, because newer versions dropped these cards. [Four cards](#four-cards-in-one-pc) work too, then use `-ts 1,1,1,1` below. Patches 7 to 13 have only run on two so far. The patches are made for llama.cpp **b13448**.
+You need two GTX 10 cards and CUDA 12.x, because newer versions dropped these cards. [Four cards](#four-cards-in-one-pc) work too with patches 1 to 6, then use `-ts 1,1,1,1` below. For two Tesla P100, use `-DCMAKE_CUDA_ARCHITECTURES=60`. The patches are made for llama.cpp **b13448**.
 
 ```sh
+git clone https://github.com/Hans-Kaufmann/Second-Wind
 git clone --depth 1 --branch b13448 https://github.com/ggml-org/llama.cpp
 cd llama.cpp
-git apply $(ls -v /path/to/this/repo/patches/*.patch)
+git apply $(ls -v ../Second-Wind/patches/*.patch)
 cmake -B build -DCMAKE_BUILD_TYPE=Release -DGGML_CUDA=ON -DCMAKE_CUDA_ARCHITECTURES=61 -DGGML_CUDA_NCCL=OFF
-cmake --build build -j 8 --target llama-server llama-bench llama-perplexity
+cmake --build build -j 8 --target llama-server llama-bench
 ```
 
 Then start it with everything on:
@@ -270,18 +271,20 @@ build/bin/llama-server -m model.gguf -ngl 99 -sm tensor -ts 1,1
 > [!TIP]
 > If your model has an MTP helper file, use it: `-md helper.gguf --spec-type draft-mtp --spec-draft-n-max 3 -ngld 99`. That was the fastest way to chat here.
 >
-> **If the model edits code or text that you gave it,** add `--spec-type ngram-simple`. It guesses ahead from what is already in the chat, and the model checks the guesses. Edits were [4 to 9 times faster](docs/results.md#guessing-ahead) with the two bigger models we tried, and came out letter for letter the same. It needs no helper file. For new text it brought nothing here, or cost a little. This is llama.cpp's own work, not ours, and it helps without our patches too.
+> **If the model edits code or text that you gave it,** add `--spec-type ngram-simple`. It guesses ahead from what is already in the chat, and the model checks the guesses. With our patches, edits were [4 to 9 times faster](docs/results.md#guessing-ahead) with the two bigger models we tried. It needs no helper file. For new text it brought nothing here, or cost a little.
 >
-> **For a long list of separate questions,** add `--cache-ram 0`. Finished chats are then not put away at all, which was a little faster still. If you go back to an older chat, the model has to read it again.
+> **You have a helper file and edit a lot?** Then use both, with both `--spec-type` on the same line. With Gemma, every job was then [about as fast as with the better one of the two, or faster](docs/results.md#both-ways-of-guessing-together). Guessing ahead can change the wording of an answer, also without our patches.
 >
-> For very long texts, `-sm layer` was faster at reading: 802 against 685 tokens per second at 8,192 tokens, measured before patches 2 and 3.
+> Guessing from the chat is llama.cpp's own work, not ours, and it helps without our patches too.
+>
+> **For a long list of separate questions,** add `--cache-ram 0`. Finished chats are then thrown away instead of copied to the PC's memory. With Gemma that was a little faster still, 75 instead of 72 tokens per second with two chats at once. If you go back to an older chat, the model has to read it again.
 
 ## Tried it? Show us
 
 One command tests a model before and after the patches and prints a block that you can paste into a [new issue](../../issues/new/choose). It names your cards, driver and system, and nothing personal.
 
 ```sh
-LLAMA_BIN=build/bin bash /path/to/this/repo/tests/share.sh model.gguf
+LLAMA_BIN=build/bin bash ../Second-Wind/tests/share.sh model.gguf
 ```
 
 We own two 1080 Ti, and [the other cards](#on-other-gtx-10-cards) were rented. What we would love to see most: two cards that do not match, and Windows without WSL2. "It did nothing" is a result too.
@@ -325,7 +328,7 @@ That is a tie: plain llama.cpp does not score the same twice either. [How it was
 - **55 minutes of four chats at once** on a rented pair with all twelve patches: 2,511 chats, no errors, no wrong code word. On three more pairs with patches 1 to 6: 5,803 chats, no errors, and [one question that Gemma gets wrong without the patches too](#55-minutes-without-a-pause).
 - **Thirteen minutes of four chats at once** on our own cards, with patches 1 to 5: 492 chats, no errors, no broken answers. Before that, nine minutes with patches 1 and 2: 348 chats, no errors.
 
-Splitting a model over two cards adds up numbers in a different order than one card does. So one card and two cards can word an answer differently, and so can the MTP helper file. With several chats at once, the same question can also come back worded differently from one time to the next. All of this happens without the patches too, and the last one even on one card. By default llama.cpp also shortens big sums to 16 bits when it sends them between the cards. `GGML_CUDA_AR_BF16_THRESHOLD=0` turns that off, and the comparisons above were made that way, except for Muse Glimmer and Qwen 3.6, which ran with the default on both sides. The speeds are measured with the default.
+Splitting a model over two cards adds up numbers in a different order than one card does. So one card and two cards can word an answer differently, and so can guessing ahead, with a helper file or from the chat. With several chats at once, the same question can also come back worded differently from one time to the next. All of this happens without the patches too, and the last one even on one card. By default llama.cpp also shortens big sums to 16 bits when it sends them between the cards. `GGML_CUDA_AR_BF16_THRESHOLD=0` turns that off, and the comparisons above were made that way, except for Muse Glimmer and Qwen 3.6, which ran with the default on both sides. The speeds are measured with the default.
 
 </details>
 
@@ -335,9 +338,9 @@ Splitting a model over two cards adds up numbers in a different order than one c
 > **These results come from limited testing,** under Windows 11 with WSL2 and under Zorin OS. About twenty rented PCs, most of them with [other GTX 10 cards](#on-other-gtx-10-cards), ran a short version of it. Windows without WSL2 and two cards that do not match are not tested.
 
 - **On native Linux you gain less,** because llama.cpp is already better there. Try it with `-sm tensor` and no patches first.
-- **Patch 11 makes reading a little slower with some models:** 2 to 5 % on native Linux with Qwen 3.5 4B, Hermes and Devstral. It is still faster than without any patches. Devstral, the worst case, has made up for it after about 22 written tokens per 512 read ones.
+- **Patch 11 makes reading a little slower with some models:** 2 to 5 % on native Linux with Qwen 3.5 4B, Hermes and Devstral. Reading is still faster than without any patches. Devstral, the worst case, has made up for it after about 22 written tokens per 512 read ones. Under WSL2 it was 2 to 3 % with four models, Gemma among them, and up to 10 % with prompts of only 32 tokens, which is 10 milliseconds.
 - **Patches 7 to 13 are the newest** and have only run on two equal cards. Not tested with them: LoRA files, and patch 10 with grammars, tool calls or penalties, where it should step aside by itself. Patch 13 has only run under WSL2, with two chats at once, and not with Nemotron.
-- **Patch 2 with a part of the model on the processor is not tested here.** On one GTX 1070, with the experts on the processor and a helper model, kaswani29 [measured the same idea](https://github.com/ggml-org/llama.cpp/pull/27721#issuecomment-7979378141) 10 to 50 % slower for Qwen 4, and about level or a little faster for two other models. If you run it that way, compare with and without the switch.
+- **Patch 2 with a part of the model on the processor is not tested here.** On one GTX 1070, with the experts on the processor and a helper model, kaswani29 [measured the same idea](https://github.com/ggml-org/llama.cpp/pull/27721#issuecomment-7979378141) 10 to 50 % slower for Qwen 4, and about level or a little faster for two other models. If you run it that way, compare with and without `GGML_CUDA_GRAPHS_PASCAL=1`.
 - **55 minutes is the longest run,** on [four rented pairs](#55-minutes-without-a-pause) with lowered power limits. The cards' memory stayed flat, within 10 MB. Runs of many hours are not tested yet, and on our own cards at full power 13 minutes is the longest.
 
 ## Standing on other people's shoulders
@@ -355,7 +358,7 @@ Splitting a model over two cards adds up numbers in a different order than one c
 - **Patch 9:** [WyvernTKC](https://github.com/WyvernTKC/llama.cpp-4xV100) had this first, for four Tesla V100 and in a more general form. We found it only after patch 9 was written.
 - **Patch 10** came up while we checked an idea from Muse Wonder, an AI model that we had asked.
 - **Patch 11** is Gemini's idea again, after [thedrzinger's work on a Tesla P100](https://github.com/Niko1221/Strata/issues/1639) for the Strata engine.
-- **Patch 12** is an idea from Mistral Vibe, another AI model we had asked.
+- **Patch 12** is an idea from Mistral Vibe, another AI model we had asked. Manus, Gemini and Muse Wonder, three more of them, found the mistake that was fixed on 25 December.
 
 **Patch 13** carries llama.cpp's own work over to two cards. On one card it already bundles small pieces before it sends them.
 

@@ -445,7 +445,8 @@ Four questions of 300 tokens each. Here "patches 1 to 6" is the build with all t
 - **Who gains what:** patch 7 helps models that use their word table twice (Gemma 4 and Qwen 3.5 4B), patches 8 and 9 only Gemma 4, patches 11 and 12 those in Q6_K. Patch 10 helps in every chat.
 - **Patches 11 and 12 on their own,** all matrices of one token played through without a model, second card: 5.81 to 5.06 ms for Qwen 3.5 4B, 14.82 to 13.51 ms for Gemma. In whole tokens on native Linux 75 % of that arrives for Qwen and 95 % for Gemma. **Under WSL2 much of it gets lost for Qwen,** and we don't know where.
 - **Less power.** On native Linux the cards drew 198 and 196 W with Gemma Q6_K, against 243 and 240 W with patches 1 to 6, and wrote 16 % more. With Devstral it was 201 and 198 W against 258 and 249 W.
-- **Reading gets a little slower with patch 11.** With only patch 11 switched under WSL2, Qwen 3.5 4B read 2,660 tokens per second without and 2,599 with it, Hermes 911 and 896.
+- **Reading gets a little slower with patch 11.** With only patch 11 switched under WSL2, Qwen 3.5 4B read 2,660 tokens per second without and 2,599 with it, Hermes 911 and 896. Measured again on 25 December, with prompts of 512 tokens: Qwen 3.5 4B 2,683 and 2,630, Hermes 938 and 912, Gemma 1,051 and 1,025, Devstral 627 and 606. With 32 tokens Hermes and Devstral were 10 % slower, which is 7 and 10 milliseconds.
+- **Very long texts.** Gemma 4 12B Q6_K under WSL2 on 25 December, all patches, reading in tokens per second with half the layers each and with both cards on every layer: 841 and 920 at 2,048 tokens, 821 and 805 at 8,192, 720 and 697 at 16,384.
 - **The picking itself,** patch 10, middle of 480 tokens: 572 to 81 microseconds with Qwen 3.5 4B, 596 to 120 with Gemma. The words are the same, also with the same random seed. With grammars, penalties, DRY, mirostat or a top-k above 128 it goes back to the old way.
 - **Not everything that was tried made it.** Joining the small jobs of a token, leaving the scores on the card, and splitting the last multiply brought about 0.2 ms at most, or nothing. [More of that](what-we-learned.md#what-did-not-work).
 
@@ -464,11 +465,13 @@ WSL2, 25 December, with all the other patches on. Twelve questions from those te
 | GPT-OSS 20B MXFP4 | 94 | **137** (+ 47 %) | 85 | **140** (+ 66 %) | 0.8 s, now 0.1 s |
 | Qwen 3.5 4B Q6_K | 125 | **139** (+ 11 %) | 139 | **145** (+ 4 %) | 0.6 s, now 0.1 s |
 
+- **Only when all chats share one memory.** The server was started with `-np 2 -kvu` here. Without any `-np` it shares the memory by itself. With `-np 2` alone every chat gets a fixed part of its own, and there the patch appears to make no difference: Gemma wrote 73 tokens per second with and without it, but the server did not fetch old chats back.
 - **The shorter the answers, the bigger the gain,** because the pause comes once per chat. One long answer is as fast as before. These answers were 170 to 400 tokens long on average.
 - **It is not caused by our patches.** Plain llama.cpp with `-sm tensor` made Gemma pause for 2.9 s. With one copy of the model per card the pauses were short, 0.2 s.
 - **Same data, to the PC:** the old way and the new way were compared for Gemma, Qwen 3.5 4B, Hermes, GPT-OSS and Qwen 3.6, 639,292 pieces in all. No byte was different.
 - **Same data, back to the cards:** each chat was written both ways, and then the whole chat memory of both cards was compared, 22 GB in all. With Gemma, Hermes, GPT-OSS and Qwen 3.6, 132,656 pieces, no byte was different. In this check the server never fetched a chat of Qwen 3.5 4B back.
 - **Same words:** with new chats every pair of runs, patch on and off, gave the same twelve answers, if the first two chats had started the same way. Which one comes first, and whether they start together, changes the wording, with and without the patch. With old chats five of eight pairs were the same.
+- **Once more, the same evening:** the same four models wrote twelve short stories, two at a time, and then the same twelve again. The gain was 7 to 67 % with new chats and 26 to 89 % with old ones. With both chats started together, Gemma and Hermes used the same words with the patch on and off, 24 of 24 each. GPT-OSS changed its words from run to run, also with the patch on both times, so there the words can't show anything.
 - **Coming back to a long question:** six chats each with Gemma, Hermes and Qwen 3.5 4B were put away and then continued. The model took them from the saved copy and answered correctly every time, with the same words as without the patch.
 - **Is saving worth it?** With `--cache-ram 0` nothing is saved, and Gemma reached 75 tokens per second with new chats. Without a saved copy, going back to a chat of 730 tokens took Hermes 0.9 s of reading instead of 0.3 s in all.
 
@@ -496,11 +499,27 @@ Six jobs, tokens per second while writing. Timed with the clock on the wall, wit
 | write new code | 13.3 | 13.7 | 26.7 | 26.4 |
 | write a story | 13.5 | 13.7 | 26.6 | 26.4 |
 
-- **The text was the same with and without guessing,** in all 24 pairs with these two models. With the small Qwen 3.5 4B, one text in six came out worded differently, a new script in which the only guess was wrong. Plain llama.cpp does the same there. Checking many words at once rounds a little differently than one at a time, and that can tip a close call.
+- **The text was the same with and without guessing,** in all 24 pairs of these two tables. In a [later test](#both-ways-of-guessing-together) it was not always. With the small Qwen 3.5 4B, one text in six came out worded differently, a new script in which the only guess was wrong. Plain llama.cpp does the same there. Checking many words at once rounds a little differently than one at a time, and that can tip a close call.
 - **It helps when the answer repeats the question.** Between 80 and 95 % of the guesses were right in the three edits. In the other three there was nothing to copy, so it made no guesses, and cost 2 % at most. With the 4B on two cards it cost 3 to 12 % there.
 - **A small model does not need the second card for this.** The 4B edits at 200 to 365 tokens per second on one card with plain llama.cpp, and at 210 to 366 on two with the patches.
 - **It adds to the patches.** Changing one setting with Devstral took 84 seconds with plain llama.cpp, 45 with the patches, 12 with guessing, and 8 with both, with the reading included.
 - One run per job, on small files of 26 to 63 lines. Long files and real coding agents are not tested.
+
+### Both ways of guessing together
+
+Measured on 25 December 2026 under WSL2. Gemma 4 12B Q6_K, both cards on every layer, all patches, the same six jobs, once each. The helper file is `--spec-type draft-mtp --spec-draft-n-max 3`, the chat is `--spec-type ngram-simple`, and "both" is both on the same line. Tokens per second while writing:
+
+| | no guessing | helper file | from the chat | both |
+| --- | ---: | ---: | ---: | ---: |
+| rename a variable in a file | 47.0 | 117.0 | 204.4 | **226.9** |
+| change one setting in a script | 45.9 | 102.9 | **306.6** | 305.3 |
+| add comments to a script | 45.5 | 96.4 | 220.4 | **245.6** |
+| explain a file | 41.8 | **62.7** | 41.2 | 62.2 |
+| write new code | 43.7 | **100.6** | 46.3 | 99.8 |
+| write a story | 44.8 | 63.2 | 46.1 | **66.8** |
+
+- **The wording can change.** Two runs without guessing gave the same six texts. With guesses from the chat one of the six was worded differently, with the helper file three, and with both four.
+- **That happens without our patches doing it.** With all switches off and half the layers on each card it was one of six with the chat and two of six with the helper file.
 
 ## The longest run
 

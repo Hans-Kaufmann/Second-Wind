@@ -1,5 +1,5 @@
 diff --git a/common/sampling.cpp b/common/sampling.cpp
-index 078bfd9..2799aac 100644
+index 078bfd9..d2e1dd1 100644
 --- a/common/sampling.cpp
 +++ b/common/sampling.cpp
 @@ -7,6 +7,8 @@
@@ -17,8 +17,8 @@ index 078bfd9..2799aac 100644
  
 -    void set_logits(struct llama_context * ctx, int idx) {
 +    // Number of best tokens that decide the outcome, 0 = unknown, all tokens are needed.
-+    // Known if top-k comes first in the chain: everything before it is switched off, except biases that only lower logits.
-+    // Each lowered token can let one more token into the best k, so there are k + n_lowered of them.
++    // Known if everything before top-k in the chain is switched off, except biases that only lower logits.
++    // Each lowered token can let one more token into the best k, so k + bias.size() of them are always enough.
 +    size_t n_best = 0;
 +
 +    static size_t get_n_best(const common_params_sampling & params, const std::vector<llama_logit_bias> & bias) {
@@ -95,7 +95,7 @@ index 078bfd9..2799aac 100644
 +        look(i, n_vocab);
 +    }
 +
-+    std::vector<float> best;
++    std::vector<float> best = {};
 +
 +    // all_tokens = false: only the chain will look at them
 +    void set_logits(struct llama_context * ctx, int idx, bool all_tokens = true) {
