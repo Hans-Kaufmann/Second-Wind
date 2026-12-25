@@ -449,6 +449,29 @@ Four questions of 300 tokens each. Here "patches 1 to 6" is the build with all t
 - **The picking itself,** patch 10, middle of 480 tokens: 572 to 81 microseconds with Qwen 3.5 4B, 596 to 120 with Gemma. The words are the same, also with the same random seed. With grammars, penalties, DRY, mirostat or a top-k above 128 it goes back to the old way.
 - **Not everything that was tried made it.** Joining the small jobs of a token, leaving the scores on the card, and splitting the last multiply brought about 0.2 ms at most, or nothing. [More of that](what-we-learned.md#what-did-not-work).
 
+## What patch 13 brings
+
+When a chat ends and another one takes its place, `llama-server` copies the old chat to the PC's memory, in case you come back to it. If you do, it copies it back. With two chats at once their words lie in turns in the cards' memory, so each chat is thousands of small pieces. On one card llama.cpp bundles them. When both cards work on every layer it did not, and moved them one by one. Nobody could write in the meantime.
+
+We found it because the [two standard tests](#two-standard-tests) took so long: of 50 minutes, 19 were such pauses.
+
+WSL2, 25 December, with all the other patches on. Twelve questions from those tests, two at a time, tokens per second added up. Then the same twelve once more, so that the server can fetch old chats back. Average of two runs each way, three for Gemma:
+
+| | new chats, off | new chats, on | old chats again, off | old chats again, on | usual pause, new chats |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Gemma 4 12B Q6_K | 51 | **72** (+ 41 %) | 45 | **71** (+ 60 %) | 2.5 s, now 0.3 s |
+| Hermes 4 14B Q6_K | 53 | **74** (+ 40 %) | 44 | **77** (+ 77 %) | 1.4 s, now 0.1 s |
+| GPT-OSS 20B MXFP4 | 94 | **137** (+ 47 %) | 85 | **140** (+ 66 %) | 0.8 s, now 0.1 s |
+| Qwen 3.5 4B Q6_K | 125 | **139** (+ 11 %) | 139 | **145** (+ 4 %) | 0.6 s, now 0.1 s |
+
+- **The shorter the answers, the bigger the gain,** because the pause comes once per chat. One long answer is as fast as before. These answers were 170 to 400 tokens long on average.
+- **It is not caused by our patches.** Plain llama.cpp with `-sm tensor` made Gemma pause for 2.9 s. With one copy of the model per card the pauses were short, 0.2 s.
+- **Same data, to the PC:** the old way and the new way were compared for Gemma, Qwen 3.5 4B, Hermes, GPT-OSS and Qwen 3.6, 639,292 pieces in all. No byte was different.
+- **Same data, back to the cards:** each chat was written both ways, and then the whole chat memory of both cards was compared, 22 GB in all. With Gemma, Hermes, GPT-OSS and Qwen 3.6, 132,656 pieces, no byte was different. In this check the server never fetched a chat of Qwen 3.5 4B back.
+- **Same words:** with new chats every pair of runs, patch on and off, gave the same twelve answers, if the first two chats had started the same way. Which one comes first, and whether they start together, changes the wording, with and without the patch. With old chats five of eight pairs were the same.
+- **Coming back to a long question:** six chats each with Gemma, Hermes and Qwen 3.5 4B were put away and then continued. The model took them from the saved copy and answered correctly every time, with the same words as without the patch.
+- **Is saving worth it?** With `--cache-ram 0` nothing is saved, and Gemma reached 75 tokens per second with new chats. Without a saved copy, going back to a chat of 730 tokens took Hermes 0.9 s of reading instead of 0.3 s in all.
+
 ## Guessing ahead
 
 llama.cpp can guess the next words from text that is already in the chat (`--spec-type ngram-simple`), and the model then checks many guesses at once. It needs no helper file and no extra card memory. **This is llama.cpp's own feature, we only measured it.** `tests/guess.sh` repeats it.
@@ -1055,7 +1078,7 @@ Gemma 4 12B Q6_K ([the community version](#the-files)), WSL2, 25 December. The q
 - **How it was run:** `llama-server` with two chats at once and 4,096 tokens per server. Plain llama.cpp ran as two copies of the model, one per card, which shared the list. With the patches it was one copy on both cards.
 - **How it was marked:** with the wording of the questions and the program checks from llama.cpp's own [llama-eval](https://github.com/ggml-org/llama.cpp/tree/b13448/examples/llama-eval). The maths we marked ourselves, because that version of the tool reads an answer like 2,125 as 2. The official solutions all passed our marking, and empty programs all failed.
 - **What it can't show:** this is one model, and both tests are easy for it, so a small difference would not be seen. The scores can't be compared with official ones.
-- **For a long list like this, two plain copies are faster:** they took 30 and 28 minutes, one copy with the patches took 50. The patches are made for one copy on both cards. That copy also slowed down in stretches, and we don't know yet why.
+- **For a long list like this, two plain copies are faster:** they took 30 and 28 minutes, one copy with the patches took 50. The patches are made for one copy on both cards. 19 of those 50 minutes were pauses in which a finished chat was put away. [Patch 13](#what-patch-13-brings), written afterwards, makes them much shorter. The long test has not been repeated with it.
 
 ## The parts on their own
 

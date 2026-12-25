@@ -1,0 +1,162 @@
+diff --git a/ggml/src/ggml-backend-meta.cpp b/ggml/src/ggml-backend-meta.cpp
+index c874ca1..68290f2 100644
+--- a/ggml/src/ggml-backend-meta.cpp
++++ b/ggml/src/ggml-backend-meta.cpp
+@@ -10,6 +10,7 @@
+ #include <cmath>
+ #include <cstddef>
+ #include <cstdint>
++#include <cstdlib>
+ #include <cstring>
+ #include <map>
+ #include <memory>
+@@ -1900,6 +1901,138 @@ static void ggml_backend_meta_buffer_get_tensor(ggml_backend_buffer_t buffer, co
+     }
+ }
+ 
++// Many pieces at once, for example a finished chat whose cells alternate with those of another chat. One by one, each piece is a copy of its
++// own on each device. Here the small ones are collected per device, so that the device can bundle its own and move them together.
++struct ggml_backend_meta_pieces {
++    struct origin {
++        size_t i;   // entry in the caller's list
++        size_t pos; // position in the data of that entry
++    };
++    std::vector<ggml_tensor *> tensors;
++    std::vector<size_t> offsets;
++    std::vector<size_t> sizes;
++    std::vector<size_t> tmp_offsets;
++    std::vector<origin> origins;
++    size_t n_bytes = 0;
++
++    void add(ggml_tensor * tensor, size_t offset, size_t size, size_t i, size_t pos) {
++        if (size == 0) {
++            return;
++        }
++        tensors.push_back(tensor);
++        offsets.push_back(offset);
++        sizes.push_back(size);
++        tmp_offsets.push_back(n_bytes);
++        origins.push_back({i, pos});
++        n_bytes += size;
++    }
++};
++
++// Returns the small pieces of each device. Entries that are better moved on their own go to rest.
++static std::vector<ggml_backend_meta_pieces> ggml_backend_meta_buffer_collect_pieces(ggml_backend_buffer_t buffer, const struct ggml_tensor * const * tensors,
++        const size_t * offsets, const size_t * sizes, size_t n_tensors, bool write, std::vector<size_t> & rest) {
++    static const bool bundle = getenv("GGML_META_BUNDLE") == nullptr || atoi(getenv("GGML_META_BUNDLE")) != 0;
++    constexpr size_t max_rows  = 32;         // an entry with more rows is one 2D copy per device already
++    constexpr size_t max_bytes = 128 * 1024; // a mirrored entry above this size is worth a copy of its own
++
++    const size_t n_bufs = ggml_backend_meta_buffer_n_bufs(buffer);
++    std::vector<ggml_backend_meta_pieces> pieces(n_bufs);
++
++    const ggml_tensor * tensor_prev = nullptr;
++    ggml_backend_meta_split_state split_state = {};
++    std::vector<ggml_tensor *> simple_tensors(n_bufs);
++    std::vector<size_t> simple_offsets(n_bufs);
++
++    for (size_t i = 0; i < n_tensors; i++) {
++        const ggml_tensor * tensor = tensors[i];
++        if (sizes[i] == 0) {
++            continue;
++        }
++        if (!bundle) {
++            rest.push_back(i);
++            continue;
++        }
++        if (tensor != tensor_prev) {
++            split_state = ggml_backend_meta_get_split_state(tensor, /*assume_sync =*/ false);
++            for (size_t j = 0; j < n_bufs; j++) {
++                simple_tensors[j] = ggml_backend_meta_buffer_simple_tensor(tensor, j);
++            }
++            tensor_prev = tensor;
++        }
++
++        const int axis = split_state.axis;
++        if (axis == GGML_BACKEND_SPLIT_AXIS_MIRRORED && sizes[i] <= max_bytes) {
++            // every device has all of it: read from the first one, write to all
++            for (size_t j = 0; j < (write ? n_bufs : 1); j++) {
++                pieces[j].add(simple_tensors[j], offsets[i], sizes[i], i, 0);
++            }
++            continue;
++        }
++
++        const bool one_split = split_state.n_segments == 1 && split_state.nr[0] == 1;
++        const bool by_rows   = (axis == GGML_BACKEND_SPLIT_AXIS_0 || axis == GGML_BACKEND_SPLIT_AXIS_1 || (axis == GGML_BACKEND_SPLIT_AXIS_2 && one_split)) &&
++            ggml_is_contiguous(tensor);
++        const size_t row     = by_rows ? tensor->nb[axis + 1] : 0;
++        if (!by_rows || offsets[i] % row != 0 || sizes[i] % row != 0 || sizes[i]/row > max_rows) {
++            rest.push_back(i);
++            continue;
++        }
++
++        const size_t unit = axis == GGML_BACKEND_SPLIT_AXIS_0 ? tensor->nb[0] : tensor->nb[1];
++        const size_t blck = axis == GGML_BACKEND_SPLIT_AXIS_0 ? ggml_blck_size(tensor->type) : 1;
++        size_t pos = 0;
++        for (size_t r = 0; r < sizes[i]/row; r++) {
++            for (size_t j = 0; j < n_bufs; j++) {
++                simple_offsets[j] = (offsets[i]/row + r) * simple_tensors[j]->nb[axis + 1];
++            }
++            for (size_t s = 0; s < split_state.n_segments; s++) {
++                for (size_t k = 0; k < split_state.nr[s]; k++) {
++                    for (size_t j = 0; j < n_bufs; j++) {
++                        const size_t n_bytes = one_split ? simple_tensors[j]->nb[axis + 1] : split_state.ne[s*n_bufs + j]/blck*unit;
++                        pieces[j].add(simple_tensors[j], simple_offsets[j], n_bytes, i, pos);
++                        simple_offsets[j] += n_bytes;
++                        pos               += n_bytes;
++                    }
++                }
++            }
++            GGML_ASSERT(pos == (r + 1)*row);
++        }
++    }
++    return pieces;
++}
++
++static void ggml_backend_meta_buffer_set_tensor_n(ggml_backend_buffer_t buffer, struct ggml_tensor * const * tensors, const void * const * data,
++        const size_t * offsets, const size_t * sizes, size_t n_tensors) {
++    std::vector<size_t> rest;
++    const auto pieces = ggml_backend_meta_buffer_collect_pieces(buffer, tensors, offsets, sizes, n_tensors, /*write =*/ true, rest);
++    for (size_t i : rest) {
++        ggml_backend_tensor_set(tensors[i], data[i], offsets[i], sizes[i]);
++    }
++    for (const auto & p : pieces) {
++        std::unique_ptr<char[]> tmp(new char[p.n_bytes]);
++        for (size_t k = 0; k < p.tensors.size(); k++) {
++            memcpy(tmp.get() + p.tmp_offsets[k], (const char *) data[p.origins[k].i] + p.origins[k].pos, p.sizes[k]);
++        }
++        ggml_backend_tensor_set_n(p.tensors.data(), tmp.get(), p.offsets.data(), p.sizes.data(), p.tmp_offsets.data(), p.tensors.size());
++    }
++}
++
++static void ggml_backend_meta_buffer_get_tensor_n(ggml_backend_buffer_t buffer, const struct ggml_tensor * const * tensors, void * const * data,
++        const size_t * offsets, const size_t * sizes, size_t n_tensors) {
++    std::vector<size_t> rest;
++    const auto pieces = ggml_backend_meta_buffer_collect_pieces(buffer, tensors, offsets, sizes, n_tensors, /*write =*/ false, rest);
++    for (size_t i : rest) {
++        ggml_backend_tensor_get(tensors[i], data[i], offsets[i], sizes[i]);
++    }
++    for (const auto & p : pieces) {
++        std::unique_ptr<char[]> tmp(new char[p.n_bytes]);
++        ggml_backend_tensor_get_n(p.tensors.data(), tmp.get(), p.offsets.data(), p.sizes.data(), p.tmp_offsets.data(), p.tensors.size());
++        for (size_t k = 0; k < p.tensors.size(); k++) {
++            memcpy((char *) data[p.origins[k].i] + p.origins[k].pos, tmp.get() + p.tmp_offsets[k], p.sizes[k]);
++        }
++    }
++}
++
+ static void ggml_backend_meta_buffer_clear(ggml_backend_buffer_t buffer, uint8_t value) {
+     const size_t n_buffers = ggml_backend_meta_buffer_n_bufs(buffer);
+     for (size_t i = 0; i < n_buffers; i++) {
+@@ -1927,8 +2060,8 @@ static const ggml_backend_buffer_i ggml_backend_meta_buffer_iface = {
+     /* .cpy_tensor      = */ nullptr,
+     /* .clear           = */ ggml_backend_meta_buffer_clear,
+     /* .reset           = */ ggml_backend_meta_buffer_reset,
+-    /* .set_tensor_n    = */ NULL,
+-    /* .get_tensor_n    = */ NULL,
++    /* .set_tensor_n    = */ ggml_backend_meta_buffer_set_tensor_n,
++    /* .get_tensor_n    = */ ggml_backend_meta_buffer_get_tensor_n,
+     /* .cpy_tensor_n    = */ NULL,
+ };
+ 

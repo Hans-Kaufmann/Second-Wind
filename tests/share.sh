@@ -18,7 +18,7 @@ command -v nvidia-smi > /dev/null || export PATH="$PATH:/usr/lib/wsl/lib"
 TMP=$(mktemp -d); S=; trap '[ -n "$S" ] && kill "$S" 2> /dev/null; rm -rf "$TMP"' EXIT
 
 ask() { nvidia-smi --query-gpu="$1" --format=csv,noheader 2> /dev/null; }
-has() { grep -qa "$1" "$LLAMA_BIN"/lib{ggml-cuda,llama,llama-common}.so* "$LLAMA_BIN/llama-bench" 2> /dev/null && echo yes || echo no; }
+has() { grep -qa "$1" "$LLAMA_BIN"/lib{ggml-cuda,ggml-base,llama,llama-common}.so* "$LLAMA_BIN/llama-bench" 2> /dev/null && echo yes || echo no; }
 if grep -qi microsoft /proc/version; then sys="WSL2"; else sys="native Linux"; fi
 distro=$(. /etc/os-release 2> /dev/null; echo "${PRETTY_NAME:-unknown}")
 
@@ -64,6 +64,7 @@ echo "| Patch 7 in this build | $(has LLAMA_TIED_SPLIT) |"
 echo "| Patch 9 in this build | $(has LLAMA_SHARE_KV) |"
 echo "| Patch 11 in this build | $(has GGML_CUDA_Q6K_PLANES) |"
 echo "| Patch 12 in this build | $(has GGML_CUDA_Q6K_MERGE) |"
+echo "| Patch 13 in this build | $(has GGML_META_BUNDLE) |"
 echo "| Split | ${TS:-1/1} |"
 echo
 echo "**Writing speed in tokens per second, reading speed in brackets**"
