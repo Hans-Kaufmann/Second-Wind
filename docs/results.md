@@ -1,6 +1,6 @@
 # Results
 
-All numbers are tokens per second, measured from 20 to 24 December 2026. Unless a section says otherwise, they are from one PC, under Windows with WSL2, with nothing else using the cards. [Native Linux](#native-linux) and the [rented cards](#rented-cards) have their own sections.
+All numbers are tokens per second, measured from 20 to 25 December 2026. Unless a section says otherwise, they are from one PC, under Windows with WSL2, with nothing else using the cards. [Native Linux](#native-linux) and the [rented cards](#rented-cards) have their own sections.
 
 ## Setup
 
@@ -1038,6 +1038,24 @@ All twelve patches, native Linux, both cards on every layer, 1,024 tokens one at
 - **Which patch it is:** patch 8 for Phi-4, patch 11 for Devstral and Qwen 3.5 4B, patches 9 and 11 for Gemma. We switched them one at a time. For the other models we did not look. Patch 11 only does this while a model writes: when Qwen reads 512 tokens at a time, the numbers are the same with and without it.
 - **Gemma 4 is a special case.** It can't write plain text outside its chat format, so it guesses, and a guess flips at the smallest rounding. In its chat format it read 6,000 tokens and repeated 600 of them, on two rented Titan Xp with and without patches 7 to 9, and on two GTX 1080 Ti and two GTX 1070 Ti with and without patches 11 and 12: the same word in 600 of 600 each time.
 - **In real chats** the texts of Qwen 3.5 4B and Gemma came out worded differently with patches 1 to 6 and with all twelve. Those of Qwen 3.5 9B were the same. Patch 12 on and off gave the same texts.
+
+### Two standard tests
+
+Gemma 4 12B Q6_K ([the community version](#the-files)), WSL2, 25 December. The questions are 300 of the 1,319 in [GSM8K](https://huggingface.co/datasets/openai/gsm8k) (school maths), drawn at random, and all 164 in [HumanEval](https://huggingface.co/datasets/openai/openai_humaneval) (short Python programs, which are then run). Every round got the same questions, at temperature 0, without letting the model think first.
+
+| Right answers | Maths (300) | Programming (164) | Together (464) |
+| --- | ---: | ---: | ---: |
+| Plain llama.cpp, first round | 289 (96.3 %) | 158 (96.3 %) | 447 |
+| Plain llama.cpp, second round | 287 (95.7 %) | 159 (97.0 %) | 446 |
+| All twelve patches | 287 (95.7 %) | 158 (96.3 %) | 445 |
+
+- **Question by question:** the two plain rounds disagree on 7 of the 464, right in one and wrong in the other. The patches disagree with them on 2 and on 7.
+- **Word for word:** 274 answers are the same in both plain rounds. With the patches, 272 and 274 are the same as in plain llama.cpp. The rest are worded differently.
+- **One question went against the patches:** plain llama.cpp got it right both times, with the patches the model slipped in a division. Three others were right with the patches and wrong in the second plain round.
+- **How it was run:** `llama-server` with two chats at once and 4,096 tokens per server. Plain llama.cpp ran as two copies of the model, one per card, which shared the list. With the patches it was one copy on both cards.
+- **How it was marked:** with the wording of the questions and the program checks from llama.cpp's own [llama-eval](https://github.com/ggml-org/llama.cpp/tree/b13448/examples/llama-eval). The maths we marked ourselves, because that version of the tool reads an answer like 2,125 as 2. The official solutions all passed our marking, and empty programs all failed.
+- **What it can't show:** this is one model, and both tests are easy for it, so a small difference would not be seen. The scores can't be compared with official ones.
+- **For a long list like this, two plain copies are faster:** they took 30 and 28 minutes, one copy with the patches took 50. The patches are made for one copy on both cards. That copy also slowed down in stretches, and we don't know yet why.
 
 ## The parts on their own
 

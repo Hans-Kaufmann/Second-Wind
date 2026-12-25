@@ -285,6 +285,16 @@ Yes, as far as we could test it. With patches 1 to 7 and 12 the most likely next
 
 **Patches 8, 9 and 11 can add up numbers in another order.** That changes the last decimals, so an answer can come out worded differently. Plain llama.cpp does that too: its own two ways of using both cards differ from each other by about as much. [Model by model](docs/results.md#with-patches-7-to-12).
 
+**Does that cost right answers?** Not in this test. Gemma 4 12B Q6_K got 300 school maths questions from [GSM8K](https://huggingface.co/datasets/openai/gsm8k) and all 164 programming tasks from [HumanEval](https://huggingface.co/datasets/openai/openai_humaneval), two standard tests for language models:
+
+| Right answers | Maths (300) | Programming (164) | Together (464) |
+| --- | ---: | ---: | ---: |
+| Plain llama.cpp | 289 | 158 | 447 |
+| Plain llama.cpp, a second time | 287 | 159 | 446 |
+| All twelve patches | 287 | 158 | 445 |
+
+That is a tie: plain llama.cpp does not score the same twice either. [How it was done, and what it can't show](docs/results.md#two-standard-tests).
+
 <details>
 <summary><b>How that was checked</b></summary>
 
