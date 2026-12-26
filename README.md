@@ -271,6 +271,47 @@ When it says `listening on http://localhost:9931`, open that address in your bro
 >
 > **For a long list of separate questions,** add `--cache-ram 0`. Finished chats are then thrown away instead of copied to the PC's memory. With Gemma that was a little faster still, 75 instead of 72 tokens per second with two chats at once. If you go back to an older chat, the model has to read it again.
 
+### Windows without WSL2: can you be the first?
+
+**Nobody has tried this yet, and neither have we.** We only use Linux and WSL2. The steps below are put together from the documentation of llama.cpp and NVIDIA. If it fails on your PC, the error message alone already helps us.
+
+You need, installed in this order:
+
+1. [Git for Windows](https://git-scm.com/download/win)
+2. Visual Studio 2022, with "Desktop development with C++"
+3. A [CUDA toolkit 12.x](https://developer.nvidia.com/cuda-toolkit-archive), for example 12.9. Not 13, it can't build for these cards any more.
+
+Open "Developer PowerShell for VS 2022" from the start menu:
+
+```powershell
+git clone https://github.com/Hans-Kaufmann/Second-Wind
+git clone --depth 1 --branch b13448 https://github.com/ggml-org/llama.cpp
+cd llama.cpp
+Get-ChildItem ..\Second-Wind\patches\*.patch | Sort-Object { [int]$_.Name.Split('-')[0] } | ForEach-Object { git apply $_.FullName }
+cmake -B build -DGGML_CUDA=ON -DCMAKE_CUDA_ARCHITECTURES=61 -DGGML_CUDA_NCCL=OFF
+cmake --build build --config Release -j 8 --target llama-server llama-bench
+cd build\bin\Release
+```
+
+Then measure the usual way of sharing a model between two cards, and ours after it. Put in the path of your own model:
+
+```powershell
+$model = 'C:\Models\model.gguf'
+.\llama-bench.exe -m $model -ngl 99 -p 512 -n 128 -sm layer -ts 1/1
+
+$env:GGML_CUDA_GRAPHS_PASCAL = '1'; $env:GGML_CUDA_STAGED_MATVEC = '1'
+$env:LLAMA_TIED_SPLIT = '1'; $env:LLAMA_SHARE_KV = '1'; $env:GGML_CUDA_Q6K_PLANES = '1'
+.\llama-bench.exe -m $model -ngl 99 -p 512 -n 128 -sm tensor -ts 1/1
+```
+
+Please send us both tables in a [new issue](../../issues/new/choose), with your two cards, the Windows version, the driver, the CUDA version, and whether SLI is on. Look through the text first and take out names and folders you don't want to show.
+
+**What we don't know:**
+
+- Whether two GeForce cards may read each other's memory directly under plain Windows. We found nothing about it in NVIDIA's documentation. If they can't, sharing every layer could be much slower than under Linux.
+- Whether the Windows compiler accepts all of our code.
+- Windows 11 has a protection called Smart App Control, and it may refuse to start programs that you built yourself. Please don't switch it off for this. Use WSL2 instead.
+
 ## Tried it? Show us
 
 One command tests a model before and after the patches and prints a block that you can paste into a [new issue](../../issues/new/choose). It names your cards, driver and system, and nothing personal.
