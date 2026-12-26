@@ -56,14 +56,6 @@
 
 **The names link to the files.** Eight of them are community versions with the refusals removed: both Qwen 3.5, the Q6_K Gemma, Phi-4, Muse Glimmer, Dark Champion, Qwen 3.6 and Qwen 4. The Q4_K_M Gemma and the Qwen 4 we converted ourselves from a 6-bit version, so the tested files can't be downloaded. Those links go to Unsloth's ready-made Q4_K_M, which is not quite the same, and to the 6-bit Qwen 4 we started from. [Exact files and fingerprints](docs/results.md#the-files).
 
-**New on 25 December:** [patch 13](docs/results.md#what-patch-13-brings), for when several short chats run at once. There the two cards now write 11 to 47 % faster with new chats, and 4 to 77 % faster when you go back to old ones, with the four models we tried.
-
-**New on 24 December:** [patches 7 to 12](docs/results.md#what-patches-7-to-12-bring), which make Gemma, Qwen 3.5 4B, Hermes and Devstral another 6 to 17 % faster, and [Qwen 3.5 9B](docs/results.md#a-9b-model-at-full-size) at full size, 16 bits per weight.
-
-**New on 23 December:** six more kinds of rented cards, [GTX 1080, GTX 1070 Ti, GTX 1060 with 6 and with 3 GB, Quadro P4000 and Tesla P100](#on-other-gtx-10-cards), [55 minutes without a pause](#55-minutes-without-a-pause) on three pairs, and [four cards in one PC](#four-cards-in-one-pc).
-
-**New on 22 December:** [Phi-4 and Dark Champion](docs/results.md#two-8-bit-models), the first ones here in 8-bit, and the rest of the Linux numbers. [AREX-2](docs/results.md#a-27b-model-with-linear-attention), [GPT-OSS](docs/results.md#gpt-oss-20b), [Nemotron](docs/results.md#a-model-with-mamba-2-layers), [Muse Glimmer](docs/results.md#a-30b-model-and-very-long-chats), [Devstral](docs/results.md#a-model-that-fills-both-cards) and [Qwen 3.6](docs/results.md#a-35b-model-with-experts) have their own sections too. With 122,000 tokens in the chat, Muse Glimmer still wrote 25.6 tokens per second and found a fact hidden near the start.
-
 Both programs run in their fastest mode for that model: on one card, with half the layers on each, or with both cards on every layer.
 
 **Speeds vary from run to run.** The Linux numbers are the middle of six measurements for both Qwen 3.5, both Gemma 4, Hermes, Devstral, GPT-OSS and Nemotron, the middle of nine for Phi-4, Dark Champion, Qwen 3.6 and Qwen 4, and one run for Relic. The two from WSL2 are the middle of six runs for AREX-2, and one clean run for Muse Glimmer. [All models under WSL2](docs/results.md#three-programs-fifteen-models).
@@ -231,14 +223,6 @@ When both cards work on every layer under WSL2, patches 1 and 2 need each other.
 
 **Using Unsloth's engine?** Patches 1 to 4 fit there too, as [one file](patches/unsloth). With them it is about as fast as Second.Wind, and still a little faster on the small 4B model. The [results](docs/results.md#what-patch-5-brings) have the details.
 
-**Changed on 25 December 2026:** patch 13 is new. Patch 12 could calculate a matrix too early, if a step in between still changed its input. That is fixed, and we know of no model where it happened. The steps below now download this repo too, so there is no path to fill in.
-
-**Changed on 24 December 2026:** patches 7 to 12 are new. 7, 9 and 11 each need their own switch, the others work by themselves. The command below now uses `ls -v`, so that patch 10 comes after patch 9 and not after patch 1.
-
-**Changed on 22 December 2026:** patch 6 is new. The build command below now leaves NCCL out, and the test scripts always use patch 1.
-
-**Changed on 21 December 2026:** `GGML_CUDA_STAGED_MATVEC=0` now really turns patch 3 off, before any value turned it on. Patch 5 could crash with some models with experts, on a path that a normal build does not take on GTX 10 cards. Patch 1 now waits 10 seconds for the other card instead of half a second. The answers are the same as before, and so are the speeds, within about 1 %.
-
 ### NCCL
 
 Instead of patch 1, llama.cpp can also add up with NVIDIA's own library, NCCL. **On Linux and under WSL2 it does so by itself if NCCL was installed when llama.cpp was built. Patch 1 is then not used.**
@@ -386,6 +370,7 @@ The patches change llama.cpp, which is made by Georgi Gerganov and the ggml auth
 | | |
 | --- | --- |
 | [Results](docs/results.md) | All the numbers and the setup |
+| [What changed, and when](docs/changes.md) | Newest first |
 | [What we learned](docs/what-we-learned.md) | What didn't work, and two crashes in stock llama.cpp |
 | [The SLI bridge](docs/sli-bridge.md) | [Can it carry data?](docs/sli-bridge.md) Probably, the wires and connectors are there on both cards, but further testing is required. |
 | [Tests](tests) | The scripts behind the numbers here |

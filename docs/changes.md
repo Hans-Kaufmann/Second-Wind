@@ -1,0 +1,29 @@
+# What changed, and when
+
+[Back to the front page](../README.md)
+
+## 25 December 2026
+
+[Patch 13](results.md#what-patch-13-brings), for when several short chats run at once. There the two cards now write 11 to 47 % faster with new chats, and 4 to 77 % faster when you go back to old ones, with the four models we tried.
+
+Patch 13 is new. Patch 12 could calculate a matrix too early, if a step in between still changed its input. That is fixed, and we know of no model where it happened. The steps on the front page now download this repo too, so there is no path to fill in.
+
+## 24 December 2026
+
+[Patches 7 to 12](results.md#what-patches-7-to-12-bring), which make Gemma, Qwen 3.5 4B, Hermes and Devstral another 6 to 17 % faster, and [Qwen 3.5 9B](results.md#a-9b-model-at-full-size) at full size, 16 bits per weight.
+
+Patches 7 to 12 are new. 7, 9 and 11 each need their own switch, the others work by themselves. The build command now uses `ls -v`, so that patch 10 comes after patch 9 and not after patch 1.
+
+## 23 December 2026
+
+Six more kinds of rented cards, [GTX 1080, GTX 1070 Ti, GTX 1060 with 6 and with 3 GB, Quadro P4000 and Tesla P100](../README.md#on-other-gtx-10-cards), [55 minutes without a pause](../README.md#55-minutes-without-a-pause) on three pairs, and [four cards in one PC](../README.md#four-cards-in-one-pc).
+
+## 22 December 2026
+
+[Phi-4 and Dark Champion](results.md#two-8-bit-models), the first ones here in 8-bit, and the rest of the Linux numbers. [AREX-2](results.md#a-27b-model-with-linear-attention), [GPT-OSS](results.md#gpt-oss-20b), [Nemotron](results.md#a-model-with-mamba-2-layers), [Muse Glimmer](results.md#a-30b-model-and-very-long-chats), [Devstral](results.md#a-model-that-fills-both-cards) and [Qwen 3.6](results.md#a-35b-model-with-experts) have their own sections too. With 122,000 tokens in the chat, Muse Glimmer still wrote 25.6 tokens per second and found a fact hidden near the start.
+
+Patch 6 is new. The build command now leaves NCCL out, and the test scripts always use patch 1.
+
+## 21 December 2026
+
+`GGML_CUDA_STAGED_MATVEC=0` now really turns patch 3 off, before any value turned it on. Patch 5 could crash with some models with experts, on a path that a normal build does not take on GTX 10 cards. Patch 1 now waits 10 seconds for the other card instead of half a second. The answers are the same as before, and so are the speeds, within about 1 %.
