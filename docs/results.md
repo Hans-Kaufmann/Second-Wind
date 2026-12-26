@@ -523,7 +523,7 @@ Six jobs, tokens per second while writing. Timed with the clock on the wall, wit
 - **It helps when the answer repeats the question.** Between 80 and 95 % of the guesses were right in the three edits. In the other three there was nothing to copy, so it made no guesses, and cost 2 % at most. With the 4B on two cards it cost 3 to 12 % there.
 - **A small model does not need the second card for this.** The 4B edits at 200 to 365 tokens per second on one card with plain llama.cpp, and at 210 to 366 on two with the patches.
 - **It adds to the patches.** Changing one setting with Devstral took 84 seconds with plain llama.cpp, 45 with the patches, 12 with guessing, and 8 with both, with the reading included.
-- One run per job, on small files of 26 to 63 lines. Long files and real coding agents are not tested.
+- One run per job, on small files of 26 to 63 lines. [Long files and a small coding agent](#long-files-and-a-coding-agent) came later.
 
 ### Both ways of guessing together
 
@@ -540,6 +540,28 @@ Measured on 25 December 2026 under WSL2. Gemma 4 12B Q6_K, both cards on every l
 
 - **The wording can change.** Two runs without guessing gave the same six texts. With guesses from the chat one of the six was worded differently, with the helper file three, and with both four.
 - **That happens without our patches doing it.** With all switches off and half the layers on each card it was one of six with the chat and two of six with the helper file.
+
+### Long files and a coding agent
+
+Measured on 26 December 2026 under WSL2. Gemma 4 12B Q4_K_M, both cards on every layer, all patches, with and without `--spec-type ngram-simple`.
+
+**Renaming one word in a whole file,** where the model has to write the complete file again:
+
+| File | Without guessing | With guessing |
+| --- | ---: | ---: |
+| 315 lines | 76 s | 37 to 38 s |
+| 638 lines | 156 s | 62 to 63 s |
+
+**Check the file afterwards.** With guessing, a few lines came out differently. In the shorter file one name was wrong, `ctx_renED_renamed` instead of `ctx_renamed`. In the longer one, one word in a comment was not renamed. We looked at the wrong name more closely, because it could have been a mistake in our patches. We found no sign of one: the model is unsure at that spot. When it read the text again in randomly cut pieces, it preferred the wrong letters in 1 of 13 tries with plain llama.cpp and in 2 of 16 with the patches. That is one spot in one file, so it is not a general answer.
+
+**A small coding agent** that we wrote for this test did three jobs on two short Python files: small edits, a comment for every function, and a new file with a table. Time for all three together:
+
+| | Without guessing | With guessing |
+| --- | ---: | ---: |
+| One card, plain llama.cpp | 212 s | 118 s |
+| Both cards, all patches | 118 and 119 s | 82 and 82 s |
+
+Two of the three jobs came out right every time. The one with the comments left a Python file with a wrong indentation in all six runs, the same file each time, also with plain llama.cpp. So that is the model, not the patches or the guessing. Finished coding agents are not tested.
 
 ## The longest run
 

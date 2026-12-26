@@ -2,6 +2,10 @@
 
 [Back to the front page](../README.md)
 
+## 26 December 2026
+
+[Long files and a small coding agent](results.md#long-files-and-a-coding-agent), with and without guessing ahead. The second crash with a helper file is [explained, and one line avoids it](what-we-learned.md). No patch has changed.
+
 ## 25 December 2026
 
 [Patch 13](results.md#what-patch-13-brings), for when several short chats run at once. There the two cards now write 11 to 47 % faster with new chats, and 4 to 77 % faster when you go back to old ones, with the four models we tried.
