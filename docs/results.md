@@ -543,16 +543,16 @@ Measured on 25 December 2026 under WSL2. Gemma 4 12B Q6_K, both cards on every l
 
 ### Long files and a coding agent
 
-Measured on 26 December 2026 under WSL2. Gemma 4 12B Q4_K_M, both cards on every layer, all patches, with and without `--spec-type ngram-simple`.
+Measured on 26 December 2026 under WSL2. Gemma 4 12B Q4_K_M, both cards on every layer, all patches. "With guessing" means `--spec-type ngram-simple`: the program proposes the next words from text that is already in the chat, and the model checks them. That helps most when the answer repeats the question, like here.
 
-**Renaming one word in a whole file,** where the model has to write the complete file again:
+**Renaming one word in a whole file,** where the model has to write the complete file again. One run without guessing, three with:
 
 | File | Without guessing | With guessing |
 | --- | ---: | ---: |
 | 315 lines | 76 s | 37 to 38 s |
 | 638 lines | 156 s | 62 to 63 s |
 
-**Check the file afterwards.** With guessing, a few lines came out differently. In the shorter file one name was wrong, `ctx_renED_renamed` instead of `ctx_renamed`. In the longer one, one word in a comment was not renamed. We looked at the wrong name more closely, because it could have been a mistake in our patches. We found no sign of one: the model is unsure at that spot. When it read the text again in randomly cut pieces, it preferred the wrong letters in 1 of 13 tries with plain llama.cpp and in 2 of 16 with the patches. That is one spot in one file, so it is not a general answer.
+**Check the file afterwards.** With guessing, a few lines came out differently. In the shorter file one name was wrong, `ctx_renED_renamed` instead of `ctx_renamed`. In the longer one, one word in a comment was not renamed. We looked at the wrong name more closely, because it could have been a mistake in our patches. We found no sign of one. We let the model read the text up to that spot again, cut into random pieces, which changes the rounding a little. Plain llama.cpp then preferred the wrong letters in 1 of 13 tries, and with the patches it was 2 of 16. So the model itself is unsure there. That is one spot in one file, not a general answer.
 
 **A small coding agent** that we wrote for this test did three jobs on two short Python files: small edits, a comment for every function, and a new file with a table. Time for all three together:
 
@@ -560,6 +560,8 @@ Measured on 26 December 2026 under WSL2. Gemma 4 12B Q4_K_M, both cards on every
 | --- | ---: | ---: |
 | One card, plain llama.cpp | 212 s | 118 s |
 | Both cards, all patches | 118 and 119 s | 82 and 82 s |
+
+The two rows differ in the number of cards and in the patches, so this does not show what the patches do alone. One run each on one card, two each on both.
 
 Two of the three jobs came out right every time. The one with the comments left a Python file with a wrong indentation in all six runs, the same file each time, also with plain llama.cpp. So that is the model, not the patches or the guessing. Finished coding agents are not tested.
 
