@@ -156,6 +156,8 @@ Nemotron 3 Nano 30B-A3B Q4_0, 17.0 GiB, measured on 21 December 2026. It is not 
 
 **The splitting is not our work.** llama.cpp b13448 refuses this model with `-sm tensor`. The open pull request [#32220](https://github.com/ggml-org/llama.cpp/pull/32220) by MrNicolass and cwozny teaches it to share the Mamba-2 layers and the experts between cards. It answers kossakmarcin's request [#30798](https://github.com/ggml-org/llama.cpp/issues/30798). The question here was whether our patches for GTX 10 cards work on top of it.
 
+**To use it with our patches,** apply our 13 first, and then the pull request without its test files: `git apply --exclude='tests/*' 32220.diff`. Its test files don't fit b13448. A newer version of the pull request may not fit at all.
+
 **CUDA graphs with Mamba layers on a GTX 10 card are not new either.** ArtyomITA ran them in August 2026 on one GTX 1080 with Granite 4.0 tiny, where 36 of 40 layers are Mamba: 38.5 % faster, with the same perplexity ([#27721](https://github.com/ggml-org/llama.cpp/pull/27721)). What we add is two cards that share every layer.
 
 Three steps, all with the same file, all layers on the cards, KV cache in f16 and flash attention on. 128 tokens written, 512 and 2,048 read, 3 repetitions, everything twice in mirrored order. The better run for the first two, the lower one for the third:
@@ -448,6 +450,7 @@ Four questions of 300 tokens each. Here "patches 1 to 6" is the build with all t
 - **Reading gets a little slower with patch 11.** With only patch 11 switched under WSL2, Qwen 3.5 4B read 2,660 tokens per second without and 2,599 with it, Hermes 911 and 896. Measured again on 25 December, with prompts of 512 tokens: Qwen 3.5 4B 2,683 and 2,630, Hermes 938 and 912, Gemma 1,051 and 1,025, Devstral 627 and 606. With 32 tokens Hermes and Devstral were 10 % slower, which is 7 and 10 milliseconds.
 - **Very long texts.** Gemma 4 12B Q6_K under WSL2 on 25 December, all patches, reading in tokens per second with half the layers each and with both cards on every layer: 841 and 920 at 2,048 tokens, 821 and 805 at 8,192, 720 and 697 at 16,384.
 - **The picking itself,** patch 10, middle of 480 tokens: 572 to 81 microseconds with Qwen 3.5 4B, 596 to 120 with Gemma. The words are the same, also with the same random seed. With grammars, penalties, DRY, mirostat or a top-k above 128 it goes back to the old way.
+- **Patch 10 with everything else,** 26 December: 86 requests to Qwen 3.5 4B with patch 10 on and off, among them grammars, JSON schemas, tool calls, penalties, DRY, mirostat, XTC and guessing from the chat. The words were the same in 86 of 86.
 - **Not everything that was tried made it.** Joining the small jobs of a token, leaving the scores on the card, and splitting the last multiply brought about 0.2 ms at most, or nothing. [More of that](what-we-learned.md#what-did-not-work).
 
 ## What patch 13 brings
@@ -474,6 +477,23 @@ WSL2, 25 December, with all the other patches on. Twelve questions from those te
 - **Once more, the same evening:** the same four models wrote twelve short stories, two at a time, and then the same twelve again. The gain was 7 to 67 % with new chats and 26 to 89 % with old ones. With both chats started together, Gemma and Hermes used the same words with the patch on and off, 24 of 24 each. GPT-OSS changed its words from run to run, also with the patch on both times, so there the words can't show anything.
 - **Coming back to a long question:** six chats each with Gemma, Hermes and Qwen 3.5 4B were put away and then continued. The model took them from the saved copy and answered correctly every time, with the same words as without the patch.
 - **Is saving worth it?** With `--cache-ram 0` nothing is saved, and Gemma reached 75 tokens per second with new chats. Without a saved copy, going back to a chat of 730 tokens took Hermes 0.9 s of reading instead of 0.3 s in all.
+
+### Four chats, and Nemotron
+
+26 December, WSL2, both cards on every layer, all patches on, `-np 4 -kvu`. A test copy of patch 13 moved every piece the old way and the new way and compared them. For the way back to the cards it compared the whole chat memory of both. Every chat also got its own code word and had to give it back twice:
+
+| | pieces to the PC | back to the cards | wrong bytes | right code words |
+| --- | ---: | ---: | ---: | ---: |
+| Qwen 3.5 4B Q6_K | 14,624 | 4,704 | 0 | 16 of 16 |
+| Gemma 4 12B Q6_K | 63,136 | 16,432 | 0 | 16 of 16 |
+| Hermes 4 14B Q6_K | 81,920 | 35,760 | 0 | 16 of 16 |
+| Nemotron 3 Nano Q4_0 † | 17,186 | 5,140 | 0 | 16 of 16 |
+| GPT-OSS 20B MXFP4 | 78,768 | 16,848 | 0 | 15 of 16 |
+
+† with the pull request [#32220](https://github.com/ggml-org/llama.cpp/pull/32220).
+
+- **The missing one is a refusal.** GPT-OSS would not repeat what it had just been told. It did that more often when the question called it a code, with patch 13 on and off. No chat got another chat's code word.
+- **Nemotron, one chat after the other and then back to the old ones:** the same words in 12 of 12 answers with patch 13 on and off.
 
 ## Guessing ahead
 
@@ -1098,6 +1118,15 @@ Gemma 4 12B Q6_K ([the community version](#the-files)), WSL2, 25 December. The q
 - **How it was marked:** with the wording of the questions and the program checks from llama.cpp's own [llama-eval](https://github.com/ggml-org/llama.cpp/tree/b13448/examples/llama-eval). The maths we marked ourselves, because that version of the tool reads an answer like 2,125 as 2. The official solutions all passed our marking, and empty programs all failed.
 - **What it can't show:** this is one model, and both tests are easy for it, so a small difference would not be seen. The scores can't be compared with official ones.
 - **For a long list like this, two plain copies are faster:** they took 30 and 28 minutes, one copy with the patches took 50. The patches are made for one copy on both cards. 19 of those 50 minutes were pauses in which a finished chat was put away. [Patch 13](#what-patch-13-brings), written afterwards, makes them much shorter. The long test has not been repeated with it.
+
+## LoRA files and very long chats
+
+26 December 2026, WSL2. The LoRA files were small random ones made for this test, not trained ones.
+
+- **Both cards on every layer: it stops when it starts,** in `ggml-backend-meta.cpp` with `GGML_ASSERT(ret.axis != GGML_BACKEND_SPLIT_AXIS_UNKNOWN)`. Plain llama.cpp b13448 does the same with Qwen 3.5 4B. With our build it was the same for Gemma 4 12B and Hermes 4 14B, with the switches on and off.
+- **Half the layers on each card, Qwen 3.5 4B:** works with all patches on. Switching the LoRA on, off and to half between questions gave the same answer again each time the strength was the same.
+- **One card, all patches against none:** mean KLD 0.0006 with Qwen 3.5 4B and 0.051 with Gemma. Without our patches, reading in one go instead of word by word already gives 0.0006 and 0.119.
+- **Chats longer than the memory** (`--context-shift`, 512 tokens): Gemma and Hermes dropped the oldest part two to four times without an error. After several times the text starts to repeat itself, with plain llama.cpp too. With Qwen 3.5 4B llama.cpp switches this off and stops when the memory is full.
 
 ## The parts on their own
 

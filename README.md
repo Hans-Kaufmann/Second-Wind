@@ -21,7 +21,7 @@
 
 [llama.cpp](https://github.com/ggml-org/llama.cpp) can already split a model over two GTX 1080 Ti. Under Windows with WSL2, a single chat just doesn't get any faster from it. These patches change that, and the answers stay [as right as before](#are-the-answers-still-right). On native Linux llama.cpp already gets part of the way by itself, and the patches [add another 13 to 48 %](#on-native-linux) for most models. On the system where each model ran fastest, Second.Wind writes 1.1 to 2.2 times as fast as llama.cpp in its fastest mode. In the same mode it is up to 7 times as fast, under WSL2.
 
-**Each model on the system where it ran fastest, Windows with WSL2 or native Linux:**
+**Each model on the system where it ran fastest, Windows with WSL2 or native Linux.** Writing is how fast the answer appears. Reading, further down, is how fast the model takes in what you give it.
 
 <p align="center">
   <picture>
@@ -161,6 +161,8 @@ On 22 and 23 December we rented nine PCs on [vast.ai](https://vast.ai), each wit
 | GTX 1070 Ti, limited to 130 of 180 W | 60.4 / **83.2** (+ 38 %) | 25.6 / **36.1** (+ 41 %) |
 | our own GTX 1080 Ti, limited to 300 W | 81.0 / **118.5** (+ 46 %) | 35.7 / **52.7** (+ 48 %) |
 
+For the two rented pairs, llama.cpp is our build with everything switched off. Patch 8 has no switch, so it is in both numbers.
+
 Patch 11 needs less power for the same work. A card that is held down by its power limit can then run at a higher clock, 9 to 11 % higher with Gemma on the rented GTX 1080 Ti.
 
 About the nine pairs in the first table:
@@ -251,6 +253,8 @@ The build command below leaves NCCL out. If your llama.cpp already has it, `GGML
 
 You need two GTX 10 cards and CUDA 12.x, because newer versions dropped these cards. [Four cards](#four-cards-in-one-pc) work too with patches 1 to 6, then use `-ts 1,1,1,1` below. For two Tesla P100, use `-DCMAKE_CUDA_ARCHITECTURES=60`. The patches are made for llama.cpp **b13448**.
 
+The steps are for Linux, or for WSL2 under Windows. You also need git, CMake, a C++ compiler, and a model as a GGUF file. The code was written by Claude, an AI, and has had [limited testing](#before-you-get-excited).
+
 ```sh
 git clone https://github.com/Hans-Kaufmann/Second-Wind
 git clone --depth 1 --branch b13448 https://github.com/ggml-org/llama.cpp
@@ -267,6 +271,10 @@ GGML_CUDA_GRAPHS_PASCAL=1 GGML_CUDA_STAGED_MATVEC=1 \
 LLAMA_TIED_SPLIT=1 LLAMA_SHARE_KV=1 GGML_CUDA_Q6K_PLANES=1 \
 build/bin/llama-server -m model.gguf -ngl 99 -sm tensor -ts 1,1
 ```
+
+When it says `listening on http://localhost:9931`, open that address in your browser and start to chat. Each word in capitals switches on [one or two of the patches](#the-patches). Leave one out to go without it.
+
+**If it stops with `out of memory`,** add `-c 8192`. That is how much text the chats can hold together, about 6,000 words. Without it, llama.cpp makes room for the longest chat the model allows. With Devstral, for example, that does not fit.
 
 > [!TIP]
 > If your model has an MTP helper file, use it: `-md helper.gguf --spec-type draft-mtp --spec-draft-n-max 3 -ngld 99`. That was the fastest way to chat here.
@@ -303,7 +311,7 @@ Yes, as far as we could test it. With patches 1 to 7 and 12 the most likely next
 | Plain llama.cpp, a second time | 287 | 159 | 446 |
 | All twelve patches | 287 | 158 | 445 |
 
-That is a tie: plain llama.cpp does not score the same twice either. [How it was done, and what it can't show](docs/results.md#two-standard-tests).
+No clear difference in these 464 questions: plain llama.cpp does not score the same twice either. [How it was done, and what it can't show](docs/results.md#two-standard-tests).
 
 <details>
 <summary><b>How that was checked</b></summary>
@@ -339,13 +347,14 @@ Splitting a model over two cards adds up numbers in a different order than one c
 
 - **On native Linux you gain less,** because llama.cpp is already better there. Try it with `-sm tensor` and no patches first.
 - **Patch 11 makes reading a little slower with some models:** 2 to 5 % on native Linux with Qwen 3.5 4B, Hermes and Devstral. Reading is still faster than without any patches. Devstral, the worst case, has made up for it after about 22 written tokens per 512 read ones. Under WSL2 it was 2 to 3 % with four models, Gemma among them, and up to 10 % with prompts of only 32 tokens, which is 10 milliseconds.
-- **Patches 7 to 13 are the newest** and have only run on two equal cards. Not tested with them: LoRA files, and patch 10 with grammars, tool calls or penalties, where it should step aside by itself. Patch 13 has only run under WSL2, with two chats at once, and not with Nemotron.
+- **Patches 7 to 13 are the newest** and have only run on two equal cards. Patch 13 has only run under WSL2, with up to four chats at once.
+- **LoRA files don't work with both cards on every layer.** llama.cpp b13448 stops when it starts, with and without our patches. With half the layers on each card (`-sm layer`) or on one card they work, [also with the patches](docs/results.md#lora-files-and-very-long-chats).
 - **Patch 2 with a part of the model on the processor is not tested here.** On one GTX 1070, with the experts on the processor and a helper model, kaswani29 [measured the same idea](https://github.com/ggml-org/llama.cpp/pull/27721#issuecomment-7979378141) 10 to 50 % slower for Qwen 4, and about level or a little faster for two other models. If you run it that way, compare with and without `GGML_CUDA_GRAPHS_PASCAL=1`.
 - **55 minutes is the longest run,** on [four rented pairs](#55-minutes-without-a-pause) with lowered power limits. The cards' memory stayed flat, within 10 MB. Runs of many hours are not tested yet, and on our own cards at full power 13 minutes is the longest.
 
 ## Standing on other people's shoulders
 
-[**Kmic-68/llama.cpp**](https://github.com/Kmic-68/llama.cpp/tree/p100-optimizations) did this kind of work first, for two Tesla P100 on native Linux, and documented it very well. It tried the same ideas as patches 1 and 2, where neither helped plain writing. On native Linux patch 2 made little or no difference for us either, apart from Nemotron. The idea behind patch 3 comes from there, and so does the reading ahead in patch 6. The code here is new, for a different chip.
+[**Kmic-68/llama.cpp**](https://github.com/Kmic-68/llama.cpp/tree/p100-optimizations) did this kind of work earlier, for two Tesla P100 on native Linux, and documented it very well. It tried the same ideas as patches 1 and 2, where neither helped plain writing. On native Linux patch 2 made little or no difference for us either, apart from Nemotron. The idea behind patch 3 comes from there, and so does the reading ahead in patch 6. The code here is new, for a different chip.
 
 **Others were earlier with patches 1, 2 and 5.** ArtyomITA proposed CUDA graphs for these very cards in August 2026 ([#27721](https://github.com/ggml-org/llama.cpp/pull/27721), still open), and already ran them with a Mamba hybrid on a GTX 1080: Granite 4.0 tiny wrote 38.5 % faster on one card under Windows, with the same perplexity. The same proposal explains why llama.cpp had them switched off: in 2024 they made a Tesla P40 slightly slower ([#6766](https://github.com/ggml-org/llama.cpp/pull/6766)). [chen114514-h](https://github.com/chen114514-h/llama.cpp-pascal-cuda-graphs) offers CUDA graphs for these cards as a ready build for Windows. [qr0n/p100-llama-cpp](https://github.com/qr0n/p100-llama-cpp) made the faster adding up work on two Tesla P100, in nearly the same way as patch 1. [shinbunbun/llama-cpp-p100-patches](https://github.com/shinbunbun/llama-cpp-p100-patches) keeps the converted input like patch 5, and describes the very mistake that ours had. We only learned about them on 21 December, when Gemini, an AI by Google, reviewed these patches. That review also led us to the mistake.
 
@@ -355,7 +364,7 @@ Splitting a model over two cards adds up numbers in a different order than one c
 
 - **Patch 7:** [Piggidragon](https://github.com/Piggidragon/llama.cpp/pull/3) shared the last matrix of a bigger Gemma 4 between two RTX cards in September 2026. How patch 7 recognises that matrix comes from there.
 - **Patch 8:** the packed attention is from [llamascal](https://github.com/average-user-887/llamascal) by average-user-887, made for one Pascal card. We carried it over and changed the step sizes.
-- **Patch 9:** [WyvernTKC](https://github.com/WyvernTKC/llama.cpp-4xV100) had this first, for four Tesla V100 and in a more general form. We found it only after patch 9 was written.
+- **Patch 9:** [WyvernTKC](https://github.com/WyvernTKC/llama.cpp-4xV100) had this earlier, for four Tesla V100 and in a more general form. We found it only after patch 9 was written.
 - **Patch 10** came up while we checked an idea from Muse Wonder, an AI model that we had asked.
 - **Patch 11** is Gemini's idea again, after [thedrzinger's work on a Tesla P100](https://github.com/Niko1221/Strata/issues/1639) for the Strata engine.
 - **Patch 12** is an idea from Mistral Vibe, another AI model we had asked. Manus, Gemini and Muse Wonder, three more of them, found the mistake that was fixed on 25 December.
@@ -366,7 +375,7 @@ Splitting a model over two cards adds up numbers in a different order than one c
 
 The idea behind patch 5 is in [**Unsloth's**](https://unsloth.ai) engine. We found it by switching parts of that engine off until the speed was gone. maci0 had proposed much the same for llama.cpp in [#28002](https://github.com/ggml-org/llama.cpp/pull/28002), and am17an's [#34122](https://github.com/ggml-org/llama.cpp/pull/34122) does it in another way when one card has the whole model.
 
-The crash that patch 4 fixes was reported and explained by others months before, see [llama.cpp #24440](https://github.com/ggml-org/llama.cpp/issues/24440) and the open fixes [#24549](https://github.com/ggml-org/llama.cpp/pull/24549) and [#24566](https://github.com/ggml-org/llama.cpp/pull/24566).
+The crash that patch 4 fixes was reported by Cyrus-Hei in June 2026 ([#24440](https://github.com/ggml-org/llama.cpp/issues/24440)). philpax, Dani-Myking and oerisen shared fixes there, and nycdubliner explained the cause in two proposals that are still open, [#24549](https://github.com/ggml-org/llama.cpp/pull/24549) and [#24566](https://github.com/ggml-org/llama.cpp/pull/24566).
 
 Nemotron 3 Nano shares its layers between two cards through the open pull request [#32220](https://github.com/ggml-org/llama.cpp/pull/32220) by MrNicolass and cwozny, which answers kossakmarcin's request [#30798](https://github.com/ggml-org/llama.cpp/issues/30798). That splitting is their work. We only added our patches on top.
 
