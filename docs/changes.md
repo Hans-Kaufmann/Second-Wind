@@ -4,7 +4,9 @@
 
 ## 27 December 2026
 
-[Three hours without a pause](results.md#three-hours-on-our-own-cards) on our own cards, with all thirteen patches: no errors, no slowdown. Two code words came back wrong there. That happens with `-kvu`, without our patches too, and two more switches don't change it. The charts on the front page are new, drawn by ChatGPT. No patch has changed.
+[Three hours without a pause](results.md#three-hours-on-our-own-cards) on our own cards, with all thirteen patches: no errors, no slowdown. Two code words came back wrong there. That happens with `-kvu`, without our patches too, and two more switches don't change it. The charts on the front page, for native Linux and for the other cards are new, drawn by ChatGPT.
+
+Patch 11 is new. Reading [no longer gets slower](results.md#what-patches-7-to-12-bring) with it. If you built llama.cpp with the first one, nothing was wrong with its answers.
 
 ## 26 December 2026
 

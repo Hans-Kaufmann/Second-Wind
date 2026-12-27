@@ -447,7 +447,16 @@ Four questions of 300 tokens each. Here "patches 1 to 6" is the build with all t
 - **Who gains what:** patch 7 helps models that use their word table twice (Gemma 4 and Qwen 3.5 4B), patches 8 and 9 only Gemma 4, patches 11 and 12 those in Q6_K. Patch 10 helps in every chat.
 - **Patches 11 and 12 on their own,** all matrices of one token played through without a model, second card: 5.81 to 5.06 ms for Qwen 3.5 4B, 14.82 to 13.51 ms for Gemma. In whole tokens on native Linux 75 % of that arrives for Qwen and 95 % for Gemma. **Under WSL2 much of it gets lost for Qwen,** and we don't know where.
 - **Less power.** On native Linux the cards drew 198 and 196 W with Gemma Q6_K, against 243 and 240 W with patches 1 to 6, and wrote 16 % more. With Devstral it was 201 and 198 W against 258 and 249 W.
-- **Reading gets a little slower with patch 11.** With only patch 11 switched under WSL2, Qwen 3.5 4B read 2,660 tokens per second without and 2,599 with it, Hermes 911 and 896. Measured again on 25 December, with prompts of 512 tokens: Qwen 3.5 4B 2,683 and 2,630, Hermes 938 and 912, Gemma 1,051 and 1,025, Devstral 627 and 606. With 32 tokens Hermes and Devstral were 10 % slower, which is 7 and 10 milliseconds.
+- **Reading no longer gets slower with patch 11.** The first version worked out again for every row where the four parts of a block are, and that took 2 to 3 % of the time. The new one works it out once and then only moves on. Under WSL2 on 27 December, both cards, 512 tokens:
+
+  | | without patch 11 | first patch 11 | new patch 11 |
+  | --- | --- | --- | --- |
+  | Qwen 3.5 4B | 190 ms | 194 ms | **189 ms** |
+  | Gemma 4 12B | 490 ms | 502 ms | **486 ms** |
+  | Hermes 4 14B | 551 ms | 564 ms | **546 ms** |
+  | Devstral Small 2 24B | 826 ms | 854 ms | **821 ms** |
+
+  With prompts of only 32 tokens Devstral is still 4 milliseconds slower than without the patch, the other three are not. On one card alone we tried Qwen and Gemma, and reading was not slower there either. The new one gave the same words and exactly the same numbers as the first one with all fifteen models, and with Gemma's helper file. Not measured again yet: native Linux, and several chats at once.
 - **Very long texts.** Gemma 4 12B Q6_K under WSL2 on 25 December, all patches, reading in tokens per second with half the layers each and with both cards on every layer: 841 and 920 at 2,048 tokens, 821 and 805 at 8,192, 720 and 697 at 16,384.
 - **The picking itself,** patch 10, middle of 480 tokens: 572 to 81 microseconds with Qwen 3.5 4B, 596 to 120 with Gemma. The words are the same, also with the same random seed. With grammars, penalties, DRY, mirostat or a top-k above 128 it goes back to the old way.
 - **Patch 10 with everything else,** 26 December: 86 requests to Qwen 3.5 4B with patch 10 on and off, among them grammars, JSON schemas, tool calls, penalties, DRY, mirostat, XTC and guessing from the chat. The words were the same in 86 of 86.
@@ -827,7 +836,7 @@ The other nine, only patches 1 to 6 against all twelve:
 † with the pull request [#32220](https://github.com/ggml-org/llama.cpp/pull/32220), which was in all patched builds of this round.
 
 - **Muse Glimmer and AREX-2 are now level with WSL2 or a little faster,** 32.0 against 31.8 and 30.9 against 30.0. They wrote twice as many tokens per measurement here as in the second round, which is the likely reason. The front page keeps their WSL2 numbers, because stock llama.cpp did not run beside them this time.
-- **Reading got slower for three:** Qwen 3.5 4B by 2.5 %, Hermes by 3.5 % and Devstral by 5 %. That is patch 11.
+- **Reading got slower for three:** Qwen 3.5 4B by 2.5 %, Hermes by 3.5 % and Devstral by 5 %. That was the first version of patch 11.
 - **At most 68 C and 63 C,** and no card slowed itself down for heat.
 
 ## Rented cards

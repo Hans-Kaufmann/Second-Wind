@@ -84,10 +84,10 @@ index 994d637..58b53f2 100644
  
  static size_t mmq_get_nbytes_shared(const ggml_cuda_mmq_config & config, const int cc) {
 diff --git a/ggml/src/ggml-cuda/mmq-load-tiles.cuh b/ggml/src/ggml-cuda/mmq-load-tiles.cuh
-index 8944438..4986590 100644
+index 8944438..8399931 100644
 --- a/ggml/src/ggml-cuda/mmq-load-tiles.cuh
 +++ b/ggml/src/ggml-cuda/mmq-load-tiles.cuh
-@@ -1001,6 +1001,50 @@ template <ggml_type type, int J, bool fallback, bool has_fusion> static __device
+@@ -1001,6 +1001,53 @@ template <ggml_type type, int J, bool fallback, bool has_fusion> static __device
      constexpr int nrows = warp_size / threads_per_row;
      const int txi = warp_size > threads_per_row ? threadIdx.x % threads_per_row : threadIdx.x;
  
@@ -95,17 +95,20 @@ index 8944438..4986590 100644
 +    // x in planes (mmvq-staged.cuh): marked by x_gate, which has no other use without fusion
 +    if (!has_fusion && x_gate != nullptr) {
 +        const int row0 = kbx0/stride, col = kbx0 - row0*stride;
++        const size_t step = (size_t) stride*8*sizeof(block_q6_K); // 8 rows
 +        const auto at = [&](const int i, const int plane, const int bytes) {
 +            const int row = row0 + i;
-+            return x + (size_t) (row >> 3)*stride*8*sizeof(block_q6_K) + (size_t) stride*plane + ((row & 7)*stride + col)*bytes;
++            return x + (size_t) (row >> 3)*step + (size_t) stride*plane + ((row & 7)*stride + col)*bytes;
 +        };
++        // from one turn to the next a thread moves on by whole groups of 8 rows, so the two addresses only have to be worked out once
++        static_assert(nwarps == 8, "the steps below are groups of 8 rows");
++        const int i_first = nrows == 1 ? threadIdx.y : threadIdx.y*nrows + threadIdx.x/threads_per_row;
++        const char * ql_next = at(i_first, 0, 128), * qh_next = at(i_first, 1024, 64);
 +#pragma unroll
-+        for (int i0 = 0; i0 < I; i0 += nrows*nwarps) {
-+            int i = i0 + (nrows == 1 ? threadIdx.y : threadIdx.y*nrows + threadIdx.x/threads_per_row);
-+            if (fallback) {
-+                i = min(i, i_max);
-+            }
-+            const int ql = ((const int *) at(i, 0, 128))[txi], * qh = (const int *) at(i, 1024, 64) + 2*(txi >> 2), sh = 2*(txi & 3);
++        for (int i0 = 0; i0 < I; i0 += nrows*nwarps, ql_next += nrows*step, qh_next += nrows*step) {
++            const int i = fallback ? min(i0 + i_first, i_max) : i0 + i_first;
++            const char * ql_at = fallback ? at(i, 0, 128) : ql_next, * qh_at = fallback ? at(i, 1024, 64) : qh_next;
++            const int ql = ((const int *) ql_at)[txi], * qh = (const int *) qh_at + 2*(txi >> 2), sh = 2*(txi & 3);
 +            const int kq0 = 2*txi - txi % (QI6_K/2) + 0;
 +            const int kq1 = 2*txi - txi % (QI6_K/2) + QI6_K/2;
 +            x_qs[i*(2*MMQ_TILE_NE_K + 1) + kq0] = __vsub4( (ql       & 0x0F0F0F0F) | (((qh[0] >> sh) << 4) & 0x30303030), 0x20202020);
@@ -188,7 +191,7 @@ index 7324320..e3344c8 100644
           blocks_per_ne00_fd, args.nrows_x, args.ncols_dst, args.stride_row_x, args.ncols_y, args.nrows_dst,
           channel_ratio_fd, nchannels_y_fd, args.stride_channel_x, args.stride_channel_y, args.stride_channel_dst,
 diff --git a/ggml/src/ggml-cuda/mmvq-staged.cuh b/ggml/src/ggml-cuda/mmvq-staged.cuh
-index a071479..7ec0713 100644
+index a071479..cf3bd5b 100644
 --- a/ggml/src/ggml-cuda/mmvq-staged.cuh
 +++ b/ggml/src/ggml-cuda/mmvq-staged.cuh
 @@ -82,6 +82,104 @@ static __global__ void mul_mat_vec_q6_K_staged(
