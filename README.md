@@ -143,6 +143,18 @@ llama.cpp was fastest with both cards on every layer, except for Qwen 3.6 and Qw
 
 On 22 and 23 December we rented nine PCs on [vast.ai](https://vast.ai), each with two cards of the GTX 10 generation, and ran the same tests on all of them. Native Linux in a container. Writing in tokens per second, llama.cpp in its fastest way / Second.Wind:
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="images/other-cards-dark.svg">
+    <img src="images/other-cards-light.svg" alt="Native Linux, two cards per system; writing tokens per second, fastest tested mode. Titan Xp, 12 GB, limited to 150 of 250 W: Qwen 3.5 4B, Q6_K llama.cpp 78.2, Second.Wind 95.3, gain +22%, Gemma 4 12B, Q6_K llama.cpp 34.5, Second.Wind 41.1, gain +19%, GPT-OSS 20B, MXFP4 llama.cpp 109.6, Second.Wind 125.9, gain +15%; Tesla P100, 16 GB, limited to 175 of 250 W: Qwen 3.5 4B, Q6_K llama.cpp 60.1, Second.Wind 74.5, gain +24% §, Gemma 4 12B, Q6_K llama.cpp 29.3, Second.Wind 32.7, gain +12% §, GPT-OSS 20B, MXFP4 llama.cpp 90.9, Second.Wind 106.8, gain +17% §; Tesla P40, 24 GB, on two processors: Qwen 3.5 4B, Q6_K llama.cpp 61.5, Second.Wind 72.0, gain +17%, Gemma 4 12B, Q6_K llama.cpp 26.7, Second.Wind 32.0, gain +20%, GPT-OSS 20B, MXFP4 llama.cpp 89.4, Second.Wind 102.6, gain +15%; GTX 1080, 8 GB, limited to 130 of 180 W, on two processors: Qwen 3.5 4B, Q6_K llama.cpp 60.1, Second.Wind 72.5, gain +21%, Gemma 4 12B, Q6_K llama.cpp 25.2, Second.Wind 32.0, gain +27%, GPT-OSS 20B, MXFP4 llama.cpp 78.0, Second.Wind 107.3, gain +38% ‡; GTX 1070 Ti, 8 GB, limited to 130 of 180 W: Qwen 3.5 4B, Q6_K llama.cpp 58.9, Second.Wind 69.0, gain +17%, Gemma 4 12B, Q6_K llama.cpp 24.9, Second.Wind 30.1, gain +21%, GPT-OSS 20B, MXFP4 llama.cpp 83.1, Second.Wind 102.6, gain +23% ‡; GTX 1070, 8 GB: Qwen 3.5 4B, Q6_K llama.cpp 55.6, Second.Wind 67.7, gain +22%, Gemma 4 12B, Q6_K llama.cpp 23.7, Second.Wind 29.6, gain +25%, GPT-OSS 20B, MXFP4 llama.cpp 79.6, Second.Wind 90.3, gain +13%; Quadro P4000, 8 GB: Qwen 3.5 4B, Q6_K llama.cpp 53.7, Second.Wind 64.6, gain +20%, Gemma 4 12B, Q6_K llama.cpp 22.0, Second.Wind 24.9, gain +13%, GPT-OSS 20B, MXFP4 llama.cpp 75.5, Second.Wind 94.5, gain +25% ‡; GTX 1060, 6 GB, on two processors: Qwen 3.5 4B, Q6_K llama.cpp 42.4, Second.Wind 50.4, gain +19%, Gemma 4 12B, Q6_K llama.cpp 17.5, Second.Wind 21.9, gain +25%, GPT-OSS 20B, MXFP4 too big; GTX 1060, 3 GB: Qwen 3.5 4B, Q6_K llama.cpp 42.5, Second.Wind 50.9, gain +20%, Gemma 4 12B, Q6_K too big, GPT-OSS 20B, MXFP4 too big; our own GTX 1080 Ti, 11 GB: Qwen 3.5 4B, Q6_K llama.cpp 80.5, Second.Wind 100.3, gain +25%, Gemma 4 12B, Q6_K llama.cpp 35.5, Second.Wind 45.6, gain +28%, GPT-OSS 20B, MXFP4 llama.cpp 109.8, Second.Wind 134.6, gain +23%. Patches 1–5 unless ‡ patch 6, or § P100 patches 1, 2, 5; with patch 6 own 1080 Ti GPT-OSS writes 143.6 in a separate run." width="860">
+  </picture>
+</p>
+
+<details>
+<summary><b>The same numbers as a table</b></summary>
+
+<br>
+
 | two of these | Qwen 3.5 4B, Q6_K | Gemma 4 12B, Q6_K | GPT-OSS 20B, MXFP4 |
 | --- | ---: | ---: | ---: |
 | Titan Xp, 12 GB, limited to 150 of 250 W | 78.2 / **95.3** (+ 22 %) | 34.5 / **41.1** (+ 19 %) | 109.6 / **125.9** (+ 15 %) |
@@ -159,13 +171,29 @@ On 22 and 23 December we rented nine PCs on [vast.ai](https://vast.ai), each wit
 ‡ With patch 6, which is made for this format. All the others are the work of patches 1 to 5. With patch 6 our own cards wrote 143.6.<br>
 § The Tesla P100 has a different chip. Patches 3 and 6 leave it out, so this is the work of patches 1, 2 and 5.
 
+</details>
+
 **With all twelve patches** we rented two more pairs on 24 December. Again llama.cpp in its fastest way / Second.Wind:
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="images/other-12-dark.svg">
+    <img src="images/other-12-light.svg" alt="Native Linux, two cards per system; writing tokens per second, fastest tested mode. GTX 1080 Ti, limited to 150 of 250 W: Qwen 3.5 4B, Q6_K llama.cpp 71.7, Second.Wind 107.3, gain +50%, Gemma 4 12B, Q6_K llama.cpp 32.1, Second.Wind 49.5, gain +54%; GTX 1070 Ti, limited to 130 of 180 W: Qwen 3.5 4B, Q6_K llama.cpp 60.4, Second.Wind 83.2, gain +38%, Gemma 4 12B, Q6_K llama.cpp 25.6, Second.Wind 36.1, gain +41%; our own GTX 1080 Ti, limited to 300 W: Qwen 3.5 4B, Q6_K llama.cpp 81.0, Second.Wind 118.5, gain +46%, Gemma 4 12B, Q6_K llama.cpp 35.7, Second.Wind 52.7, gain +48%. For rented pairs patch 8 is in both runs." width="860">
+  </picture>
+</p>
+
+<details>
+<summary><b>The same numbers as a table</b></summary>
+
+<br>
 
 | two of these | Qwen 3.5 4B, Q6_K | Gemma 4 12B, Q6_K |
 | --- | ---: | ---: |
 | GTX 1080 Ti, limited to 150 of 250 W | 71.7 / **107.3** (+ 50 %) | 32.1 / **49.5** (+ 54 %) |
 | GTX 1070 Ti, limited to 130 of 180 W | 60.4 / **83.2** (+ 38 %) | 25.6 / **36.1** (+ 41 %) |
 | our own GTX 1080 Ti, limited to 300 W | 81.0 / **118.5** (+ 46 %) | 35.7 / **52.7** (+ 48 %) |
+
+</details>
 
 For the two rented pairs, llama.cpp is our build with everything switched off. Patch 8 has no switch, so it is in both numbers.
 

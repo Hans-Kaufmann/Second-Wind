@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="444" viewBox="0 0 960 444" role="img" aria-labelledby="title desc"><title id="title">Other GTX 10 cards: all twelve patches</title><desc id="desc">Native Linux, two cards per system; writing tokens per second, fastest tested mode. GTX 1080 Ti, limited to 150 of 250 W: Qwen 3.5 4B, Q6_K llama.cpp 71.7, Second.Wind 107.3, gain +50%, Gemma 4 12B, Q6_K llama.cpp 32.1, Second.Wind 49.5, gain +54%; GTX 1070 Ti, limited to 130 of 180 W: Qwen 3.5 4B, Q6_K llama.cpp 60.4, Second.Wind 83.2, gain +38%, Gemma 4 12B, Q6_K llama.cpp 25.6, Second.Wind 36.1, gain +41%; our own GTX 1080 Ti, limited to 300 W: Qwen 3.5 4B, Q6_K llama.cpp 81.0, Second.Wind 118.5, gain +46%, Gemma 4 12B, Q6_K llama.cpp 35.7, Second.Wind 52.7, gain +48%. For rented pairs patch 8 is in both runs.</desc><g font-family="system-ui,-apple-system,Segoe UI,Arial,sans-serif">
+<rect x="1" y="1" width="958" height="442" rx="18" fill="#f7f8fa" stroke="#d2d8df" />
+<text x="38" y="48" font-size="29" fill="#20262d" font-weight="700" text-anchor="start" >Other GTX 10 cards: all twelve patches</text>
+<text x="38" y="75" font-size="15" fill="#4e5965" font-weight="450" text-anchor="start" >Two rented pairs (24 Dec) and our own · native Linux</text>
+<rect x="38" y="96" width="16" height="12" rx="3" fill="#ee6c1e" />
+<text x="62" y="108" font-size="15" fill="#4e5965" font-weight="500" text-anchor="start" >llama.cpp</text>
+<rect x="210" y="96" width="16" height="12" rx="3" fill="#76b900" />
+<text x="234" y="108" font-size="15" fill="#20262d" font-weight="600" text-anchor="start" >Second.Wind</text>
+<text x="922" y="108" font-size="14" fill="#4e5965" font-weight="500" text-anchor="end" >Tokens/s · fastest tested mode</text>
+<text x="38" y="156" font-size="13" fill="#4e5965" font-weight="700" text-anchor="start" letter-spacing="1">TWO CARDS</text>
+<text x="253.0" y="136" font-size="16" fill="#20262d" font-weight="700" text-anchor="start" >Qwen 3.5 4B</text>
+<text x="253.0" y="153" font-size="13" fill="#4e5965" font-weight="500" text-anchor="start" >Q6_K</text>
+<text x="253.0" y="169" font-size="11" fill="#4e5965" font-weight="500" text-anchor="middle" >0</text>
+<text x="376.0" y="169" font-size="11" fill="#4e5965" font-weight="500" text-anchor="middle" >70</text>
+<text x="499.0" y="169" font-size="11" fill="#4e5965" font-weight="500" text-anchor="middle" >140</text>
+<text x="591.0" y="136" font-size="16" fill="#20262d" font-weight="700" text-anchor="start" >Gemma 4 12B</text>
+<text x="591.0" y="153" font-size="13" fill="#4e5965" font-weight="500" text-anchor="start" >Q6_K</text>
+<text x="591.0" y="169" font-size="11" fill="#4e5965" font-weight="500" text-anchor="middle" >0</text>
+<text x="714.0" y="169" font-size="11" fill="#4e5965" font-weight="500" text-anchor="middle" >70</text>
+<text x="837.0" y="169" font-size="11" fill="#4e5965" font-weight="500" text-anchor="middle" >140</text>
+<rect x="27" y="174" width="906" height="72" rx="5" fill="#ffffff" />
+<text x="38" y="196" font-size="17" fill="#20262d" font-weight="650" text-anchor="start" >GTX 1080 Ti</text>
+<text x="38" y="215" font-size="13" fill="#4e5965" font-weight="500" text-anchor="start" >limit 150 of 250 W</text>
+<line x1="253.0" y1="179" x2="253.0" y2="218" stroke="#d2d8df" stroke-width=".8"/>
+<line x1="376.0" y1="179" x2="376.0" y2="218" stroke="#d2d8df" stroke-width=".8"/>
+<line x1="499.0" y1="179" x2="499.0" y2="218" stroke="#d2d8df" stroke-width=".8"/>
+<rect x="253.0" y="183" width="125.98714285714286" height="11" rx="3" fill="#ee6c1e" data-rate="71.7"/>
+<rect x="253.0" y="202" width="188.54142857142858" height="14" rx="3" fill="#76b900" data-rate="107.3"/>
+<text x="575.0" y="193" font-size="14" fill="#4e5965" font-weight="550" text-anchor="end" >71.7</text>
+<text x="575.0" y="215" font-size="15" fill="#20262d" font-weight="700" text-anchor="end" >107.3</text>
+<rect x="502.0" y="223" width="73" height="19" rx="4" fill="#e6f0d5" />
+<text x="538.5" y="237" font-size="13" fill="#3a6300" font-weight="700" text-anchor="middle" >+50%</text>
+<line x1="584.0" y1="178" x2="584.0" y2="242" stroke="#d2d8df" stroke-width=".8"/>
+<line x1="591.0" y1="179" x2="591.0" y2="218" stroke="#d2d8df" stroke-width=".8"/>
+<line x1="714.0" y1="179" x2="714.0" y2="218" stroke="#d2d8df" stroke-width=".8"/>
+<line x1="837.0" y1="179" x2="837.0" y2="218" stroke="#d2d8df" stroke-width=".8"/>
+<rect x="591.0" y="183" width="56.40428571428571" height="11" rx="3" fill="#ee6c1e" data-rate="32.1"/>
+<rect x="591.0" y="202" width="86.97857142857143" height="14" rx="3" fill="#76b900" data-rate="49.5"/>
+<text x="913.0" y="193" font-size="14" fill="#4e5965" font-weight="550" text-anchor="end" >32.1</text>
+<text x="913.0" y="215" font-size="15" fill="#20262d" font-weight="700" text-anchor="end" >49.5</text>
+<rect x="840.0" y="223" width="73" height="19" rx="4" fill="#e6f0d5" />
+<text x="876.5" y="237" font-size="13" fill="#3a6300" font-weight="700" text-anchor="middle" >+54%</text>
+<rect x="27" y="248" width="906" height="72" rx="5" fill="#eef1f3" />
+<text x="38" y="270" font-size="17" fill="#20262d" font-weight="650" text-anchor="start" >GTX 1070 Ti</text>
+<text x="38" y="289" font-size="13" fill="#4e5965" font-weight="500" text-anchor="start" >limit 130 of 180 W</text>
+<line x1="253.0" y1="253" x2="253.0" y2="292" stroke="#d2d8df" stroke-width=".8"/>
+<line x1="376.0" y1="253" x2="376.0" y2="292" stroke="#d2d8df" stroke-width=".8"/>
+<line x1="499.0" y1="253" x2="499.0" y2="292" stroke="#d2d8df" stroke-width=".8"/>
+<rect x="253.0" y="257" width="106.13142857142857" height="11" rx="3" fill="#ee6c1e" data-rate="60.4"/>
+<rect x="253.0" y="276" width="146.1942857142857" height="14" rx="3" fill="#76b900" data-rate="83.2"/>
+<text x="575.0" y="267" font-size="14" fill="#4e5965" font-weight="550" text-anchor="end" >60.4</text>
+<text x="575.0" y="289" font-size="15" fill="#20262d" font-weight="700" text-anchor="end" >83.2</text>
+<rect x="502.0" y="297" width="73" height="19" rx="4" fill="#e6f0d5" />
+<text x="538.5" y="311" font-size="13" fill="#3a6300" font-weight="700" text-anchor="middle" >+38%</text>
+<line x1="584.0" y1="252" x2="584.0" y2="316" stroke="#d2d8df" stroke-width=".8"/>
+<line x1="591.0" y1="253" x2="591.0" y2="292" stroke="#d2d8df" stroke-width=".8"/>
+<line x1="714.0" y1="253" x2="714.0" y2="292" stroke="#d2d8df" stroke-width=".8"/>
+<line x1="837.0" y1="253" x2="837.0" y2="292" stroke="#d2d8df" stroke-width=".8"/>
+<rect x="591.0" y="257" width="44.98285714285714" height="11" rx="3" fill="#ee6c1e" data-rate="25.6"/>
+<rect x="591.0" y="276" width="63.43285714285714" height="14" rx="3" fill="#76b900" data-rate="36.1"/>
+<text x="913.0" y="267" font-size="14" fill="#4e5965" font-weight="550" text-anchor="end" >25.6</text>
+<text x="913.0" y="289" font-size="15" fill="#20262d" font-weight="700" text-anchor="end" >36.1</text>
+<rect x="840.0" y="297" width="73" height="19" rx="4" fill="#e6f0d5" />
+<text x="876.5" y="311" font-size="13" fill="#3a6300" font-weight="700" text-anchor="middle" >+41%</text>
+<rect x="27" y="322" width="906" height="72" rx="5" fill="#ffffff" />
+<text x="38" y="344" font-size="17" fill="#20262d" font-weight="650" text-anchor="start" >Our own GTX 1080 Ti</text>
+<text x="38" y="363" font-size="13" fill="#4e5965" font-weight="500" text-anchor="start" >limit 300 W</text>
+<line x1="253.0" y1="327" x2="253.0" y2="366" stroke="#d2d8df" stroke-width=".8"/>
+<line x1="376.0" y1="327" x2="376.0" y2="366" stroke="#d2d8df" stroke-width=".8"/>
+<line x1="499.0" y1="327" x2="499.0" y2="366" stroke="#d2d8df" stroke-width=".8"/>
+<rect x="253.0" y="331" width="142.32857142857145" height="11" rx="3" fill="#ee6c1e" data-rate="81.0"/>
+<rect x="253.0" y="350" width="208.22142857142856" height="14" rx="3" fill="#76b900" data-rate="118.5"/>
+<text x="575.0" y="341" font-size="14" fill="#4e5965" font-weight="550" text-anchor="end" >81.0</text>
+<text x="575.0" y="363" font-size="15" fill="#20262d" font-weight="700" text-anchor="end" >118.5</text>
+<rect x="502.0" y="371" width="73" height="19" rx="4" fill="#e6f0d5" />
+<text x="538.5" y="385" font-size="13" fill="#3a6300" font-weight="700" text-anchor="middle" >+46%</text>
+<line x1="584.0" y1="326" x2="584.0" y2="390" stroke="#d2d8df" stroke-width=".8"/>
+<line x1="591.0" y1="327" x2="591.0" y2="366" stroke="#d2d8df" stroke-width=".8"/>
+<line x1="714.0" y1="327" x2="714.0" y2="366" stroke="#d2d8df" stroke-width=".8"/>
+<line x1="837.0" y1="327" x2="837.0" y2="366" stroke="#d2d8df" stroke-width=".8"/>
+<rect x="591.0" y="331" width="62.730000000000004" height="11" rx="3" fill="#ee6c1e" data-rate="35.7"/>
+<rect x="591.0" y="350" width="92.60142857142857" height="14" rx="3" fill="#76b900" data-rate="52.7"/>
+<text x="913.0" y="341" font-size="14" fill="#4e5965" font-weight="550" text-anchor="end" >35.7</text>
+<text x="913.0" y="363" font-size="15" fill="#20262d" font-weight="700" text-anchor="end" >52.7</text>
+<rect x="840.0" y="371" width="73" height="19" rx="4" fill="#e6f0d5" />
+<text x="876.5" y="385" font-size="13" fill="#3a6300" font-weight="700" text-anchor="middle" >+48%</text>
+<line x1="38" y1="403" x2="922" y2="403" stroke="#d2d8df" stroke-width=".8"/>
+<text x="38" y="427" font-size="14" fill="#4e5965" font-weight="400" text-anchor="start" >Rented pairs: llama.cpp is our build with other patches off; patch 8 is in both runs.</text>
+</g></svg>
