@@ -453,6 +453,8 @@ The crash that patch 4 fixes was reported by Cyrus-Hei in June 2026 ([#24440](ht
 
 Nemotron 3 Nano shares its layers between two cards through the open pull request [#32220](https://github.com/ggml-org/llama.cpp/pull/32220) by MrNicolass and cwozny, which answers kossakmarcin's request [#30798](https://github.com/ggml-org/llama.cpp/issues/30798). That splitting is their work. We only added our patches on top.
 
+**The other cards belong to people who still keep them running,** and rent them out on [vast.ai](https://vast.ai). Most of them came from one host in South Korea: the Titan Xp, the GTX 1080 and 1080 Ti, the GTX 1070 and 1070 Ti. The GTX 1060 came from Norway, the Quadro P4000 from Romania and the Tesla cards from the USA. Without them we would only know what the patches do on our own two cards.
+
 The patches change llama.cpp, which is made by Georgi Gerganov and the ggml authors.
 
 ## More
