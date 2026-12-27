@@ -80,7 +80,7 @@ With an MTP helper file, or with several chats at once. These are real chats wit
 </p>
 
 > [!IMPORTANT]
-> **Who did what.** I have two 1080 Ti that I look after a bit too well, and the second one was mostly just sitting there. I set the goal, pick the direction, do the overall project management and manual approvals for the repo. **The rest of this repository is written and developed with the help of a network of frontier AI models.** Models are credited transparently. I do physics, not CUDA, so nobody who does this for a living has checked it yet.
+> **Who did what.** I have two 1080 Ti's, and the second one was mostly just sitting there, so i did something about it. I set the goal, pick the direction, do the overall project management and manual approvals for the repo. **The rest of this repository is written and developed with the help of a network of frontier AI models.** Models are credited transparently. The reality is that I do physics for a living, not CUDA, so as far as I am aware nobody who does this for a living has fully checked it yet.
 
 ## On native Linux
 
