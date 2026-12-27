@@ -636,8 +636,23 @@ On 26 December 2026, with all thirteen patches and no lowered power limit. The s
 - **8,388 chats, 778,048 tokens, no errors,** and none in the engine's log either. No answer was broken. (The table counts full rows only, the last four chats ended after it.)
 - **Nothing drifted.** The third hour was as fast as the first. The warmer card reached 68.5 C at most. The memory per card went from 6,304 to 6,293 MiB, the memory of the program moved between 1.7 and 2.2 GiB without growing.
 - **Two code words came back wrong.** Gemma wrote SODA-25559 instead of SODA-2559, the same slip as on the rented cards, and TALU-8611 instead of TALU-8619. We asked both questions again beside three other chats. llama.cpp without our patches, on both cards: wrong in 8 of 42 and in 22 of 50 tries. With all patches: 10 of 78 and 40 of 109. So the patches don't appear to be the cause. With so few tries a small difference can't be ruled out.
-- **It has to do with `-kvu`,** the setting that lets all chats share one memory. Grok suggested looking there. Without it, llama.cpp without patches got the two questions wrong in 0 of 23 and 1 of 26 tries. We don't know yet whether it is the shared memory itself or the way the text is cut into pieces with it. We picked these two questions because they failed with `-kvu`, so this says nothing about how often other questions fail.
+- **It has to do with `-kvu`,** the setting that lets all chats share one memory. Grok suggested looking there. Without it, llama.cpp without patches got the two questions wrong in 0 of 23 and 1 of 26 tries. We picked these two questions because they failed with `-kvu`, so this says nothing about how often other questions fail.
 - **The first try ended after 95 minutes,** because the app that had started it restarted. Until then there was no error.
+
+**What it doesn't appear to be.** On 27 December we tried two more switches, both Grok's idea. This is llama.cpp without our patches, on both cards, always with `-kvu`, the same two questions beside three other chats, 240 seconds for each:
+
+| wrong answers | SODA-2559 | TALU-8619 |
+| --- | ---: | ---: |
+| every layer on both cards | 9 of 57 | 29 of 73 |
+| half the layers on each card | 9 of 101 | 59 of 162 |
+| half the layers on each card, `-fa off` | 8 of 69 | 28 of 92 |
+| every layer on both cards, `--no-cont-batching` | 0 of 9 | 4 of 10 |
+| every layer on both cards again, at the end | 9 of 58 | 28 of 72 |
+
+- **Flash attention and the way the cards share the layers make no clear difference.** llama.cpp doesn't allow `-fa off` together with `-sm tensor`, so that row has its own comparison above it.
+- **`--no-cont-batching` doesn't cure it either.** Every chat waits for the others there, so we only got 19 tries.
+- **We still don't know the cause.** One thing is odd: when SODA-2559 comes back wrong, llama.cpp is between 87 and 99.6 % sure of the wrong digit. That doesn't look like a close call.
+- **If every digit matters and you run several chats at once, leave `-kvu` out.**
 
 ### Thirteen minutes on our own cards
 
