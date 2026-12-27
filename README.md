@@ -39,8 +39,8 @@
 | [GPT-OSS 20B](https://huggingface.co/ggml-org/gpt-oss-20b-GGUF/blob/main/gpt-oss-20b-MXFP4.gguf), MXFP4 | 11.3 | 103.9 | **129.6** | x 1.2 |
 | [Relic-Y2K 20B](https://huggingface.co/ngxson/Relic-Y2K-20B-Chat-GGUF/blob/main/Relic-Y2K-20B-Chat-Q4_K_M.gguf), Q4_K_M | 13.9 | 29.0 | **32.7** | x 1.1 |
 | [Phi-4 14B](https://huggingface.co/bartowski/p-e-w_phi-4-heretic-GGUF/blob/main/p-e-w_phi-4-heretic-Q8_0.gguf), Q8_0 | 14.5 | 33.2 | **38.7** | x 1.2 |
-| [Muse Glimmer 1.5 30B](https://huggingface.co/AtomicChat/Muse-Glimmer-1.5-30B-Uncensored-GGUF/blob/main/Muse-Glimmer-1.5-30B-Uncensored-Q4_K_M.gguf), Q4_K_M | 15.8 | 14.6 \* | **31.8** | x 2.2 |
-| [AREX-2 27B](https://huggingface.co/bartowski/BAAI_AREX-2-GGUF/blob/main/BAAI_AREX-2-Q4_K_M.gguf), Q4_K_M | 16.0 | 14.1 \* | **30.0** | x 2.1 |
+| [Muse Glimmer 1.5 30B](https://huggingface.co/AtomicChat/Muse-Glimmer-1.5-30B-Uncensored-GGUF/blob/main/Muse-Glimmer-1.5-30B-Uncensored-Q4_K_M.gguf), Q4_K_M | 15.8 | 14.6 ‡ | **31.8** | x 2.2 |
+| [AREX-2 27B](https://huggingface.co/bartowski/BAAI_AREX-2-GGUF/blob/main/BAAI_AREX-2-Q4_K_M.gguf), Q4_K_M | 16.0 | 14.1 ‡ | **30.0** | x 2.1 |
 | [Nemotron 3 Nano 30B](https://huggingface.co/unsloth/Nemotron-3-Nano-30B-A3B-GGUF/blob/main/Nemotron-3-Nano-30B-A3B-Q4_0.gguf), Q4_0 † | 17.0 | 100.7 | **131.1** | x 1.3 |
 | [Qwen 3.5 9B](https://huggingface.co/DavidAU/Qwen3.5-9B-The-Defiant-Fable-Uncensored-Heretic-NEO-IMATRIX-MAX-MTP-GGUF/blob/main/Qwen3.5-9B-The-Defiant-Fable-Uncnr-Heretic-plusIQ-NEO-MAX-MTP-bf16.gguf), BF16 | 17.1 | 37.1 | **40.2** | x 1.1 |
 | [Devstral Small 2 24B](https://huggingface.co/bartowski/mistralai_Devstral-Small-2-24B-Instruct-2512-GGUF/blob/main/mistralai_Devstral-Small-2-24B-Instruct-2512-Q6_K.gguf), Q6_K | 18.0 | 23.1 | **29.6** | x 1.3 |
@@ -68,7 +68,7 @@ Both programs run in their fastest mode for that model: on one card, with half t
 <br>
 
 - **llama.cpp** is b13448, unchanged, with CUDA. Others have [measured its Vulkan version faster](https://github.com/ggml-org/llama.cpp/issues/34604) at writing than CUDA on a GTX 1080 Ti. WSL2 has no Vulkan for these cards, so we tested it on [native Linux](#on-native-linux): 1 to 9 % faster than CUDA without the patches.
-- **\*** llama.cpp b13448 stops on GTX 10 cards with these models. We measured it with a workaround that costs about 6 %. A fix was merged into llama.cpp on 20 December 2026, after b13448. The [results](docs/results.md#every-mode-before-patch-5) have the details.
+- **‡** llama.cpp b13448 stops on GTX 10 cards with these models. We measured it with a workaround that costs about 6 %. A fix was merged into llama.cpp on 20 December 2026, after b13448. The [results](docs/results.md#every-mode-before-patch-5) have the details.
 - **Second.Wind** is llama.cpp b13448 with the patches below. The numbers of GPT-OSS and Nemotron are from before patch 6, which [adds another 7 and 2 %](docs/results.md#what-patch-6-brings). Patches 7 to 12 brought 1 % or nothing for ten of the models. Nine of those keep their older numbers.
 - **Without NCCL.** On Linux, llama.cpp can also use NVIDIA's NCCL library for the adding up. The tables here are without it, [and this is why it matters](#nccl).
 - Same files, same commands, same cards. 20 GiB of Qwen 4 is a lookup table that stays off the cards.
@@ -426,4 +426,4 @@ Corrections are welcome, above all from somebody who can read CUDA.
   <sub>Our two test cards: EVGA GTX 1080 Ti SC on top, SC2 below, and the SLI bridge on the left.</sub>
 </p>
 
-<sub>MIT, like llama.cpp. See [LICENSE](LICENSE).</sub>
+<sub>Charts by ChatGPT. MIT, like llama.cpp. See [LICENSE](LICENSE).</sub>

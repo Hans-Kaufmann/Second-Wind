@@ -2,7 +2,7 @@
 <rect x="1" y="1" width="958" height="467" rx="18" fill="#161b22" stroke="#353e47" />
 <text x="38" y="48" font-size="29" fill="#f0f4f8" font-weight="700" text-anchor="start" >Plain chat, helper file, several chats</text>
 <text x="38" y="75" font-size="16" fill="#b0bac4" font-weight="450" text-anchor="start" >Gemma 4 12B · Q6_K · WSL2 · llama-server · 1 card → 2 cards</text>
-<rect x="38" y="96" width="16" height="12" rx="3" fill="#8b949e" />
+<rect x="38" y="96" width="16" height="12" rx="3" fill="#ee6c1e" />
 <text x="62" y="108" font-size="15" fill="#b0bac4" font-weight="500" text-anchor="start" >llama.cpp · 1 card</text>
 <rect x="282" y="96" width="16" height="12" rx="3" fill="#76b900" />
 <text x="306" y="108" font-size="15" fill="#f0f4f8" font-weight="600" text-anchor="start" >Second.Wind · 2 cards</text>
@@ -23,7 +23,7 @@
 <line x1="694.0" y1="163" x2="694.0" y2="224" stroke="#353e47" stroke-width="0.8"/>
 <text x="38" y="187" font-size="19" fill="#f0f4f8" font-weight="650" text-anchor="start" >Plain chat</text>
 <text x="38" y="208" font-size="14" fill="#b0bac4" font-weight="500" text-anchor="start" >No helper file</text>
-<rect x="264" y="173" width="75.55714285714286" height="12" rx="3" fill="#8b949e" />
+<rect x="264" y="173" width="75.55714285714286" height="12" rx="3" fill="#ee6c1e" />
 <rect x="264" y="195" width="149.27142857142857" height="16" rx="3" fill="#76b900" />
 <text x="773" y="184" font-size="16" fill="#b0bac4" font-weight="550" text-anchor="end" >24.6</text>
 <text x="773" y="210" font-size="18" fill="#f0f4f8" font-weight="700" text-anchor="end" >48.6</text>
@@ -37,7 +37,7 @@
 <line x1="694.0" y1="230" x2="694.0" y2="291" stroke="#353e47" stroke-width="0.8"/>
 <text x="38" y="254" font-size="19" fill="#f0f4f8" font-weight="650" text-anchor="start" >Text generation</text>
 <text x="38" y="275" font-size="14" fill="#b0bac4" font-weight="500" text-anchor="start" >With helper file</text>
-<rect x="264" y="240" width="110.57142857142858" height="12" rx="3" fill="#8b949e" />
+<rect x="264" y="240" width="110.57142857142858" height="12" rx="3" fill="#ee6c1e" />
 <rect x="264" y="262" width="208.85714285714286" height="16" rx="3" fill="#76b900" />
 <text x="773" y="251" font-size="16" fill="#b0bac4" font-weight="550" text-anchor="end" >36</text>
 <text x="773" y="277" font-size="18" fill="#f0f4f8" font-weight="700" text-anchor="end" >68</text>
@@ -51,7 +51,7 @@
 <line x1="694.0" y1="297" x2="694.0" y2="358" stroke="#353e47" stroke-width="0.8"/>
 <text x="38" y="321" font-size="19" fill="#f0f4f8" font-weight="650" text-anchor="start" >Code generation</text>
 <text x="38" y="342" font-size="14" fill="#b0bac4" font-weight="500" text-anchor="start" >With helper file</text>
-<rect x="264" y="307" width="172.0" height="12" rx="3" fill="#8b949e" />
+<rect x="264" y="307" width="172.0" height="12" rx="3" fill="#ee6c1e" />
 <rect x="264" y="329" width="313.2857142857143" height="16" rx="3" fill="#76b900" />
 <text x="773" y="318" font-size="16" fill="#b0bac4" font-weight="550" text-anchor="end" >56</text>
 <text x="773" y="344" font-size="18" fill="#f0f4f8" font-weight="700" text-anchor="end" >102</text>
@@ -65,7 +65,7 @@
 <line x1="694.0" y1="364" x2="694.0" y2="425" stroke="#353e47" stroke-width="0.8"/>
 <text x="38" y="388" font-size="19" fill="#f0f4f8" font-weight="650" text-anchor="start" >Four chats</text>
 <text x="38" y="409" font-size="14" fill="#b0bac4" font-weight="500" text-anchor="start" >Combined throughput</text>
-<rect x="264" y="374" width="221.14285714285717" height="12" rx="3" fill="#8b949e" />
+<rect x="264" y="374" width="221.14285714285717" height="12" rx="3" fill="#ee6c1e" />
 <rect x="264" y="396" width="402.3571428571429" height="16" rx="3" fill="#76b900" />
 <text x="773" y="385" font-size="16" fill="#b0bac4" font-weight="550" text-anchor="end" >72</text>
 <text x="773" y="411" font-size="18" fill="#f0f4f8" font-weight="700" text-anchor="end" >131</text>

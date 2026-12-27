@@ -2,7 +2,7 @@
 <rect x="1" y="1" width="958" height="1027" rx="18" fill="#f7f8fa" stroke="#d2d8df" />
 <text x="38" y="48" font-size="29" fill="#20262d" font-weight="700" text-anchor="start" >Tokens per second while writing</text>
 <text x="38" y="75" font-size="16" fill="#4e5965" font-weight="450" text-anchor="start" >2× GTX 1080 Ti · each model on its faster OS · each program in its fastest tested mode</text>
-<rect x="38" y="96" width="16" height="12" rx="3" fill="#9199a2" />
+<rect x="38" y="96" width="16" height="12" rx="3" fill="#ee6c1e" />
 <text x="62" y="108" font-size="15" fill="#4e5965" font-weight="500" text-anchor="start" >llama.cpp · b13448</text>
 <rect x="282" y="96" width="16" height="12" rx="3" fill="#76b900" />
 <text x="306" y="108" font-size="15" fill="#20262d" font-weight="600" text-anchor="start" >Second.Wind · patched</text>
@@ -23,7 +23,7 @@
 <line x1="694.0" y1="162" x2="694.0" y2="211" stroke="#d2d8df" stroke-width="0.8"/>
 <text x="38" y="181" font-size="17" fill="#20262d" font-weight="650" text-anchor="start" >Qwen 3.5 4B</text>
 <text x="38" y="201" font-size="14" fill="#4e5965" font-weight="500" text-anchor="start" >Q6_K  ·  3.2 GiB</text>
-<rect x="264" y="170" width="248.7857142857143" height="10" rx="3" fill="#9199a2" />
+<rect x="264" y="170" width="248.7857142857143" height="10" rx="3" fill="#ee6c1e" />
 <rect x="264" y="189" width="363.9642857142857" height="13" rx="3" fill="#76b900" />
 <text x="773" y="180" font-size="15" fill="#4e5965" font-weight="550" text-anchor="end" >81.0</text>
 <text x="773" y="201" font-size="17" fill="#20262d" font-weight="700" text-anchor="end" >118.5</text>
@@ -37,7 +37,7 @@
 <line x1="694.0" y1="215" x2="694.0" y2="264" stroke="#d2d8df" stroke-width="0.8"/>
 <text x="38" y="234" font-size="17" fill="#20262d" font-weight="650" text-anchor="start" >Gemma 4 12B</text>
 <text x="38" y="254" font-size="14" fill="#4e5965" font-weight="500" text-anchor="start" >Q4_K_M  ·  6.9 GiB</text>
-<rect x="264" y="223" width="124.39285714285715" height="10" rx="3" fill="#9199a2" />
+<rect x="264" y="223" width="124.39285714285715" height="10" rx="3" fill="#ee6c1e" />
 <rect x="264" y="242" width="179.06428571428572" height="13" rx="3" fill="#76b900" />
 <text x="773" y="233" font-size="15" fill="#4e5965" font-weight="550" text-anchor="end" >40.5</text>
 <text x="773" y="254" font-size="17" fill="#20262d" font-weight="700" text-anchor="end" >58.3</text>
@@ -51,7 +51,7 @@
 <line x1="694.0" y1="268" x2="694.0" y2="317" stroke="#d2d8df" stroke-width="0.8"/>
 <text x="38" y="287" font-size="17" fill="#20262d" font-weight="650" text-anchor="start" >Gemma 4 12B</text>
 <text x="38" y="307" font-size="14" fill="#4e5965" font-weight="500" text-anchor="start" >Q6_K  ·  9.1 GiB</text>
-<rect x="264" y="276" width="109.65000000000002" height="10" rx="3" fill="#9199a2" />
+<rect x="264" y="276" width="109.65000000000002" height="10" rx="3" fill="#ee6c1e" />
 <rect x="264" y="295" width="161.86428571428573" height="13" rx="3" fill="#76b900" />
 <text x="773" y="286" font-size="15" fill="#4e5965" font-weight="550" text-anchor="end" >35.7</text>
 <text x="773" y="307" font-size="17" fill="#20262d" font-weight="700" text-anchor="end" >52.7</text>
@@ -65,7 +65,7 @@
 <line x1="694.0" y1="321" x2="694.0" y2="370" stroke="#d2d8df" stroke-width="0.8"/>
 <text x="38" y="340" font-size="17" fill="#20262d" font-weight="650" text-anchor="start" >Hermes 4 14B</text>
 <text x="38" y="360" font-size="14" fill="#4e5965" font-weight="500" text-anchor="start" >Q6_K  ·  11.3 GiB</text>
-<rect x="264" y="329" width="114.25714285714287" height="10" rx="3" fill="#9199a2" />
+<rect x="264" y="329" width="114.25714285714287" height="10" rx="3" fill="#ee6c1e" />
 <rect x="264" y="348" width="154.1857142857143" height="13" rx="3" fill="#76b900" />
 <text x="773" y="339" font-size="15" fill="#4e5965" font-weight="550" text-anchor="end" >37.2</text>
 <text x="773" y="360" font-size="17" fill="#20262d" font-weight="700" text-anchor="end" >50.2</text>
@@ -79,7 +79,7 @@
 <line x1="694.0" y1="374" x2="694.0" y2="423" stroke="#d2d8df" stroke-width="0.8"/>
 <text x="38" y="393" font-size="17" fill="#20262d" font-weight="650" text-anchor="start" >GPT-OSS 20B</text>
 <text x="38" y="413" font-size="14" fill="#4e5965" font-weight="500" text-anchor="start" >MXFP4  ·  11.3 GiB</text>
-<rect x="264" y="382" width="319.1214285714286" height="10" rx="3" fill="#9199a2" />
+<rect x="264" y="382" width="319.1214285714286" height="10" rx="3" fill="#ee6c1e" />
 <rect x="264" y="401" width="398.0571428571429" height="13" rx="3" fill="#76b900" />
 <text x="773" y="392" font-size="15" fill="#4e5965" font-weight="550" text-anchor="end" >103.9</text>
 <text x="773" y="413" font-size="17" fill="#20262d" font-weight="700" text-anchor="end" >129.6</text>
@@ -93,7 +93,7 @@
 <line x1="694.0" y1="427" x2="694.0" y2="476" stroke="#d2d8df" stroke-width="0.8"/>
 <text x="38" y="446" font-size="17" fill="#20262d" font-weight="650" text-anchor="start" >Relic-Y2K 20B</text>
 <text x="38" y="466" font-size="14" fill="#4e5965" font-weight="500" text-anchor="start" >Q4_K_M  ·  13.9 GiB</text>
-<rect x="264" y="435" width="89.07142857142858" height="10" rx="3" fill="#9199a2" />
+<rect x="264" y="435" width="89.07142857142858" height="10" rx="3" fill="#ee6c1e" />
 <rect x="264" y="454" width="100.4357142857143" height="13" rx="3" fill="#76b900" />
 <text x="773" y="445" font-size="15" fill="#4e5965" font-weight="550" text-anchor="end" >29.0</text>
 <text x="773" y="466" font-size="17" fill="#20262d" font-weight="700" text-anchor="end" >32.7</text>
@@ -107,7 +107,7 @@
 <line x1="694.0" y1="480" x2="694.0" y2="529" stroke="#d2d8df" stroke-width="0.8"/>
 <text x="38" y="499" font-size="17" fill="#20262d" font-weight="650" text-anchor="start" >Phi-4 14B</text>
 <text x="38" y="519" font-size="14" fill="#4e5965" font-weight="500" text-anchor="start" >Q8_0  ·  14.5 GiB</text>
-<rect x="264" y="488" width="101.97142857142859" height="10" rx="3" fill="#9199a2" />
+<rect x="264" y="488" width="101.97142857142859" height="10" rx="3" fill="#ee6c1e" />
 <rect x="264" y="507" width="118.86428571428573" height="13" rx="3" fill="#76b900" />
 <text x="773" y="498" font-size="15" fill="#4e5965" font-weight="550" text-anchor="end" >33.2</text>
 <text x="773" y="519" font-size="17" fill="#20262d" font-weight="700" text-anchor="end" >38.7</text>
@@ -123,7 +123,7 @@
 <text x="38" y="572" font-size="14" fill="#4e5965" font-weight="500" text-anchor="start" >Q4_K_M  ·  15.8 GiB</text>
 <rect x="190" y="558" width="57" height="18" rx="4" fill="#e6f0d5" />
 <text x="218.5" y="571" font-size="10" fill="#3a6300" font-weight="700" text-anchor="middle" >WSL2*‡</text>
-<rect x="264" y="541" width="44.84285714285714" height="10" rx="3" fill="#9199a2" />
+<rect x="264" y="541" width="44.84285714285714" height="10" rx="3" fill="#ee6c1e" />
 <rect x="264" y="560" width="97.67142857142858" height="13" rx="3" fill="#76b900" />
 <text x="773" y="551" font-size="15" fill="#4e5965" font-weight="550" text-anchor="end" >14.6</text>
 <text x="773" y="572" font-size="17" fill="#20262d" font-weight="700" text-anchor="end" >31.8</text>
@@ -139,7 +139,7 @@
 <text x="38" y="625" font-size="14" fill="#4e5965" font-weight="500" text-anchor="start" >Q4_K_M  ·  16 GiB</text>
 <rect x="190" y="611" width="57" height="18" rx="4" fill="#e6f0d5" />
 <text x="218.5" y="624" font-size="10" fill="#3a6300" font-weight="700" text-anchor="middle" >WSL2*‡</text>
-<rect x="264" y="594" width="43.30714285714286" height="10" rx="3" fill="#9199a2" />
+<rect x="264" y="594" width="43.30714285714286" height="10" rx="3" fill="#ee6c1e" />
 <rect x="264" y="613" width="92.14285714285715" height="13" rx="3" fill="#76b900" />
 <text x="773" y="604" font-size="15" fill="#4e5965" font-weight="550" text-anchor="end" >14.1</text>
 <text x="773" y="625" font-size="17" fill="#20262d" font-weight="700" text-anchor="end" >30.0</text>
@@ -153,7 +153,7 @@
 <line x1="694.0" y1="639" x2="694.0" y2="688" stroke="#d2d8df" stroke-width="0.8"/>
 <text x="38" y="658" font-size="17" fill="#20262d" font-weight="650" text-anchor="start" >Nemotron 3 Nano 30B†</text>
 <text x="38" y="678" font-size="14" fill="#4e5965" font-weight="500" text-anchor="start" >Q4_0  ·  17 GiB</text>
-<rect x="264" y="647" width="309.29285714285714" height="10" rx="3" fill="#9199a2" />
+<rect x="264" y="647" width="309.29285714285714" height="10" rx="3" fill="#ee6c1e" />
 <rect x="264" y="666" width="402.6642857142857" height="13" rx="3" fill="#76b900" />
 <text x="773" y="657" font-size="15" fill="#4e5965" font-weight="550" text-anchor="end" >100.7</text>
 <text x="773" y="678" font-size="17" fill="#20262d" font-weight="700" text-anchor="end" >131.1</text>
@@ -167,7 +167,7 @@
 <line x1="694.0" y1="692" x2="694.0" y2="741" stroke="#d2d8df" stroke-width="0.8"/>
 <text x="38" y="711" font-size="17" fill="#20262d" font-weight="650" text-anchor="start" >Qwen 3.5 9B</text>
 <text x="38" y="731" font-size="14" fill="#4e5965" font-weight="500" text-anchor="start" >BF16  ·  17.1 GiB</text>
-<rect x="264" y="700" width="113.95000000000002" height="10" rx="3" fill="#9199a2" />
+<rect x="264" y="700" width="113.95000000000002" height="10" rx="3" fill="#ee6c1e" />
 <rect x="264" y="719" width="123.47142857142859" height="13" rx="3" fill="#76b900" />
 <text x="773" y="710" font-size="15" fill="#4e5965" font-weight="550" text-anchor="end" >37.1</text>
 <text x="773" y="731" font-size="17" fill="#20262d" font-weight="700" text-anchor="end" >40.2</text>
@@ -181,7 +181,7 @@
 <line x1="694.0" y1="745" x2="694.0" y2="794" stroke="#d2d8df" stroke-width="0.8"/>
 <text x="38" y="764" font-size="17" fill="#20262d" font-weight="650" text-anchor="start" >Devstral Small 2 24B</text>
 <text x="38" y="784" font-size="14" fill="#4e5965" font-weight="500" text-anchor="start" >Q6_K  ·  18 GiB</text>
-<rect x="264" y="753" width="70.95" height="10" rx="3" fill="#9199a2" />
+<rect x="264" y="753" width="70.95" height="10" rx="3" fill="#ee6c1e" />
 <rect x="264" y="772" width="90.91428571428573" height="13" rx="3" fill="#76b900" />
 <text x="773" y="763" font-size="15" fill="#4e5965" font-weight="550" text-anchor="end" >23.1</text>
 <text x="773" y="784" font-size="17" fill="#20262d" font-weight="700" text-anchor="end" >29.6</text>
@@ -195,7 +195,7 @@
 <line x1="694.0" y1="798" x2="694.0" y2="847" stroke="#d2d8df" stroke-width="0.8"/>
 <text x="38" y="817" font-size="17" fill="#20262d" font-weight="650" text-anchor="start" >Dark Champion 8X3B</text>
 <text x="38" y="837" font-size="14" fill="#4e5965" font-weight="500" text-anchor="start" >Q8_0  ·  18.6 GiB</text>
-<rect x="264" y="806" width="220.83571428571432" height="10" rx="3" fill="#9199a2" />
+<rect x="264" y="806" width="220.83571428571432" height="10" rx="3" fill="#ee6c1e" />
 <rect x="264" y="825" width="258.9214285714286" height="13" rx="3" fill="#76b900" />
 <text x="773" y="816" font-size="15" fill="#4e5965" font-weight="550" text-anchor="end" >71.9</text>
 <text x="773" y="837" font-size="17" fill="#20262d" font-weight="700" text-anchor="end" >84.3</text>
@@ -209,7 +209,7 @@
 <line x1="694.0" y1="851" x2="694.0" y2="900" stroke="#d2d8df" stroke-width="0.8"/>
 <text x="38" y="870" font-size="17" fill="#20262d" font-weight="650" text-anchor="start" >Qwen 3.6 35B-A3B</text>
 <text x="38" y="890" font-size="14" fill="#4e5965" font-weight="500" text-anchor="start" >Q4_K_S  ·  19 GiB</text>
-<rect x="264" y="859" width="250.01428571428573" height="10" rx="3" fill="#9199a2" />
+<rect x="264" y="859" width="250.01428571428573" height="10" rx="3" fill="#ee6c1e" />
 <rect x="264" y="878" width="282.5714285714286" height="13" rx="3" fill="#76b900" />
 <text x="773" y="869" font-size="15" fill="#4e5965" font-weight="550" text-anchor="end" >81.4</text>
 <text x="773" y="890" font-size="17" fill="#20262d" font-weight="700" text-anchor="end" >92.0</text>
@@ -223,7 +223,7 @@
 <line x1="694.0" y1="904" x2="694.0" y2="953" stroke="#d2d8df" stroke-width="0.8"/>
 <text x="38" y="923" font-size="17" fill="#20262d" font-weight="650" text-anchor="start" >Qwen 4 35B-A3B</text>
 <text x="38" y="943" font-size="14" fill="#4e5965" font-weight="500" text-anchor="start" >Q4_K_S  ·  39.5 GiB</text>
-<rect x="264" y="912" width="195.34285714285716" height="10" rx="3" fill="#9199a2" />
+<rect x="264" y="912" width="195.34285714285716" height="10" rx="3" fill="#ee6c1e" />
 <rect x="264" y="931" width="207.32142857142858" height="13" rx="3" fill="#76b900" />
 <text x="773" y="922" font-size="15" fill="#4e5965" font-weight="550" text-anchor="end" >63.6</text>
 <text x="773" y="943" font-size="17" fill="#20262d" font-weight="700" text-anchor="end" >67.5</text>
