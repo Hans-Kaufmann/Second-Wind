@@ -188,7 +188,7 @@ For the two rented pairs, llama.cpp is our build with everything switched off. P
 
 Patch 11 needs less power for the same work. A card that is held down by its power limit can then run at a higher clock, 9 to 11 % higher with Gemma on the rented GTX 1080 Ti.
 
-About the nine pairs in the first table:
+About the nine pairs in the first chart:
 
 - **It helped on all nine,** by 12 to 38 %, mostly a little less than on our own cards. GPT-OSS on the GTX 1080 gained the most, and we don't know why.
 - **An ordinary PC is enough.** The two GTX 1070 Ti sat in one with a Core i3 from 2014, 16 GB of memory, and 8 and 4 lanes for the cards.
