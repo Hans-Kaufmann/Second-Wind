@@ -420,4 +420,10 @@ The patches change llama.cpp, which is made by Georgi Gerganov and the ggml auth
 
 Corrections are welcome, above all from somebody who can read CUDA.
 
+<p align="center">
+  <img src="images/our-cards.jpg" alt="Two EVGA GTX 1080 Ti in one PC, joined by an EVGA SLI bridge" width="100%">
+  <br>
+  <sub>Our two test cards: EVGA GTX 1080 Ti SC on top, SC2 below, and the SLI bridge on the left.</sub>
+</p>
+
 <sub>MIT, like llama.cpp. See [LICENSE](LICENSE).</sub>
