@@ -141,6 +141,11 @@ llama.cpp was fastest with both cards on every layer, except for Qwen 3.6 and Qw
 
 ## On other GTX 10 cards
 
+> [!NOTE]
+> **We are faster now than most of this section shows.** The first chart is from 22 and 23 December, nearly all of it with patches 1 to 5. Two kinds of cards ran again later with all twelve, the GTX 1070 Ti with its smaller GP104 chip and our own with the GP102. Over both cards and the two Q6_K models, the average gain went from 23 to 43 %.
+>
+> The full test on the other cards is still to come. We expect about the same there, but we haven't measured it yet. The exception is the Tesla P100, because patches 3, 6, 11 and 12 leave it out.
+
 On 22 and 23 December we rented nine PCs on [vast.ai](https://vast.ai), each with two cards of the GTX 10 generation, and ran the same tests on all of them. Native Linux in a container. Writing in tokens per second, llama.cpp in its fastest way / Second.Wind:
 
 <p align="center">
