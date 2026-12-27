@@ -623,6 +623,22 @@ On 24 December 2026, two rented GTX 1080 Ti, limited to 150 of 250 W, 16 lanes e
 - **2,511 chats, 234,189 tokens, no errors, no wrong code word, no broken answer.** The memory per card stayed at 5,751 MiB.
 - **Four chats together wrote 70.8 on average,** plain llama.cpp 50.7 right after it, so 40 % more. One chat alone wrote 49.1 before and 46.3 after, plain llama.cpp 31.8 and 31.0.
 
+### Three hours on our own cards
+
+On 26 December 2026, with all thirteen patches and no lowered power limit. The same kind of test: Gemma 4 12B Q6_K on both cards, four chats at once without a pause, every chat with its own code word. The run had low priority and four processor threads, next to an idle game server.
+
+| hour | chats | errors | wrong code words | writing, four chats together | average temperature | power | clock |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 2,798 | 0 | 2 | 72.6 | 65.7 / 61.0 C | 208 / 200 W | 1,982 / 1,988 MHz |
+| 2 | 2,777 | 0 | 0 | 71.6 | | | |
+| 3 | 2,809 | 0 | 0 | 71.8 | 65.8 / 61.1 C | 205 / 202 W | 1,982 / 1,989 MHz |
+
+- **8,388 chats, 778,048 tokens, no errors,** and none in the engine's log either. No answer was broken. (The table counts full rows only, the last four chats ended after it.)
+- **Nothing drifted.** The third hour was as fast as the first. The warmer card reached 68.5 C at most. The memory per card went from 6,304 to 6,293 MiB, the memory of the program moved between 1.7 and 2.2 GiB without growing.
+- **Two code words came back wrong.** Gemma wrote SODA-25559 instead of SODA-2559, the same slip as on the rented cards, and TALU-8611 instead of TALU-8619. We asked both questions again beside three other chats. llama.cpp without our patches, on both cards: wrong in 8 of 42 and in 22 of 50 tries. With all patches: 10 of 78 and 40 of 109. So the patches don't appear to be the cause. With so few tries a small difference can't be ruled out.
+- **It has to do with `-kvu`,** the setting that lets all chats share one memory. Grok suggested looking there. Without it, llama.cpp without patches got the two questions wrong in 0 of 23 and 1 of 26 tries. We don't know yet whether it is the shared memory itself or the way the text is cut into pieces with it. We picked these two questions because they failed with `-kvu`, so this says nothing about how often other questions fail.
+- **The first try ended after 95 minutes,** because the app that had started it restarted. Until then there was no error.
+
 ### Thirteen minutes on our own cards
 
 Patches 1 to 5, Gemma 4 12B Q6_K on both cards, four chats at once without a pause. The questions had random topics, lengths and amounts of background text. Once a minute the same question was asked on its own. The run was given low priority and four processor threads, next to an idle game server, so it is slower than the four-chat numbers above.
