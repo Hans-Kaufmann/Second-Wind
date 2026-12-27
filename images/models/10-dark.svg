@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="53" viewBox="0 637 960 53"><g font-family="system-ui, -apple-system, Segoe UI, Arial, sans-serif">
+<rect x="1" y="1" width="958" height="1027" rx="18" fill="#161b22" stroke="#353e47" />
+<rect x="27" y="638" width="905" height="51" rx="5" fill="#191f26" />
+<line x1="264.0" y1="639" x2="264.0" y2="688" stroke="#353e47" stroke-width="0.8"/>
+<line x1="371.5" y1="639" x2="371.5" y2="688" stroke="#353e47" stroke-width="0.8"/>
+<line x1="479.0" y1="639" x2="479.0" y2="688" stroke="#353e47" stroke-width="0.8"/>
+<line x1="586.5" y1="639" x2="586.5" y2="688" stroke="#353e47" stroke-width="0.8"/>
+<line x1="694.0" y1="639" x2="694.0" y2="688" stroke="#353e47" stroke-width="0.8"/>
+<text x="38" y="658" font-size="17" fill="#4493f8" font-weight="650" text-anchor="start" >Nemotron 3 Nano 30B†</text>
+<text x="38" y="678" font-size="14" fill="#b0bac4" font-weight="500" text-anchor="start" >Q4_0  ·  17 GiB</text>
+<rect x="264" y="647" width="309.29285714285714" height="10" rx="3" fill="#ee6c1e" />
+<rect x="264" y="666" width="402.6642857142857" height="13" rx="3" fill="#76b900" />
+<text x="773" y="657" font-size="15" fill="#b0bac4" font-weight="550" text-anchor="end" >100.7</text>
+<text x="773" y="678" font-size="17" fill="#f0f4f8" font-weight="700" text-anchor="end" >131.1</text>
+<rect x="802" y="649" width="113" height="30" rx="5" fill="#26351d" />
+<text x="858.5" y="669" font-size="17" fill="#a8d859" font-weight="700" text-anchor="middle" >+30%</text>
+</g></svg>
