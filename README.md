@@ -26,7 +26,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="images/models-dark.svg">
-    <img src="images/models-light.svg" alt="Tokens per second while writing, each model on its faster system. Qwen 3.5 4B, Q6_K: llama.cpp 81.0, Second.Wind 118.5; Gemma 4 12B, Q4_K_M: llama.cpp 40.5, Second.Wind 58.3; Gemma 4 12B, Q6_K: llama.cpp 35.7, Second.Wind 52.7; Hermes 4 14B, Q6_K: llama.cpp 37.2, Second.Wind 50.2; GPT-OSS 20B, MXFP4: llama.cpp 103.9, Second.Wind 129.6; Relic-Y2K 20B, Q4_K_M: llama.cpp 29.0, Second.Wind 32.7; Phi-4 14B, Q8_0: llama.cpp 33.2, Second.Wind 38.7; Muse Glimmer 1.5 30B, Q4_K_M: llama.cpp 14.6, Second.Wind 31.8; AREX-2 27B, Q4_K_M: llama.cpp 14.1, Second.Wind 30.0; Nemotron 3 Nano 30B, Q4_0, with an open pull request: llama.cpp 100.7, Second.Wind 131.1; Qwen 3.5 9B, BF16: llama.cpp 37.1, Second.Wind 40.2; Devstral Small 2 24B, Q6_K: llama.cpp 23.1, Second.Wind 29.6; Dark Champion 8X3B, Q8_0: llama.cpp 71.9, Second.Wind 84.3; Qwen 3.6 35B-A3B, Q4_K_S: llama.cpp 81.4, Second.Wind 92.0; Qwen 4 35B-A3B, Q4_K_S: llama.cpp 63.6, Second.Wind 67.5." width="760">
+    <img src="images/models-light.svg" alt="Tokens per second while writing, each model on its faster system. Qwen 3.5 4B, Q6_K: llama.cpp 81.0, Second.Wind 118.5; Gemma 4 12B, Q4_K_M: llama.cpp 40.5, Second.Wind 58.3; Gemma 4 12B, Q6_K: llama.cpp 35.7, Second.Wind 52.7; Hermes 4 14B, Q6_K: llama.cpp 37.2, Second.Wind 50.2; GPT-OSS 20B, MXFP4: llama.cpp 103.9, Second.Wind 129.6; Relic-Y2K 20B, Q4_K_M: llama.cpp 29.0, Second.Wind 32.7; Phi-4 14B, Q8_0: llama.cpp 33.2, Second.Wind 38.7; Muse Glimmer 1.5 30B, Q4_K_M: llama.cpp 14.6, Second.Wind 31.8; AREX-2 27B, Q4_K_M: llama.cpp 14.1, Second.Wind 30.0; Nemotron 3 Nano 30B, Q4_0, with an open pull request: llama.cpp 100.7, Second.Wind 131.1; Qwen 3.5 9B, BF16: llama.cpp 37.1, Second.Wind 40.2; Devstral Small 2 24B, Q6_K: llama.cpp 23.1, Second.Wind 29.6; Dark Champion 8X3B, Q8_0: llama.cpp 71.9, Second.Wind 84.3; Qwen 3.6 35B-A3B, Q4_K_S: llama.cpp 81.4, Second.Wind 92.0; Qwen 4 35B-A3B, Q4_K_S: llama.cpp 63.6, Second.Wind 67.5." width="860">
   </picture>
 </p>
 
@@ -80,7 +80,7 @@ With an MTP helper file, or with several chats at once. These are real chats wit
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="images/speed-dark.svg">
-    <img src="images/speed-light.svg" alt="Gemma 4 12B Q6_K under WSL2, tokens per second, llama.cpp on one card against Second.Wind on two cards. Plain chat 24.6 and 48.6, with the helper file 36 and 68 for text, 56 and 102 for code, four chats at once 72 and 131." width="760">
+    <img src="images/speed-light.svg" alt="Gemma 4 12B Q6_K under WSL2, tokens per second, llama.cpp on one card against Second.Wind on two cards. Plain chat 24.6 and 48.6, with the helper file 36 and 68 for text, 56 and 102 for code, four chats at once 72 and 131." width="860">
   </picture>
 </p>
 
