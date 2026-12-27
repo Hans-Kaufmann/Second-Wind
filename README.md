@@ -94,6 +94,18 @@ With an MTP helper file, or with several chats at once. These are real chats wit
 
 The same PC and the same files, started with Zorin OS instead of Windows. All fifteen models, llama.cpp in its fastest way:
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="images/linux-dark.svg">
+    <img src="images/linux-light.svg" alt="Writing tokens per second on native Linux (Zorin OS), two GTX 1080 Ti, fastest mode for each program, no NCCL. Qwen 3.5 4B Q6_K: llama.cpp 81.0, Second.Wind 118.5, +46%; Gemma 4 12B Q4_K_M: llama.cpp 40.5, Second.Wind 58.3, +44%; Gemma 4 12B Q6_K: llama.cpp 35.7, Second.Wind 52.7, +48%; Hermes 4 14B Q6_K: llama.cpp 37.2, Second.Wind 50.2, +35%; GPT-OSS 20B MXFP4: llama.cpp 103.9, Second.Wind 129.6, +25%; Relic-Y2K 20B Q4_K_M: llama.cpp 29.0, Second.Wind 32.7, +13%; Phi-4 14B Q8_0: llama.cpp 33.2, Second.Wind 38.7, +17%; Muse Glimmer 1.5 30B Q4_K_M: llama.cpp 25.3, Second.Wind 30.5, +21%; AREX-2 27B Q4_K_M: llama.cpp 22.9, Second.Wind 28.8, +26%; Nemotron 3 Nano 30B Q4_0: llama.cpp 100.7, Second.Wind 131.1, +30%; Qwen 3.5 9B BF16: llama.cpp 37.1, Second.Wind 40.2, +8%; Devstral Small 2 24B Q6_K: llama.cpp 23.1, Second.Wind 29.6, +28%; Dark Champion 8X3B Q8_0: llama.cpp 71.9, Second.Wind 84.3, +17%; Qwen 3.6 35B-A3B Q4_K_S: llama.cpp 81.4, Second.Wind 92.0, +13%; Qwen 4 35B-A3B Q4_K_S: llama.cpp 63.6, Second.Wind 67.5, +6%. Nemotron uses PR #32220 in both; Qwen 4 gain within run-to-run spread." width="860">
+  </picture>
+</p>
+
+<details>
+<summary><b>The same numbers as a table</b></summary>
+
+<br>
+
 | Writing, tokens per second | GiB | llama.cpp | Second.Wind | gain |
 | --- | ---: | ---: | ---: | ---: |
 | Qwen 3.5 4B, Q6_K | 3.2 | 81.0 | **118.5** | + 46 % |
@@ -113,6 +125,8 @@ The same PC and the same files, started with Zorin OS instead of Windows. All fi
 | Qwen 4 35B-A3B, Q4_K_S | 39.5 | 63.6 | **67.5** | + 6 % ◊ |
 
 ◊ The two numbers are within the spread of the nine runs, so this gain may be chance.
+
+</details>
 
 llama.cpp was fastest with both cards on every layer, except for Qwen 3.6 and Qwen 4 (half the layers on each card).
 
