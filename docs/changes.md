@@ -10,6 +10,10 @@ Our test scripts are stricter now. `answers.sh` says so when a run fails, `chat.
 
 ChatGPT found all of it by reading the thirteen patches and the tests.
 
+[Inkling 2 Mini](results.md#a-model-that-loops) is the sixteenth model, and the first one that sends every word through some of its layers three times. It needs a newer llama.cpp and an open pull request by NoahOksuz.
+
+**A known limit of patch 11, thanks to a question from Muse:** it must not touch a table that is also read word by word. It leaves out every matrix with more than 32,768 rows for that reason. A Q6_K model with a smaller vocabulary, and with its word table on a card, could still get wrong answers without any warning. We know of no model where that happens. A better safeguard is on its way. Until then, leave out `GGML_CUDA_Q6K_PLANES` for such a model.
+
 ## 27 December 2026
 
 [Three hours without a pause](results.md#three-hours-on-our-own-cards) on our own cards, with all thirteen patches: no errors, no slowdown. Two code words came back wrong there. That happens with `-kvu`, without our patches too, and two more switches don't change it. The charts on the front page, for native Linux and for the other cards are new, drawn by ChatGPT.

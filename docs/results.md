@@ -94,10 +94,11 @@ The exact files behind these numbers, all from Hugging Face.
 | Qwen 3.6 35B-A3B Q4_K_S | [Qwen3.6-35B-A3B-uncensored-heretic-Native-MTP-Preserved-Q4_K_S.gguf](https://huggingface.co/llmfan46/Qwen3.6-35B-A3B-uncensored-heretic-Native-MTP-Preserved-GGUF/blob/main/Qwen3.6-35B-A3B-uncensored-heretic-Native-MTP-Preserved-Q4_K_S.gguf) | `44ee825ebc26640e81a751ea9333701dc21166eb4e96e2e0dc59ffff93860182` |
 | Gemma 4 12B Q4_K_M | converted from the Q6_K above with `llama-quantize` | `ba6bd73d926f6c5fef7b86bb54e1461d1aa1bdf97eaced6573f3cc20c03119a7` (our file) |
 | Qwen 4 35B-A3B Q4_K_S | converted from [UD-Q6_K_XL, two parts](https://huggingface.co/huihui-ai/Huihui-Qwen4-35B-A3B-abliterated-GGUF/tree/main/unsloth/UD-Q6_K_XL) with `llama-quantize` | `4b6db01c89718638e0f15c9d29041f61df25b072405acd23d560cd092f6b2eef`, `537fac733dd303202d4d13e517fd27eb0726b4e6452a45ae6540fa5db067ba0e` (the two parts) |
+| Inkling 2 Mini 26B Q4_K_M | [Inkling-2-Mini-26B-The-DECKARD-(...).i1-Q4_K_M.gguf](https://huggingface.co/mradermacher/Inkling-2-Mini-26B-The-DECKARD-Heretic-Uncensored-Turbo-Brilliance-V2.0-50X-i1-GGUF/blob/main/Inkling-2-Mini-26B-The-DECKARD-Heretic-Uncensored-Turbo-Brilliance-V2.0-50X.i1-Q4_K_M.gguf) | `24ac946ed28ca5857854d4f7f9ced240d54b0437c979f5e1b1af5b6214b5c801` |
 
 **There are two files of Gemma 4 12B in Q6_K.** The first one is Unsloth's original. It was used for the older numbers under WSL2 and on the rented cards. On native Linux on our own PC, and under WSL2 since 23 December, we used the community version, and this page did not say so until 24 December. Both have the same format and almost the same size, so the speed should be the same. We did not compare them side by side.
 
-Both Qwen 3.5, Phi-4, Muse Glimmer, Dark Champion, Qwen 3.6 and Qwen 4 are community versions with the refusals removed. For the speed that should make no difference, but we did not test the original versions.
+Both Qwen 3.5, Phi-4, Muse Glimmer, Dark Champion, Qwen 3.6, Qwen 4 and Inkling are community versions with the refusals removed. For the speed that should make no difference, but we did not test the original versions.
 
 Only on the [rented cards](#rented-cards):
 
@@ -211,6 +212,28 @@ Patch 5 brings nothing here. Patch 3 was switched off: it only knows Q4_K and Q6
 - Not tested: longer chats than 8,192 tokens, several chats at once, other formats of this model. [Native Linux](#second-round-four-models) came a day later.
 
 </details>
+
+## A model that loops
+
+Inkling 2 Mini 26B Q4_K_M, 16.3 GiB, DavidAU's version "The DECKARD", measured on 28 December 2026 under WSL2. It has 24 layers and runs 12 of them three times, so every word takes 48 passes and about 6,000 small jobs on the cards. While they wait for the next job they do nothing: without CUDA graphs the cards were about 30 % busy.
+
+**Two other people made it possible.** NoahOksuz's open pull request [#33058](https://github.com/ggml-org/llama.cpp/pull/33058) makes this kind of model faster over two cards. dfriehs' [#32751](https://github.com/ggml-org/llama.cpp/pull/32751) lets both cards work on every layer. We had to adapt both a little to put them together with our patches.
+
+This is llama.cpp b13735, a newer version than everywhere else on this page, with our patches moved to it. Those are not in the repo yet. 512 tokens read, 128 written, `-fa on -ub 512`. The third and fourth rows are the average of two runs:
+
+| | writing | reading |
+| --- | ---: | ---: |
+| llama.cpp, split over both cards by hand (`-ts 12/36`) | 4.0 | 440 |
+| llama.cpp, one card, experts of 11 layers on the processor | 12.6 | 361 |
+| with #33058, half the layers each | 20.6 | 840 |
+| with #33058 and Second Wind, half the layers each | **36.7** | **850** |
+| with both pull requests and Second Wind, both cards on every layer | 36.2 | 886 |
+
+- **Our part is patch 2, the CUDA graphs.** With only that one switched off, it writes 19.6 instead of 36.7. It saves 20 milliseconds per word, after 100 tokens as well as after 3,800. That is the time for starting all those small jobs.
+- **Sharing every layer brings nothing more here.** That helps when a model waits for the memory, and this one waits for its next job.
+- **Leave patch 11 off** (no `GGML_CUDA_Q6K_PLANES`). It makes this model no faster, and without it we could measure no difference in the answers: KLD 0.000000 and the same most likely token in 100 % of 511. With it, 0.0043 and 97.2 %. Plain llama.cpp with its joining of small steps switched off gives 0.0029 and 98.2 %.
+- **llama.cpp's own split did not start,** one card ran out of memory. So we set it by hand.
+- **Not tested:** native Linux and other cards. The gain there is probably smaller, because starting a job costs far less.
 
 ## GPT-OSS 20B
 
