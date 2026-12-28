@@ -38,6 +38,8 @@ def ask(port, question, length):
 
 if sys.argv[1] == "--table":
     before, after = (json.load(open(f)) for f in sys.argv[2:4])
+    if [a["job"] for a in before] != [b["job"] for b in after]:
+        sys.exit("The two sets do not have the same jobs.")
     print("| job | normal | guessing ahead | seconds | guesses right | same text |")
     print("| --- | ---: | ---: | ---: | ---: | --- |")
     for a, b in zip(before, after):

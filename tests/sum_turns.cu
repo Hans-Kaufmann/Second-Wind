@@ -96,7 +96,8 @@ static void token(Way & w) {
 }
 int main(int argc, char ** argv) {
     int rounds = 12; if (argc > 1) SEGS = atoi(argv[1]); if (argc > 2) N = atoi(argv[2]); if (argc > 3) rounds = atoi(argv[3]);
-    int n = 0, p01 = 0, p10 = 0; CK(cudaGetDeviceCount(&n)); if (n < 2 || N > NMAX || SEGS % 2) { printf("needs two cards, at most %d numbers, an even number of sums\n", NMAX); return 1; }
+    int n = 0, p01 = 0, p10 = 0; CK(cudaGetDeviceCount(&n)); if (n < 2 || N < 1 || N > NMAX || SEGS < 2 || SEGS % 2 || rounds < 1) { printf("needs two cards, 1 to %d numbers, an even number of sums and at least one round\n", NMAX); return 1; }
+    bool bad = false;
     CK(cudaDeviceCanAccessPeer(&p01, 0, 1)); CK(cudaDeviceCanAccessPeer(&p10, 1, 0)); peer_ok = p01 && p10;
     for (int c = 0; c < 2; c++) { CK(cudaSetDevice(c)); if (peer_ok) CK(cudaDeviceEnablePeerAccess(1 - c, 0)); CK(cudaStreamCreateWithFlags(&C[c].st, cudaStreamNonBlocking));
         CK(cudaMalloc(&C[c].x, NMAX * 4)); CK(cudaMalloc(&C[c].s, sizeof(State))); CK(cudaMalloc(&C[c].box, 2 * NMAX * 8)); for (auto & e : C[c].ev) CK(cudaEventCreateWithFlags(&e, cudaEventDisableTiming));
@@ -114,9 +115,9 @@ int main(int argc, char ** argv) {
             for (int t = 0; t < 22; t++) { const double a = now(); token(w); const double b = now(); for (int c = 0; c < 2; c++) { CK(cudaSetDevice(c)); CK(cudaStreamSynchronize(C[c].st)); }
                 const double e = now(); if (t >= 2) { w.T.push_back(e - a); w.H.push_back(b - a); } if (w.how != NONE) w.wrong += wrong_numbers(h); } }
         printf("\nwork per piece %d us (%.1f ms per token)\n", us, us * SEGS / 1000.0);
-        for (auto & w : W) { double m = 0; for (double x : w.T) m += x; m /= w.T.size(); std::sort(w.T.begin(), w.T.end()); std::sort(w.H.begin(), w.H.end()); const size_t s = w.T.size();
+        for (auto & w : W) { bad |= w.wrong != 0; double m = 0; for (double x : w.T) m += x; m /= w.T.size(); std::sort(w.T.begin(), w.T.end()); std::sort(w.H.begin(), w.H.end()); const size_t s = w.T.size();
             printf("  %-58s middle %6.2f ms   average %6.2f   (%.2f to %.2f)   handing over %5.2f   %s\n", w.name, w.T[s / 2], m, w.T[s / 10], w.T[s * 9 / 10], w.H[s / 2], w.how == NONE ? "-" : w.wrong ? "WRONG NUMBERS" : "all numbers right"); fflush(stdout);
             for (int c = 0; c < 2; c++) for (auto g : w.g[c]) CK(cudaGraphExecDestroy(g)); }
     }
-    return 0;
+    return bad;
 }

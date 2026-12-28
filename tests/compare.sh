@@ -9,6 +9,7 @@
 # PAUSE = seconds between runs (default 8), REPS = repetitions per run (default 3), EXTRA = more llama-bench arguments.
 # TS = how the work is split, for two different cards for example 3/2 (default 1/1).
 set -u
+unset "${!GGML_CUDA_@}" "${!GGML_META_@}" LLAMA_TIED_SPLIT LLAMA_SHARE_KV LLAMA_QUICK_PICK LLAMA_GRAPH_REUSE_DISABLE # switches that are still set in your terminal
 : "${LLAMA_BIN:?set LLAMA_BIN to the folder with llama-bench}"
 PAUSE=${PAUSE:-8}; REPS=${REPS:-3}; TS=${TS:-1/1}; ONCE=GGML_CUDA_SRC1_REUSE
 export LD_LIBRARY_PATH="$LLAMA_BIN:${LD_LIBRARY_PATH:-}"

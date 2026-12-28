@@ -2,6 +2,7 @@
 # Real chats through llama-server: one chat, four at once, and with a draft model (MTP) if you have one.
 #   LLAMA_BIN=/path/to/build/bin MODEL=/path/to/model.gguf [DRAFT=/path/to/mtp.gguf] ./chat.sh
 set -u
+unset "${!GGML_CUDA_@}" "${!GGML_META_@}" LLAMA_TIED_SPLIT LLAMA_SHARE_KV LLAMA_QUICK_PICK LLAMA_GRAPH_REUSE_DISABLE # switches that are still set in your terminal
 : "${LLAMA_BIN:?set LLAMA_BIN to the folder with llama-server}" "${MODEL:?set MODEL to a .gguf file}"
 export LD_LIBRARY_PATH="$LLAMA_BIN:${LD_LIBRARY_PATH:-}"
 export GGML_CUDA_ALLREDUCE=internal # patch 1. Without this, llama.cpp uses NVIDIA's NCCL by itself if it was built with it
@@ -19,6 +20,7 @@ try() { # label, number of chats, environment variables, --, llama-server argume
   python3 "$HERE/chat.py" "$label" "$PORT" "$chats" 2> /dev/null || { echo "$label: stopped. $(grep -oE '[a-z-]+\.cu[a-z]*:[0-9]+: .{0,60}' "$TMP/log" | head -1)"; }
   kill "$P" 2> /dev/null; wait "$P" 2> /dev/null; P=; sleep 3; }
 
+curl -s "http://127.0.0.1:$PORT/health" > /dev/null 2>&1 && { echo "Port $PORT is taken by another program. Choose another one: PORT=12345 $0"; exit 1; }
 ONE="-sm none -c 2304 -np 1"; TWO="-sm tensor -ts 1,1 -c 2304 -np 1"; FOUR="-c 3072 -np 4 -kvu"
 try "one card, stock"                        1 "$FIRST" "$NOTONCE" -- $ONE
 try "two cards, internal AllReduce"          1 "$NOTONCE"        -- $TWO

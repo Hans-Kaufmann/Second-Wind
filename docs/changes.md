@@ -2,6 +2,14 @@
 
 [Back to the front page](../README.md)
 
+## 28 December 2026
+
+**Patch 10 is new, please use this one.** The first one could pick a word that was forbidden, if the same word had two biases. One way to get there is `ignore_eos` together with a small bias of your own on the word that ends an answer. llama.cpp gets this right without the patch, and now with it too. If you use no word biases, or only one for each word, nothing was wrong and nothing changes.
+
+Our test scripts are stricter now. `answers.sh` says so when a run fails, `chat.py` shows each speed with its own text, and switches still set in your terminal no longer get into the comparison. The [bridge test](../tests/bridge/run.sh) stops at the first step that fails, and its simulation can no longer start the real thing. That second step has still never run on real cards. We know of no number on these pages that was wrong because of this.
+
+ChatGPT found all of it by reading the thirteen patches and the tests.
+
 ## 27 December 2026
 
 [Three hours without a pause](results.md#three-hours-on-our-own-cards) on our own cards, with all thirteen patches: no errors, no slowdown. Two code words came back wrong there. That happens with `-kvu`, without our patches too, and two more switches don't change it. The charts on the front page, for native Linux and for the other cards are new, drawn by ChatGPT.

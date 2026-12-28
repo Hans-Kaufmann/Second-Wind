@@ -7,11 +7,10 @@
 # TS = how the work is split, for two different cards for example 3/2 (default 1/1). REPS and PAUSE as in compare.sh.
 set -u
 : "${LLAMA_BIN:?set LLAMA_BIN to the folder with llama-bench}"
-MODEL=${1:?give the path of a .gguf model}
+MODEL=${1:?give the path of a .gguf model}; case $MODEL in /*) ;; *) MODEL=$PWD/$MODEL ;; esac # the full path, because of the cd below
 BIN=$(cd "$LLAMA_BIN" 2> /dev/null && pwd) || { echo "folder not found: $LLAMA_BIN"; exit 1; }
-export LLAMA_BIN=$BIN # the full path, because of the next line
+export LLAMA_BIN=$BIN # the same
 cd "$(dirname "$0")" || exit 1
-[ -f "$MODEL" ] || MODEL="$OLDPWD/$MODEL"
 [ -f "$MODEL" ] || { echo "model not found: $1"; exit 1; }
 [ -x "$LLAMA_BIN/llama-bench" ] || { echo "no llama-bench in $LLAMA_BIN"; exit 1; }
 command -v nvidia-smi > /dev/null || export PATH="$PATH:/usr/lib/wsl/lib"

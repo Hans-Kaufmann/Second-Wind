@@ -18,6 +18,7 @@
 #include <cstring>
 #include <vector>
 
+#define CK(x) do { cudaError_t e_ = (x); if (e_ != cudaSuccess) { printf("CUDA error: %s, line %d\n", cudaGetErrorString(e_), __LINE__); exit(1); } } while (0)
 extern "C" void ggml_abort(const char *, int, const char *, ...) { abort(); } // the headers want it
 
 static double now() { return std::chrono::duration<double>(std::chrono::steady_clock::now().time_since_epoch()).count(); }
@@ -41,10 +42,11 @@ template <bool q6> __launch_bounds__(64, 1) static __global__ void stock(const v
 }
 
 template <class F> static double seconds(F f, int times) {
-    f(); cudaDeviceSynchronize();
+    f(); CK(cudaDeviceSynchronize());
     const double t = now();
     for (int i = 0; i < times; i++) f();
-    cudaDeviceSynchronize();
+    CK(cudaDeviceSynchronize());
+    CK(cudaGetLastError()); // a kernel that did not start
     return (now() - t)/times;
 }
 
@@ -55,26 +57,26 @@ template <bool q6> static long check(const block_q8_1 * y, float * a, float * b)
     for (size_t i = 0; i + size <= hx.size(); i += size) { // sane scales, the rest stays random
         for (size_t at = q6 ? 208 : 0; at < (q6 ? 210 : 4); at += 2) { const unsigned short d = 0x1800 + rand() % 0x800; memcpy(&hx[i + at], &d, 2); }
     }
-    void * x; cudaMalloc(&x, hx.size()); cudaMemcpy(x, hx.data(), hx.size(), cudaMemcpyDefault);
+    void * x; CK(cudaMalloc(&x, hx.size())); CK(cudaMemcpy(x, hx.data(), hx.size(), cudaMemcpyDefault));
 
     long bad = 0, zero = 0, numbers = 0, shapes = 0;
     const auto compare = [&](int rows, int cols, int times, bool print) {
         const int nb = cols/QK_K;
         const double gb = (double) rows*nb*size/1e9;
-        cudaMemset(a, 0, 1 << 18); cudaMemset(b, 0, 1 << 18);
+        CK(cudaMemset(a, 0, 1 << 18)); CK(cudaMemset(b, 0, 1 << 18));
         const double t0 = seconds([&] { stock<q6><<<rows, dim3(32, 2)>>>(x, y, a, nb); }, times);
         const double t1 = seconds([&] { (q6 ? mul_mat_vec_q6_K_staged : mul_mat_vec_q4_K_staged)<<<(rows + 7)/8, dim3(32, 8)>>>(x, y, b, nb, nb, rows); }, times);
         std::vector<float> ha(rows), hb(rows);
-        cudaMemcpy(ha.data(), a, rows*4, cudaMemcpyDefault); cudaMemcpy(hb.data(), b, rows*4, cudaMemcpyDefault);
+        CK(cudaMemcpy(ha.data(), a, rows*4, cudaMemcpyDefault)); CK(cudaMemcpy(hb.data(), b, rows*4, cudaMemcpyDefault));
         for (int i = 0; i < rows; i++) { bad += memcmp(&ha[i], &hb[i], 4) != 0; zero += ha[i] == 0.0f; }
         numbers += rows; shapes++;
         if (print) printf("%s  %5d x %5d (%5.1f MB)  stock %3.0f GB/s   new %3.0f GB/s\n", q6 ? "Q6_K" : "Q4_K", rows, cols, gb*1e3, gb/t0, gb/t1);
     };
-    const int big[][2] = {{15360, 3840}, {3840, 15360}, {7680, 3840}, {15360, 1920}, {3840, 3840}, {1000, 2304}};
+    const int big[][2] = {{15360, 3840}, {3840, 15360}, {7680, 3840}, {15360, 2048}, {3840, 3840}, {1000, 2304}};
     for (auto & s : big) compare(s[0], s[1], 200, true);
     for (int rows : {1, 2, 3, 7, 8, 9, 15, 16, 17, 63, 100, 1000, 1001, 4095}) for (int cols : {1280, 2304, 2816, 3840, 4096, 5120, 8448, 15360}) compare(rows, cols, 1, false);
     printf("%s  %ld shapes, %ld results: %ld differ, %ld are zero\n\n", q6 ? "Q6_K" : "Q4_K", shapes, numbers, bad, zero);
-    cudaFree(x);
+    CK(cudaFree(x));
     return bad;
 }
 
@@ -110,8 +112,8 @@ template <ggml_type type> static long check_small(const char * name, const block
         if (type == GGML_TYPE_MXFP4) hx[i] = 110 + hx[i] % 12;
         else { const unsigned short d = 0x1800 + (hx[i] | hx[i + 1] << 8) % 0x800; memcpy(&hx[i], &d, 2); }
     }
-    char * x; cudaMalloc(&x, hx.size()); cudaMemcpy(x, hx.data(), hx.size(), cudaMemcpyDefault);
-    int32_t * dev_ids; cudaMalloc(&dev_ids, 64);
+    char * x; CK(cudaMalloc(&x, hx.size())); CK(cudaMemcpy(x, hx.data(), hx.size(), cudaMemcpyDefault));
+    int32_t * dev_ids; CK(cudaMalloc(&dev_ids, 64));
     cudaStream_t st = nullptr;
 
     long bad = 0, zero = 0, numbers = 0, shapes = 0;
@@ -119,14 +121,14 @@ template <ggml_type type> static long check_small(const char * name, const block
         const int nb = cols/32, ne = experts ? experts : 1, R = S::rows_per_warp(nb), rb = S::W*R;
         const double gb = (double) rows*nb*S::BS*ne/1e9;
         int32_t ids[16]; for (int i = 0; i < ne; i++) ids[i] = experts ? (i*of/ne + 1) % of : 0;
-        cudaMemcpy(dev_ids, ids, 64, cudaMemcpyDefault);
+        CK(cudaMemcpy(dev_ids, ids, 64, cudaMemcpyDefault));
         const int32_t * id = experts ? dev_ids : nullptr;
-        cudaMemset(a, 1, 4*rows*ne); cudaMemset(b, 2, 4*rows*ne);
+        CK(cudaMemset(a, 1, 4*rows*ne)); CK(cudaMemset(b, 2, 4*rows*ne));
         const double t0 = seconds([&] { stock_small<type><<<dim3(rows, ne), dim3(32, 2)>>>(x, y, a, id, nb, rows, own); }, times);
         const double t1 = seconds([&] { mul_mat_vec_q_staged<type><<<dim3((rows + rb - 1)/rb, ne), dim3(32, S::W), S::shared(nb), st>>>(
             x, y, b, id, nb, nb, rows, rows*nb, own ? nb : 0, rows, init_fastdiv_values(own ? ne : 1), R); }, times);
         std::vector<float> ha(rows*ne), hb(rows*ne);
-        cudaMemcpy(ha.data(), a, ha.size()*4, cudaMemcpyDefault); cudaMemcpy(hb.data(), b, hb.size()*4, cudaMemcpyDefault);
+        CK(cudaMemcpy(ha.data(), a, ha.size()*4, cudaMemcpyDefault)); CK(cudaMemcpy(hb.data(), b, hb.size()*4, cudaMemcpyDefault));
         for (int i = 0; i < rows*ne; i++) { bad += memcmp(&ha[i], &hb[i], 4) != 0; zero += ha[i] == 0.0f; }
         numbers += rows*ne; shapes++;
         if (times > 1) printf("%s  %6d x %4d%s (%5.1f MB)  stock %3.0f GB/s   new %3.0f GB/s%s\n", name, rows, cols, experts ? ", experts" : "", gb*1e3, gb/t0, gb/t1, S::fits(nb, (long) rows*ne) ? "" : "   (llama.cpp keeps the stock one here)");
@@ -135,7 +137,7 @@ template <ggml_type type> static long check_small(const char * name, const block
     for (auto & s : big) if ((size_t) s[0]/32*s[1]*S::BS*(s[2] ? s[3] : 1) <= hx.size()) compare(s[0], s[1], s[2], s[3], s[4], 100);
     for (int rows : {1, 2, 7, 8, 9, 17, 100, 1001}) for (int cols : {32, 64, 288, 992, 1024, 1056, 1504, 2880, 4096, 4128, 6400, 8192}) { compare(cols, rows, 0, 0, 0, 1); compare(cols, rows, 3, 8, 1, 1); }
     printf("%s  %ld shapes, %ld results: %ld differ, %ld are zero\n\n", name, shapes, numbers, bad, zero);
-    cudaFree(x); cudaFree(dev_ids);
+    CK(cudaFree(x)); CK(cudaFree(dev_ids));
     return bad;
 }
 
@@ -143,8 +145,8 @@ int main() {
     std::vector<block_q8_1> hy(6*8192/QK8_1);
     for (auto & b : hy) { const unsigned d = 0x20002000 + rand() % 0x400 + ((rand() % 0x400) << 16); memcpy(&b, &d, 4); for (auto & q : b.qs) q = rand() % 255 - 127; }
     block_q8_1 * y; float * a, * b;
-    cudaMalloc(&y, hy.size()*sizeof(block_q8_1)); cudaMemcpy(y, hy.data(), hy.size()*sizeof(block_q8_1), cudaMemcpyDefault);
-    cudaMalloc(&a, 1 << 19); cudaMalloc(&b, 1 << 19);
+    CK(cudaMalloc(&y, hy.size()*sizeof(block_q8_1))); CK(cudaMemcpy(y, hy.data(), hy.size()*sizeof(block_q8_1), cudaMemcpyDefault));
+    CK(cudaMalloc(&a, 1 << 19)); CK(cudaMalloc(&b, 1 << 19));
     const long bad = check<true>(y, a, b) + check<false>(y, a, b) + check_small<GGML_TYPE_Q4_0>("Q4_0 ", y, a, b) + check_small<GGML_TYPE_MXFP4>("MXFP4", y, a, b) + check_small<GGML_TYPE_Q8_0>("Q8_0 ", y, a, b);
     if (cudaGetLastError() != cudaSuccess) { printf("CUDA error\n"); return 1; }
     return bad != 0;

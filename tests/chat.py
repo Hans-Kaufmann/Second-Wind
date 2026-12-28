@@ -33,6 +33,10 @@ def ask(question, length):
     return json.load(urllib.request.urlopen(request, timeout=120))
 
 
+def fingerprint(answer):
+    return hashlib.sha256(answer["choices"][0]["message"]["content"].encode()).hexdigest()[:6]
+
+
 ask("Hi", 8)  # two short ones first, so that the card is warm and the graphs are recorded
 ask("Count to thirty.", 60)
 
@@ -40,10 +44,11 @@ if chats == 1:
     results = []
     for kind, question in QUESTIONS.items():
         answers = [ask(question, 220) for _ in range(2)]
-        speed = max(a["timings"]["predicted_per_second"] for a in answers)
-        # the same fingerprint in two modes means the same text
-        text = hashlib.sha256(answers[0]["choices"][0]["message"]["content"].encode()).hexdigest()[:6]
-        results.append("%s %5.1f t/s (text %s)" % (kind, speed, text))
+        # each speed with the fingerprint of its own text, the faster one first; the same fingerprint in two modes means the same text
+        runs = sorted(((a["timings"]["predicted_per_second"], fingerprint(a)) for a in answers), reverse=True)
+        if runs[0][1] == runs[1][1]:
+            runs = runs[:1]
+        results.append(kind + " " + " and another text: ".join("%5.1f t/s (text %s)" % run for run in runs))
     print("%-40s %s" % (label, "   ".join(results)))
 else:
     best = 0.0

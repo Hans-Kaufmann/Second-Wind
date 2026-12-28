@@ -160,15 +160,16 @@ static void gpio(struct card * c, uint32_t v) { wr(c, GPIO(c->line), v); wr(c, G
 static void listen_only(struct card * c) { c->changed = 1; gpio(c, (c->saved & ~(SEL | OUT | LEVEL)) | INPUT); }
 static void drive(struct card * c, int bit)  { gpio(c, (c->saved & ~(SEL | OUT | INPUT | LEVEL)) | (bit ? OUT : 0)); }
 static int  wire_level(struct card * c) { return !!(rd(c, GPIO(c->line)) & LEVEL); }
+static int stuck = 0; // a wire did not go back to its old state
 static void restore(void) {
     for (int i = 0; i < 2; i++) if (C[i].changed) listen_only(&C[i]); // nobody drives while the old state comes back
     for (int i = 0; i < 2; i++) if (C[i].changed) {
         gpio(&C[i], C[i].saved & ~LEVEL); C[i].changed = 0;
-        const int same = ((rd(&C[i], GPIO(C[i].line)) ^ C[i].saved) & (SEL | OUT | INPUT)) == 0;
+        const int same = ((rd(&C[i], GPIO(C[i].line)) ^ C[i].saved) & (SEL | OUT | INPUT)) == 0; stuck |= !same;
         printf("%s: wire %d is %s\n", C[i].pci, C[i].line, same ? "back as it was" : "NOT back as it was, restart the PC");
     }
 }
-static void on_signal(int s) { restore(); _exit(128 + s); }
+static void on_signal(int s) { restore(); _exit(stuck ? 3 : 128 + s); }
 
 static int follow(struct card * a, struct card * b, int bits, double us, int really) { // how many of the bits arrive
     int ok = 0; static unsigned x = 12345;
@@ -261,5 +262,5 @@ int main(int argc, char ** argv) {
     }
     alarm(0); printf("\n%s\n", good ? "RESULT: data crossed the SLI bridge, both ways." : "RESULT: no data crossed.");
     if (sim && sim_fight) { printf("SIMULATION: both cards drove the wire at once, %d times. THAT MUST NOT HAPPEN.\n", sim_fight); good = 0; }
-    return !good;
+    restore(); return stuck ? 3 : !good;
 }

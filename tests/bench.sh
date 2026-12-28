@@ -3,6 +3,7 @@
 #   LLAMA_BIN=/path/to/build/bin MODEL=/path/to/model.gguf ./bench.sh
 # PAUSE = seconds between runs (default 5), REPS = repetitions per run (default 3).
 set -u
+unset "${!GGML_CUDA_@}" "${!GGML_META_@}" LLAMA_TIED_SPLIT LLAMA_SHARE_KV LLAMA_QUICK_PICK LLAMA_GRAPH_REUSE_DISABLE # switches that are still set in your terminal
 : "${LLAMA_BIN:?set LLAMA_BIN to the folder with llama-bench}" "${MODEL:?set MODEL to a .gguf file}"
 PAUSE=${PAUSE:-5}; REPS=${REPS:-3}
 export LD_LIBRARY_PATH="$LLAMA_BIN:${LD_LIBRARY_PATH:-}"
