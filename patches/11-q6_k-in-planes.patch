@@ -300,10 +300,18 @@ index a071479..cf3bd5b 100644
  
  struct q4k_staged_in { int4 u; float4 r; }; // what one lane needs of the input for one block: 2 x 8 numbers; scale and sum of both halves
 diff --git a/ggml/src/ggml-cuda/mmvq.cu b/ggml/src/ggml-cuda/mmvq.cu
-index 3727eef..0f32c71 100644
+index 3727eef..803a214 100644
 --- a/ggml/src/ggml-cuda/mmvq.cu
 +++ b/ggml/src/ggml-cuda/mmvq.cu
-@@ -1242,6 +1242,69 @@ static std::pair<dim3, dim3> calc_launch_params(
+@@ -11,6 +11,7 @@
+ #include "unary.cuh"
+ #include "vecdotq.cuh"
+ 
++#include <cstring>
+ #include <algorithm>
+ #include <cstdint>
+ #include <type_traits>
+@@ -1242,6 +1243,69 @@ static std::pair<dim3, dim3> calc_launch_params(
  
  #include "mmvq-staged.cuh"
  
@@ -340,8 +348,8 @@ index 3727eef..0f32c71 100644
 +            continue;
 +        }
 +        const ggml_tensor * t = cgraph->nodes[i]->src[0];
-+        // more than 32768 rows: the output matrix, which can also be read row by row as the word table
-+        if (t->type != GGML_TYPE_Q6_K || t->op != GGML_OP_NONE || t->view_src != nullptr || t->buffer == nullptr || t->data == nullptr || ggml_nelements(t) == 0 ||
++        // the word table is also read row by row, and nothing that does that knows the new layout. more than 32768 rows: an output matrix, left as it is too
++        if (t->type != GGML_TYPE_Q6_K || strstr(t->name, "token_embd") != nullptr || t->op != GGML_OP_NONE || t->view_src != nullptr || t->buffer == nullptr || t->data == nullptr || ggml_nelements(t) == 0 ||
 +            ggml_backend_buffer_get_usage(t->buffer) != GGML_BACKEND_BUFFER_USAGE_WEIGHTS || t->ne[2] != 1 || t->ne[3] != 1 || t->ne[1] % 8 != 0 || t->ne[1] > 32768 ||
 +            !ggml_is_contiguous(t) || ((uintptr_t) t->data & 15) != 0 || !q6k_planes.insert(t->data).second) {
 +            continue;
@@ -373,7 +381,7 @@ index 3727eef..0f32c71 100644
  template<ggml_type type, int c_ncols_dst, bool small_k = false, bool halve_iters = false>
  static void mul_mat_vec_q_switch_fusion(
          const void * vx, const void * vy, const int32_t * ids, const ggml_cuda_mm_fusion_args_device fusion, void * dst,
-@@ -1254,6 +1317,14 @@ static void mul_mat_vec_q_switch_fusion(
+@@ -1254,6 +1318,14 @@ static void mul_mat_vec_q_switch_fusion(
  
      const bool has_fusion = fusion.gate != nullptr || fusion.x_bias != nullptr || fusion.gate_bias != nullptr ||
                              fusion.x_scale != nullptr || fusion.gate_scale != nullptr;

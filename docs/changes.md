@@ -12,13 +12,13 @@ ChatGPT found all of it by reading the thirteen patches and the tests.
 
 [Inkling 2 Mini](results.md#a-model-that-loops) is the sixteenth model, and the first one that sends every word through some of its layers three times. It needs a newer llama.cpp and an open pull request by NoahOksuz. [Groot 19B-A3B](results.md#three-8-bit-models) is back on the page, with its numbers of 22 December. That makes seventeen.
 
-**A known limit of patch 11, thanks to a question from Muse:** it must not touch a table that is also read word by word. It leaves out every matrix with more than 32,768 rows for that reason. A Q6_K model with a smaller vocabulary, and with its word table on a card, could still get wrong answers without any warning. We know of no model where that happens. A better safeguard is on its way. Until then, leave out `GGML_CUDA_Q6K_PLANES` for such a model.
+**Patch 11 is new too.** It must not touch a table that is also read word by word. The first one went only by size and left out everything with more than 32,768 rows. A Q6_K model with a smaller vocabulary, and with its word table on a card, got nonsense from it without any warning. llama.cpp normally keeps that table with the processor, so it only happens if you move it yourself, for example with `-ot`. Now patch 11 leaves the word table alone by its name, whatever its size. We tested that under WSL2 with a tiny made-up model: nonsense with the first patch, exactly the same numbers as without it with this one. Qwen 3.5 4B gives the same answers with both. Not run on native Linux yet. If your word table was never on a card, nothing was wrong and nothing changes. A question from Muse led to this.
 
 ## 27 December 2026
 
 [Three hours without a pause](results.md#three-hours-on-our-own-cards) on our own cards, with all thirteen patches: no errors, no slowdown. Two code words came back wrong there. That happens with `-kvu`, without our patches too, and two more switches don't change it. The charts on the front page, for native Linux and for the other cards are new, drawn by ChatGPT.
 
-Patch 11 is new. Reading [no longer gets slower](results.md#what-patches-7-to-12-bring) with it. If you built llama.cpp with the first one, nothing was wrong with its answers.
+Patch 11 is new. Reading [no longer gets slower](results.md#what-patches-7-to-12-bring) with it. If you built llama.cpp with the first one, nothing was wrong with its answers, except in the rare case found on 28 December.
 
 ## 26 December 2026
 
