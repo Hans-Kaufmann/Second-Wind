@@ -1,17 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="960" height="53" viewBox="0 743 960 53"><g font-family="system-ui, -apple-system, Segoe UI, Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="53" viewBox="0 690 960 53"><g font-family="system-ui, -apple-system, Segoe UI, Arial, sans-serif">
 <rect x="1" y="1" width="958" height="1027" rx="18" fill="#161b22" stroke="#353e47" />
-<rect x="27" y="744" width="905" height="51" rx="5" fill="#191f26" />
-<line x1="264.0" y1="745" x2="264.0" y2="794" stroke="#353e47" stroke-width="0.8"/>
-<line x1="371.5" y1="745" x2="371.5" y2="794" stroke="#353e47" stroke-width="0.8"/>
-<line x1="479.0" y1="745" x2="479.0" y2="794" stroke="#353e47" stroke-width="0.8"/>
-<line x1="586.5" y1="745" x2="586.5" y2="794" stroke="#353e47" stroke-width="0.8"/>
-<line x1="694.0" y1="745" x2="694.0" y2="794" stroke="#353e47" stroke-width="0.8"/>
-<text x="38" y="764" font-size="17" fill="#4493f8" font-weight="650" text-anchor="start" >Devstral Small 2 24B</text>
-<text x="38" y="784" font-size="14" fill="#b0bac4" font-weight="500" text-anchor="start" >Q6_K  ·  18 GiB</text>
-<rect x="264" y="753" width="70.95" height="10" rx="3" fill="#ee6c1e" />
-<rect x="264" y="772" width="90.91428571428573" height="13" rx="3" fill="#76b900" />
-<text x="773" y="763" font-size="15" fill="#b0bac4" font-weight="550" text-anchor="end" >23.1</text>
-<text x="773" y="784" font-size="17" fill="#f0f4f8" font-weight="700" text-anchor="end" >29.6</text>
-<rect x="802" y="755" width="113" height="30" rx="5" fill="#26351d" />
-<text x="858.5" y="775" font-size="17" fill="#a8d859" font-weight="700" text-anchor="middle" >+28%</text>
+<rect x="27" y="691" width="905" height="51" rx="5" fill="#191f26" />
+<line x1="264.0" y1="692" x2="264.0" y2="741" stroke="#353e47" stroke-width="0.8"/>
+<line x1="371.5" y1="692" x2="371.5" y2="741" stroke="#353e47" stroke-width="0.8"/>
+<line x1="479.0" y1="692" x2="479.0" y2="741" stroke="#353e47" stroke-width="0.8"/>
+<line x1="586.5" y1="692" x2="586.5" y2="741" stroke="#353e47" stroke-width="0.8"/>
+<line x1="694.0" y1="692" x2="694.0" y2="741" stroke="#353e47" stroke-width="0.8"/>
+<text x="38" y="711" font-size="17" fill="#4493f8" font-weight="650" text-anchor="start" >Qwen 3.5 9B</text>
+<text x="38" y="731" font-size="14" fill="#b0bac4" font-weight="500" text-anchor="start" >BF16  ·  17.1 GiB</text>
+<rect x="264" y="700" width="113.95000000000002" height="10" rx="3" fill="#ee6c1e" />
+<rect x="264" y="719" width="123.47142857142859" height="13" rx="3" fill="#76b900" />
+<text x="773" y="710" font-size="15" fill="#b0bac4" font-weight="550" text-anchor="end" >37.1</text>
+<text x="773" y="731" font-size="17" fill="#f0f4f8" font-weight="700" text-anchor="end" >40.2</text>
+<rect x="802" y="702" width="113" height="30" rx="5" fill="#26351d" />
+<text x="858.5" y="722" font-size="17" fill="#a8d859" font-weight="700" text-anchor="middle" >+8%</text>
 </g></svg>
