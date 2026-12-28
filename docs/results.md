@@ -234,7 +234,8 @@ This is llama.cpp b13735, a newer version than everywhere else on this page, wit
 
 - **Our part is patch 2, the CUDA graphs.** With only that one switched off, it writes 19.6 instead of 36.7. It saves 20 milliseconds per word, after 100 tokens as well as after 3,800. That is the time for starting all those small jobs.
 - **Sharing every layer brings nothing more here.** That helps when a model waits for the memory, and this one waits for its next job.
-- **Leave patch 11 off** (no `GGML_CUDA_Q6K_PLANES`). It makes this model no faster, and without it we could measure no difference in the answers: KLD 0.000000 and the same most likely token in 100 % of 511. With it, 0.0043 and 97.2 %. Plain llama.cpp with its joining of small steps switched off gives 0.0029 and 98.2 %.
+- **Leave patch 11 off** (no `GGML_CUDA_Q6K_PLANES`). It makes this model no faster, and without it the answers stay closer to plain llama.cpp: KLD 0.000000 and the same most likely token in 100 % of 511. With it, 0.0043 and 97.2 %. Plain llama.cpp with its joining of small steps switched off gives 0.0029 and 98.2 %.
+- **Longer texts still get slightly different scores.** Up to 147 tokens read, ours and plain llama.cpp gave the same scores in every digit, from 193 on they did not, and one of three test chats was worded differently. The cause is patch 8, which has no switch: it needs less of the card's fast memory, so the card works on more pieces at once and adds them up in a different order. With as much memory as before, all twelve lengths we tried (78 to 2,079 tokens) matched in every digit. The most likely token was the same 24 out of 24 times, and plain llama.cpp moves about as much on average when it reads in portions of 256 instead of 128.
 - **llama.cpp's own split did not start,** one card ran out of memory. So we set it by hand.
 - **Not tested:** native Linux and other cards. The gain there is probably smaller, because starting a job costs far less.
 
