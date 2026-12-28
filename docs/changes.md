@@ -10,7 +10,7 @@ Our test scripts are stricter now. `answers.sh` says so when a run fails, `chat.
 
 ChatGPT found all of it by reading the thirteen patches and the tests.
 
-[Inkling 2 Mini](results.md#a-model-that-loops) is the sixteenth model, and the first one that sends every word through some of its layers three times. It needs a newer llama.cpp and an open pull request by NoahOksuz.
+[Inkling 2 Mini](results.md#a-model-that-loops) is the sixteenth model, and the first one that sends every word through some of its layers three times. It needs a newer llama.cpp and an open pull request by NoahOksuz. [Groot 19B-A3B](results.md#three-8-bit-models) is back on the page, with its numbers of 22 December. That makes seventeen.
 
 **A known limit of patch 11, thanks to a question from Muse:** it must not touch a table that is also read word by word. It leaves out every matrix with more than 32,768 rows for that reason. A Q6_K model with a smaller vocabulary, and with its word table on a card, could still get wrong answers without any warning. We know of no model where that happens. A better safeguard is on its way. Until then, leave out `GGML_CUDA_Q6K_PLANES` for such a model.
 
@@ -42,7 +42,7 @@ Six more kinds of rented cards, [GTX 1080, GTX 1070 Ti, GTX 1060 with 6 and with
 
 ## 22 December 2026
 
-[Phi-4 and Dark Champion](results.md#two-8-bit-models), the first ones here in 8-bit, and the rest of the Linux numbers. [AREX-2](results.md#a-27b-model-with-linear-attention), [GPT-OSS](results.md#gpt-oss-20b), [Nemotron](results.md#a-model-with-mamba-2-layers), [Muse Glimmer](results.md#a-30b-model-and-very-long-chats), [Devstral](results.md#a-model-that-fills-both-cards) and [Qwen 3.6](results.md#a-35b-model-with-experts) have their own sections too. With 122,000 tokens in the chat, Muse Glimmer still wrote 25.6 tokens per second and found a fact hidden near the start.
+[Phi-4, Dark Champion and Groot](results.md#three-8-bit-models), the first ones here in 8-bit, and the rest of the Linux numbers. [AREX-2](results.md#a-27b-model-with-linear-attention), [GPT-OSS](results.md#gpt-oss-20b), [Nemotron](results.md#a-model-with-mamba-2-layers), [Muse Glimmer](results.md#a-30b-model-and-very-long-chats), [Devstral](results.md#a-model-that-fills-both-cards) and [Qwen 3.6](results.md#a-35b-model-with-experts) have their own sections too. With 122,000 tokens in the chat, Muse Glimmer still wrote 25.6 tokens per second and found a fact hidden near the start.
 
 Patch 6 is new. The build command now leaves NCCL out, and the test scripts always use patch 1.
 

@@ -17,14 +17,14 @@ All numbers are tokens per second, measured from 20 to 25 December 2026. Unless 
 | Running beside it | headless for most of the tests and as little as possible in the background, apart from an idle game server in WSL2 |
 | Power usage | Yes ([how much](#power)) |
 | Built with | CUDA 12.8, GCC 11.4, without [NCCL](#patch-2-alone-and-nccl) |
-| llama.cpp | b13448 (3ea58b1) with the patches. Patch 6 came last: only Phi-4, Dark Champion, Qwen 3.5 9B and the [third](#third-round-what-was-left) and [fourth](#fourth-round-all-twelve-patches) round on native Linux have it. Patches 7 to 12 are from 24 December. Only the fourth round, [their own section](#what-patches-7-to-12-bring) and what is marked with them has them |
+| llama.cpp | b13448 (3ea58b1) with the patches. Patch 6 came last: only Phi-4, Dark Champion, Groot, Qwen 3.5 9B and the [third](#third-round-what-was-left) and [fourth](#fourth-round-all-twelve-patches) round on native Linux have it. Patches 7 to 12 are from 24 December. Only the fourth round, [their own section](#what-patches-7-to-12-bring) and what is marked with them has them |
 | Model | Gemma 4 12B, Q6_K (9.1 GiB), and its MTP helper file, unless it says otherwise |
 
 "graphs" is patch 2, "Q6_K" is patch 3, and "all patches" means the ones that existed on that day. "Generic" is the way GTX 10 cards add up the two halves today, "internal" is patch 1.
 
-## Three programs, fifteen models
+## Three programs, sixteen models
 
-All of this is under WSL2. [Native Linux](#native-linux) is further down. Six of the models are from the same evening, 512 tokens read and 128 written. llama.cpp and Unsloth: one clean run of 5 repetitions (3 for Qwen), in the mode that had written fastest for that model in the morning. Second.Wind: both cards on every layer, the lowest of four runs. For Qwen it is the lower of two, and a third one is left out: it gave 26.4, right after the 39.5 GiB had been dropped from memory. llama.cpp and Unsloth also got their better Qwen run. The other runs are below. GPT-OSS, Nemotron, Muse Glimmer, Devstral and Qwen 3.6 were added a day later, with 3 repetitions and the memory at 1300 instead of 1276 MHz. AREX-2 came another day later: the middle of six runs for both programs, in turns, at 1300 MHz. So did Phi-4 and Dark Champion: the middle of two measurements for llama.cpp, and of twelve for Second.Wind. Qwen 3.5 9B followed on 24 December, with 3 repetitions. All nine have their own sections below. Writing speed in tokens per second, reading speed in brackets.
+All of this is under WSL2. [Native Linux](#native-linux) is further down. Six of the models are from the same evening, 512 tokens read and 128 written. llama.cpp and Unsloth: one clean run of 5 repetitions (3 for Qwen), in the mode that had written fastest for that model in the morning. Second.Wind: both cards on every layer, the lowest of four runs. For Qwen it is the lower of two, and a third one is left out: it gave 26.4, right after the 39.5 GiB had been dropped from memory. llama.cpp and Unsloth also got their better Qwen run. The other runs are below. GPT-OSS, Nemotron, Muse Glimmer, Devstral and Qwen 3.6 were added a day later, with 3 repetitions and the memory at 1300 instead of 1276 MHz. AREX-2 came another day later: the middle of six runs for both programs, in turns, at 1300 MHz. So did Phi-4, Dark Champion and Groot: the middle of two measurements for llama.cpp, and of twelve for Second.Wind. Qwen 3.5 9B followed on 24 December, with 3 repetitions. All ten have their own sections below. Writing speed in tokens per second, reading speed in brackets.
 
 | model | GiB | mode of llama.cpp and Unsloth | llama.cpp | Unsloth | Second.Wind | against llama.cpp |
 | --- | ---: | --- | ---: | ---: | ---: | ---: |
@@ -41,6 +41,7 @@ All of this is under WSL2. [Native Linux](#native-linux) is further down. Six of
 | Qwen 3.5 9B BF16 | 17.1 | half the layers each | 21.8 (574) | not tested | **38.5** (962) | x 1.8 |
 | Devstral Small 2 24B Q6_K | 18.0 | half the layers each | 13.7 (345) \* | not tested | **27.2** (615) | x 2.0 |
 | Dark Champion 8X3B Q8_0 | 18.6 | half the layers each | 45.5 (1707) | not tested | **82.0** (2620) | x 1.8 |
+| Groot 19B-A3B Q8_0 | 18.8 | half the layers each | 23.9 (1817) | not tested | **57.3** (2621) | x 2.4 |
 | Qwen 3.6 35B-A3B Q4_K_S | 19.0 | half the layers each | 38.7 (1469) | not tested | **54.7** (2165) | x 1.4 |
 | Qwen 4 35B-A3B Q4_K_S | 39.5 | half the layers each | 16.5 (212) | 20.4 (228) | **36.3** (225) | x 2.2 |
 
@@ -67,10 +68,11 @@ Writing, in tokens per second, with Second.Wind against llama.cpp in brackets. T
 | Qwen 3.5 9B, BF16 | 17.1 | 21.8 | **38.5** (x 1.8) | 37.1 | **40.2** (x 1.1) |
 | Devstral Small 2 24B, Q6_K | 18.0 | 13.7 \* | **28.7** (x 2.1) | 23.1 | **29.6** (x 1.3) |
 | Dark Champion 8X3B, Q8_0 | 18.6 | 45.5 | **82.0** (x 1.8) | 71.9 | **84.3** (x 1.2) |
+| Groot 19B-A3B, Q8_0 | 18.8 | 23.9 | **57.3** (x 2.4) | 68.2 | **88.0** (x 1.3) |
 | Qwen 3.6 35B-A3B, Q4_K_S | 19.0 | 38.7 | **54.7** (x 1.4) | 81.4 | **92.0** (x 1.1) |
 | Qwen 4 35B-A3B, Q4_K_S | 39.5 | 16.5 | **36.3** (x 2.2) | 63.6 | **67.5** (x 1.1) |
 
-\* and † as above. On native Linux llama.cpp shares every layer, except for Qwen 3.6 and Qwen 4 (half the layers each). The two Linux numbers of Qwen 4 are within the spread of the runs. Both Qwen 3.5, both Gemma 4, Hermes and Devstral have all twelve patches here, except Qwen 3.5 9B under WSL2, which has six and [gains nothing from the others](#a-9b-model-at-full-size). The others gain 1 % or nothing from patches 7 to 12. Where the numbers there come from is in [its own section](#native-linux).
+\* and † as above. On native Linux llama.cpp shares every layer, except for Groot, Qwen 3.6 and Qwen 4 (half the layers each). The two Linux numbers of Qwen 4 are within the spread of the runs. Both Qwen 3.5, both Gemma 4, Hermes and Devstral have all twelve patches here, except Qwen 3.5 9B under WSL2, which has six and [gains nothing from the others](#a-9b-model-at-full-size). The others gain 1 % or nothing from patches 7 to 12, and Groot was not tested with them. Where the numbers there come from is in [its own section](#native-linux).
 
 ### The files
 
@@ -91,6 +93,7 @@ The exact files behind these numbers, all from Hugging Face.
 | Qwen 3.5 9B BF16 | [Qwen3.5-9B-The-Defiant-Fable-Uncnr-Heretic-plusIQ-NEO-MAX-MTP-bf16.gguf](https://huggingface.co/DavidAU/Qwen3.5-9B-The-Defiant-Fable-Uncensored-Heretic-NEO-IMATRIX-MAX-MTP-GGUF/blob/main/Qwen3.5-9B-The-Defiant-Fable-Uncnr-Heretic-plusIQ-NEO-MAX-MTP-bf16.gguf) | `6a772118b107772fb83d111fec59e54b139c993fe6dc4906288a3bb81178705d` |
 | Devstral Small 2 24B Q6_K | [mistralai_Devstral-Small-2-24B-Instruct-2512-Q6_K.gguf](https://huggingface.co/bartowski/mistralai_Devstral-Small-2-24B-Instruct-2512-GGUF/blob/main/mistralai_Devstral-Small-2-24B-Instruct-2512-Q6_K.gguf) | `a3e7b51f00baac8d9a840d1ae2277dab3c0aa7e91087548c40cfb1ccc18a923d` |
 | Dark Champion 8X3B Q8_0 | [L3.2-8X3B-GATED-MOE-RSN-Dark-Champion-Inst-18.4B-uncen-ablit_D_AU-Q8_0.gguf](https://huggingface.co/DavidAU/Llama-3.2-8X3B-GATED-MOE-Reasoning-Dark-Champion-Instruct-uncensored-abliterated-18.4B-GGUF/blob/main/L3.2-8X3B-GATED-MOE-RSN-Dark-Champion-Inst-18.4B-uncen-ablit_D_AU-Q8_0.gguf) | `ab9c459837e79e92733bc6ae4e88e0a033e93667a42156b4eac16dd3935e6913` |
+| Groot 19B-A3B Q8_0 | [GrootTeam_Groot-19B-A3B-261023-Q8_0.gguf](https://huggingface.co/bartowski/GrootTeam_Groot-19B-A3B-261023-GGUF/blob/main/GrootTeam_Groot-19B-A3B-261023-Q8_0.gguf) | `7e414a5e4dbb5aa3074a69b36104b2c8cdc188432527956a6ed9c916906a1882` |
 | Qwen 3.6 35B-A3B Q4_K_S | [Qwen3.6-35B-A3B-uncensored-heretic-Native-MTP-Preserved-Q4_K_S.gguf](https://huggingface.co/llmfan46/Qwen3.6-35B-A3B-uncensored-heretic-Native-MTP-Preserved-GGUF/blob/main/Qwen3.6-35B-A3B-uncensored-heretic-Native-MTP-Preserved-Q4_K_S.gguf) | `44ee825ebc26640e81a751ea9333701dc21166eb4e96e2e0dc59ffff93860182` |
 | Gemma 4 12B Q4_K_M | converted from the Q6_K above with `llama-quantize` | `ba6bd73d926f6c5fef7b86bb54e1461d1aa1bdf97eaced6573f3cc20c03119a7` (our file) |
 | Qwen 4 35B-A3B Q4_K_S | converted from [UD-Q6_K_XL, two parts](https://huggingface.co/huihui-ai/Huihui-Qwen4-35B-A3B-abliterated-GGUF/tree/main/unsloth/UD-Q6_K_XL) with `llama-quantize` | `4b6db01c89718638e0f15c9d29041f61df25b072405acd23d560cd092f6b2eef`, `537fac733dd303202d4d13e517fd27eb0726b4e6452a45ae6540fa5db067ba0e` (the two parts) |
@@ -372,35 +375,37 @@ Qwen 3.5 9B in BF16, 17.1 GiB, a community version by DavidAU, measured on 24 De
 - **The patches change nothing in the answers:** both cards on every layer, with patches 1 to 6 against none, gives a mean KLD of 0.000000, a maximum of 0.000049 and the same top token in 100 % (one token at a time, 2 chunks, with the sums sent in full). Stock against itself gives the same. By default llama.cpp shortens big sums to 16 bits, and then 2 of 510 tokens came out different.
 - **With all twelve patches** on native Linux, 1,024 tokens: 0.000000, a maximum of 0.000057, 100 %.
 
-## Two 8-bit models
+## Three 8-bit models
 
-Both are in Q8_0 from start to end, and neither fits on one card. Measured on 22 December 2026.
+All three are in Q8_0 from start to end, and none fits on one card. Measured on 22 December 2026.
 
 - **Phi-4 14B,** 14.5 GiB, a plain model without experts.
 - **Dark Champion 8X3B,** 18.6 GiB, by DavidAU: eight Llama 3.2 3B models as experts, two of them at work on each word.
+- **Groot 19B-A3B,** 18.8 GiB, by GrootTeam: 128 small experts, eight of them at work on each word.
 
 **Native Linux.** 512 tokens read and 256 written, nine measurements in three rounds, in changing order. Writing, the middle one, with the lowest and highest in brackets, and reading speed at the end:
 
-| | Phi-4 14B | Dark Champion 8X3B |
-| --- | ---: | ---: |
-| half the layers each, stock | 20.0 (20.0 to 20.0), 792 \* | 49.0 (49.0 to 49.0), 1706 |
-| both on every layer, stock | 33.2 (33.1 to 33.3), 1065 | 71.9 (71.8 to 72.0), 2241 |
-| both on every layer, patches 1 to 5 | 36.4 (36.4 to 36.4), 1281 | 81.8 (81.7 to 81.8), 2689 |
-| both on every layer, all patches | **38.7** (38.6 to 38.7), 1275 | **84.3** (84.2 to 84.3), 2690 |
+| | Phi-4 14B | Dark Champion 8X3B | Groot 19B-A3B |
+| --- | ---: | ---: | ---: |
+| half the layers each, stock | 20.0 (20.0 to 20.0), 792 \* | 49.0 (49.0 to 49.0), 1706 | 68.2 (68.2 to 68.4), 1831 |
+| both on every layer, stock | 33.2 (33.1 to 33.3), 1065 | 71.9 (71.8 to 72.0), 2241 | 55.6 (54.1 to 56.5), 2212 |
+| both on every layer, patches 1 to 5 | 36.4 (36.4 to 36.4), 1281 | 81.8 (81.7 to 81.8), 2689 | 87.9 (87.5 to 88.0), 2689 |
+| both on every layer, all patches | **38.7** (38.6 to 38.7), 1275 | **84.3** (84.2 to 84.3), 2690 | **88.0** (87.6 to 88.2), 2693 |
 
 **WSL2.** The stock rows are two measurements each. For the patched rows the model was loaded once, and patch 6 was switched off and on in turns, twelve measurements of 256 tokens each:
 
-| | Phi-4 14B | Dark Champion 8X3B |
-| --- | ---: | ---: |
-| half the layers each, stock | 19.6 \* | 45.5 |
-| both on every layer, stock | 11.5 | 13.1 |
-| both on every layer, patches 1 to 5 | 36.1 (35.5 to 37.0) | 79.3 (71.1 to 80.0) |
-| both on every layer, all patches | **38.4** (37.7 to 39.1) | **82.0** (80.9 to 82.5) |
+| | Phi-4 14B | Dark Champion 8X3B | Groot 19B-A3B |
+| --- | ---: | ---: | ---: |
+| half the layers each, stock | 19.6 \* | 45.5 | 23.9 |
+| both on every layer, stock | 11.5 | 13.1 | 7.1 |
+| both on every layer, patches 1 to 5 | 36.1 (35.5 to 37.0) | 79.3 (71.1 to 80.0) | 58.2 (51 to 64) |
+| both on every layer, all patches | **38.4** (37.7 to 39.1) | **82.0** (80.9 to 82.5) | **57.3** (51 to 64) |
 
 \* with the same workaround as in the other tables.
 
+- **Groot is the most uneven one.** Under WSL2 it jumps between 51 and 64 with and without patch 6. On native Linux llama.cpp by itself is faster with half the layers each, and the patches turn that around.
 - **An earlier pair of runs is left out:** 72.2 for Dark Champion with all patches under WSL2. Something slowed both cards down for about 20 seconds in it, neither heat nor clocks, so we measured again in turns.
-- **The patches change nothing in the answers:** patch 6 off and on, 1,024 tokens, one at a time, on native Linux: mean KLD 0.000000, maximum 0.000061, the same top token in 100 %, for both.
+- **The patches change nothing in the answers:** patch 6 off and on, 1,024 tokens, one at a time, on native Linux: mean KLD 0.000000, maximum 0.000061, the same top token in 100 %, for all three.
 
 ## What patch 6 brings
 
@@ -411,6 +416,7 @@ Patch 3 knows only Q4_K and Q6_K. Patch 6 does the same for Q4_0, MXFP4 and Q8_0
 | GPT-OSS 20B MXFP4 | 134.6 (134.3 to 134.8) | **143.6** (143.1 to 143.7) | + 6.7 % |
 | Phi-4 14B Q8_0 | 36.4 (36.4 to 36.4) | **38.7** (38.6 to 38.7) | + 6.3 % |
 | Dark Champion 8X3B Q8_0 | 81.8 (81.7 to 81.8) | **84.3** (84.2 to 84.3) | + 3.1 % |
+| Groot 19B-A3B Q8_0 | 87.9 (87.5 to 88.0) | 88.0 (87.6 to 88.2) | none |
 | Nemotron 3 Nano 30B Q4_0 † | 139.5 (138.8 to 139.6) | **142.6** (141.9 to 142.7) | + 2.2 % |
 
 † with the pull request [#32220](https://github.com/ggml-org/llama.cpp/pull/32220).
@@ -811,7 +817,7 @@ Two more models with `tests/compare.sh`, one run of 3 repetitions each:
 
 ### Third round: what was left
 
-On 22 December 2026, with all six patches, the pull request #32220 and the clocks of the second round. 512 tokens read and 256 written, nine measurements in three rounds, in changing order. At most 60 C on both cards. The [two 8-bit models](#two-8-bit-models) and [patch 6](#what-patch-6-brings) have their own sections. These three were still missing on native Linux:
+On 22 December 2026, with all six patches, the pull request #32220 and the clocks of the second round. 512 tokens read and 256 written, nine measurements in three rounds, in changing order. At most 60 C on both cards. The [three 8-bit models](#three-8-bit-models) and [patch 6](#what-patch-6-brings) have their own sections. These three were still missing on native Linux:
 
 | | Qwen 3.6 35B-A3B Q4_K_S | Qwen 4 35B-A3B Q4_K_S | Gemma 4 12B Q4_K_M |
 | --- | ---: | ---: | ---: |
