@@ -19,7 +19,7 @@
 
 ---
 
-[llama.cpp](https://github.com/ggml-org/llama.cpp) can already split a model over two GTX 1080 Ti. Under Windows with WSL2, a single chat just doesn't get any faster from it. These patches change that, and the answers stay [as right as before](#are-the-answers-still-right). On native Linux llama.cpp already gets part of the way by itself, and the patches [add another 13 to 48 %](#on-native-linux) for most models. On the system where each model ran fastest, Second.Wind writes 1.1 to 2.2 times as fast as llama.cpp in its fastest mode. In the same mode it is up to 7 times as fast, under WSL2.
+[llama.cpp](https://github.com/ggml-org/llama.cpp) can already split a model over two GTX 1080 Ti's. Under Windows with WSL2, a single chat just doesn't get any faster from it. These patches change that, and the answers stay [as right as before](#are-the-answers-still-right). On native Linux llama.cpp already gets part of the way by itself, and the patches [add another 13 to 48 %](#on-native-linux) for most models. On the system where each model ran fastest, Second.Wind writes 1.1 to 2.2 times as fast as llama.cpp in its fastest mode. In the same mode it is up to 7 times as fast, under WSL2.
 
 **Each model on the system where it ran fastest, Windows with WSL2 or native Linux.** Writing is how fast the answer appears. Reading, further down, is how fast the model takes in what you give it.
 
