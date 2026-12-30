@@ -230,8 +230,6 @@ About the nine pairs in the first chart:
 
 † With the pull request [#32220](https://github.com/ggml-org/llama.cpp/pull/32220), in both numbers.
 
-It is now also the live setup behind [jtablerd](https://github.com/jtablerd)'s voice assistant for Home Assistant, with Gemma 4 26B. Long answers with its real instructions went from 57 tokens per second to 77, and to 91 with an MTP helper file. [All the details](docs/results.md#somebody-elses-cards).
-
 ### 55 minutes without a pause
 
 Three pairs ran for 55 minutes each, one consumer card, one prosumer card and one server card: Gemma 4 12B Q6_K, four chats at once, patches 1 to 6 on. On 24 December a fourth pair did the same with all twelve. Every chat got its own code word and had to give it back, so mixed-up chats would show. Writing in tokens per second, the four chats together:
