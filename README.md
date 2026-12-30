@@ -491,9 +491,7 @@ Corrections are welcome, above all from somebody who can read CUDA.
 <p align="center">
   <img src="images/our-cards.jpg" alt="Two EVGA GTX 1080 Ti in one PC, joined by an EVGA SLI bridge" width="100%">
   <br>
-  <sub>Our workhorses.</sub>
 </p>
-
 <p align="center">
   <img src="images/sealed-away.jpg" alt="Anime scene: a shocked man in a leather jacket points to the side. Subtitle: Impossible. Those GPUs were sealed away nine years ago." width="100%">
 </p>
