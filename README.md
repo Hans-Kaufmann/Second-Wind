@@ -496,4 +496,4 @@ Corrections are welcome, above all from somebody who can read CUDA.
   <img src="images/sealed-away.jpg" alt="Anime scene: a shocked man in a leather jacket points to the side. Subtitle: Impossible. Those GPUs were sealed away nine years ago." width="100%">
 </p>
 
-<sub>Charts by ChatGPT, anime picture by Muse Wonder. MIT, like llama.cpp. See [LICENSE](LICENSE).</sub>
+<sub>Charts by GPT Astra, anime picture by Muse Wonder. MIT, like llama.cpp. See [LICENSE](LICENSE).</sub>
