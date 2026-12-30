@@ -111,4 +111,4 @@ This has [its own page](sli-bridge.md). In short: the wires are there on both ca
 
 ## Who did what
 
-The owner of this repo ran all the experiments of 2025 and noticed that every card was working, and switched SLI on and off for the tests of December 2026. Claude (Anthropic) ran those tests, read the source code, looked inside NVIDIA's file and wrote this page. ChatGPT (OpenAI) suggested looking inside that file, after doubting Claude's first idea that the model ran on a GTX 1080 Ti. It also found the old GPUPI results and reviewed this page.
+Experiments and direction: Hans-Kaufmann. Findings and text: Claude Opus. Review: GPT Astra.
