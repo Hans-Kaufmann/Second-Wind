@@ -212,6 +212,26 @@ About the nine pairs in the first chart:
 - **The answers stayed the same** on all nine with patches 1 to 6, measured with Qwen 3.5 4B: mean KLD 0.000001 at most and the same most likely token in 100 %. On the P100 it was 99.8 %, one token of 510, and [that comes from the test, not from the patches](docs/results.md#rented-cards).
 - One run of three repetitions per number, on PCs we could not look into. [All modes, and the setup of each PC](docs/results.md#rented-cards).
 
+### The first results from somebody else
+
+[jtablerd](https://github.com/jtablerd) tested nine models on two GTX 1080 Ti under native Linux and [sent us the numbers](https://github.com/Hans-Kaufmann/Second-Wind/issues/1) on 30 December. Both cards were limited to 180 of 250 W. One run per model, llama.cpp in its fastest way:
+
+| Writing, tokens per second | GiB | llama.cpp | Second.Wind | gain |
+| --- | ---: | ---: | ---: | ---: |
+| Qwen 3 VL 8B, Q4_K_M | 4.8 | 63.8 | **83.7** | + 31 % |
+| Qwen 3 8B, Q4_K_M | 4.9 | 64.3 | **85.6** | + 33 % |
+| Qwen 3.5 9B, Q4_K_M | 5.5 | 60.7 | **76.2** | + 26 % |
+| Gemma 4 12B, Q4_K_M | 6.8 | 38.6 | **52.9** | + 37 % |
+| Groot 19B-A3B, Q4_K_M | 10.8 | 79.9 | **88.4** | + 11 % |
+| GPT-OSS 20B, MXFP4 | 11.3 | 97.4 | **137.6** | + 41 % |
+| Muse Glimmer 30B, Q4_K_S | 14.6 | 24.8 | **32.0** | + 29 % |
+| Gemma 4 26B-A4B, Q4_K_M | 15.8 | 65.4 | **85.3** | + 30 % |
+| Nemotron 3 Nano 30B, Q4_0 † | 17.0 | 101.4 | **135.3** | + 33 % |
+
+† With the pull request [#32220](https://github.com/ggml-org/llama.cpp/pull/32220), in both numbers.
+
+It is now also the live setup behind [jtablerd](https://github.com/jtablerd)'s voice assistant for Home Assistant, with Gemma 4 26B. Long answers with its real instructions went from 57 tokens per second to 77, and to 91 with an MTP helper file. [All the details](docs/results.md#somebody-elses-cards).
+
 ### 55 minutes without a pause
 
 Three pairs ran for 55 minutes each, one consumer card, one prosumer card and one server card: Gemma 4 12B Q6_K, four chats at once, patches 1 to 6 on. On 24 December a fourth pair did the same with all twelve. Every chat got its own code word and had to give it back, so mixed-up chats would show. Writing in tokens per second, the four chats together:
@@ -366,7 +386,7 @@ One command tests a model before and after the patches and prints a block that y
 LLAMA_BIN=build/bin bash ../Second-Wind/tests/share.sh model.gguf
 ```
 
-We own two 1080 Ti, and [the other cards](#on-other-gtx-10-cards) were rented. What we would love to see most: two cards that do not match, and Windows without WSL2. "It did nothing" is a result too.
+We own two 1080 Ti, and [the other cards](#on-other-gtx-10-cards) were rented. [jtablerd](https://github.com/jtablerd) was the first to [send us results](#the-first-results-from-somebody-else). What we would love to see most: two cards that do not match, and Windows without WSL2. "It did nothing" is a result too.
 
 ## Are the answers still right?
 

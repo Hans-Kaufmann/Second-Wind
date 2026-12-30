@@ -983,6 +983,43 @@ On the eighth, with the Tesla P100, it did not start: `CUDA driver version is in
 
 Two other ideas are ruled out: keeping NCCL from going straight from card to card (`NCCL_P2P_DISABLE=1`) gave the same error, and one of the containers had 94 GB of shared memory. All numbers above were made with `GGML_CUDA_ALLREDUCE=internal`, which picks patch 1.
 
+## Somebody else's cards
+
+[jtablerd](https://github.com/jtablerd) ran `tests/share.sh` once per model and sent the results on 30 December 2026 ([#1](https://github.com/Hans-Kaufmann/Second-Wind/issues/1)). We did not measure any of this ourselves.
+
+Two GTX 1080 Ti, an EVGA SC2 and a Founders Edition, both limited to 180 W and not overclocked, each on PCIe 3.0 x8. Intel Core i7-8700K, native Linux (Ubuntu 24.04 in a container), driver 580.196.11, llama.cpp b13448 with the patches. At most 71 C and 60 C.
+
+Writing speed in tokens per second, reading speed in brackets. "Gain" is Second.Wind against the fastest stock way. A dash means that the model does not fit on one card.
+
+| | one card, stock | one card, all patches | half the layers each, stock | both on every layer, stock | both on every layer, all patches | gain |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Qwen 3 VL 8B, Q4_K_M | 45.3 (852) | 52.2 (847) | 48.0 (881) | 63.8 (940) | **83.7** (1199) | + 31 % |
+| Qwen 3 8B, Q4_K_M | 46.9 (864) | 54.4 (863) | 48.0 (888) | 64.3 (1018) | **85.6** (1317) | + 33 % |
+| Qwen 3.5 9B, Q4_K_M | 43.8 (857) | 47.4 (855) | 44.6 (884) | 60.7 (1084) | **76.2** (1377) | + 26 % |
+| Gemma 4 12B, Q4_K_M | 28.0 (549) | 33.4 (548) | 30.0 (564) | 38.6 (672) | **52.9** (867) | + 37 % |
+| Groot 19B-A3B, Q4_K_M | - | - | 79.9 (1363) | 60.9 (1529) | **88.4** (1965) | + 11 % |
+| GPT-OSS 20B, MXFP4 | - | - | 89.4 (1441) | 97.4 (1759) | **137.6** (2162) | + 41 % |
+| Muse Glimmer 30B, Q4_K_S | - | - | stops | 24.8 (362) | **32.0** (434) | + 29 % |
+| Gemma 4 26B-A4B, Q4_K_M | - | - | 65.4 (1262) | 62.0 (1152) | **85.3** (1541) | + 30 % |
+| Nemotron 3 Nano 30B, Q4_0 † | - | - | 97.6 (1339) | 101.4 (1618) | **135.3** (2013) | + 33 % |
+
+† with the pull request [#32220](https://github.com/ggml-org/llama.cpp/pull/32220), in every column.
+
+- **From one card to two:** the four models that fit on one card write 1.7 to 1.9 times as fast with both cards and the patches as with one card and stock llama.cpp. Against one card with the patches it is about 1.6 times.
+- **Muse Glimmer stops with half the layers on each card,** with `too many resources requested for launch`. That is [the known bug in b13448](#every-mode-before-patch-5). It does the same on our cards, with and without our patches.
+
+**Everyday use.** The same two cards run a voice assistant for Home Assistant, with Gemma 4 26B as UD-Q4_K_XL. Long answers with its real instructions, temperature 0.4:
+
+| | writing |
+| --- | ---: |
+| stock b13448, half the layers each | 57 |
+| stock with an MTP helper file, half the layers each | 36 |
+| stock with an MTP helper file, both on every layer | stopped on the second chat |
+| Second.Wind | 77 |
+| Second.Wind with an MTP helper file | **91** |
+
+The setup before that, an older llama.cpp (b13000) with both cards on every layer, wrote 66. [jtablerd](https://github.com/jtablerd) reports about the same score as before in their own tests with voice commands, and half an hour of long answers without an error.
+
 ## Four cards
 
 On the same two evenings we also rented four PCs with four cards each. Patch 1 only knows two cards. With four, llama.cpp goes back to its own way of adding up by itself, so only the other patches are at work. The GTX 1080 Ti ran with patches 1 to 5, the others with 1 to 6. Native Linux in a container, driver 580, without NCCL. Writing in tokens per second, reading speed in brackets, one run of three repetitions each:

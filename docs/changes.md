@@ -6,7 +6,9 @@
 
 [Open questions](open-questions.md) is a new page: how NVIDIA's ChatRTX ran with two GTX 1080 Ti in the PC, what a small third card added, and why chats get faster with SLI switched on. It comes with a small script that lists which cards the CUDA code in a file was built for. No patch has changed.
 
-`compare.sh` and `share.sh` no longer leave an empty field when llama.cpp b13448 stops with `too many resources requested for launch`. They try again with `GGML_CUDA_DISABLE_FUSION=1` and put a star on that number. If a test gives no result for another reason, they now say why. jtablerd ran into it with the first results from someone else ([#1](https://github.com/Hans-Kaufmann/Second-Wind/issues/1)), thank you!
+`compare.sh` and `share.sh` no longer leave an empty field when llama.cpp b13448 stops with `too many resources requested for launch`. They try again with `GGML_CUDA_DISABLE_FUSION=1` and put a star on that number. If a test gives no result for another reason, they now say why. [jtablerd](https://github.com/jtablerd) ran into it with the first results from somebody else ([#1](https://github.com/Hans-Kaufmann/Second-Wind/issues/1)), thank you!
+
+Those results are [on the front page](../README.md#the-first-results-from-somebody-else) now, with [the details here](results.md#somebody-elses-cards): nine models on two GTX 1080 Ti under native Linux, 11 to 41 % faster than llama.cpp in its fastest way.
 
 ## 28 December 2026
 
