@@ -214,7 +214,7 @@ About the nine pairs in the first chart:
 
 ### The first results from somebody else
 
-[jtablerd](https://github.com/jtablerd) tested nine models on two GTX 1080 Ti under native Linux and [sent us the numbers](https://github.com/Hans-Kaufmann/Second-Wind/issues/1) on 30 December. They had set both cards to 180 of 250 W. One run per model, llama.cpp in its fastest way:
+[jtablerd](https://github.com/jtablerd) tested nine models on two GTX 1080 Ti under native Linux and [sent us the numbers](https://github.com/Hans-Kaufmann/Second-Wind/issues/1) on 30 December. One run per model, llama.cpp in its fastest way:
 
 | Writing, tokens per second | GiB | llama.cpp | Second.Wind | gain |
 | --- | ---: | ---: | ---: | ---: |
