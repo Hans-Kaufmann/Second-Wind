@@ -987,7 +987,7 @@ Two other ideas are ruled out: keeping NCCL from going straight from card to car
 
 [jtablerd](https://github.com/jtablerd) ran `tests/share.sh` once per model and sent the results on 30 December 2026 ([#1](https://github.com/Hans-Kaufmann/Second-Wind/issues/1)). We did not measure any of this ourselves.
 
-Two GTX 1080 Ti, an EVGA SC2 and a Founders Edition, both limited to 180 W and not overclocked, each on PCIe 3.0 x8. Intel Core i7-8700K, native Linux (Ubuntu 24.04 in a container), driver 580.196.11, llama.cpp b13448 with the patches. At most 71 C and 60 C.
+Two GTX 1080 Ti, an EVGA SC2 and a Founders Edition, each on PCIe 3.0 x8. Both set to 180 W and not overclocked. The highest single readings were 259 and 208 W, which they describe as short spikes. The script doesn't record the average, so we can't say how well the limit held. Intel Core i7-8700K, native Linux (Ubuntu 24.04 in a container), driver 580.196.11, llama.cpp b13448 with the patches. At most 71 C and 60 C.
 
 Writing speed in tokens per second, reading speed in brackets. "Gain" is Second.Wind against the fastest stock way. A dash means that the model does not fit on one card.
 
@@ -1008,7 +1008,7 @@ Writing speed in tokens per second, reading speed in brackets. "Gain" is Second.
 - **From one card to two:** the four models that fit on one card write 1.7 to 1.9 times as fast with both cards and the patches as with one card and stock llama.cpp. Against one card with the patches it is about 1.6 times.
 - **Muse Glimmer stops with half the layers on each card,** with `too many resources requested for launch`. That is [the known bug in b13448](#every-mode-before-patch-5). It does the same on our cards, with and without our patches.
 
-**Everyday use.** The same two cards run a voice assistant for Home Assistant, with Gemma 4 26B as UD-Q4_K_XL. Long answers with its real instructions, temperature 0.4:
+**Long answers, with and without a helper file.** The same two cards with Gemma 4 26B, UD-Q4_K_XL, temperature 0.4, in tokens per second:
 
 | | writing |
 | --- | ---: |
@@ -1017,8 +1017,6 @@ Writing speed in tokens per second, reading speed in brackets. "Gain" is Second.
 | stock with an MTP helper file, both on every layer | stopped on the second chat |
 | Second.Wind | 77 |
 | Second.Wind with an MTP helper file | **91** |
-
-The setup before that, an older llama.cpp (b13000) with both cards on every layer, wrote 66. [jtablerd](https://github.com/jtablerd) reports about the same score as before in their own tests with voice commands, and half an hour of long answers without an error.
 
 ## Four cards
 

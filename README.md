@@ -214,7 +214,7 @@ About the nine pairs in the first chart:
 
 ### The first results from somebody else
 
-[jtablerd](https://github.com/jtablerd) tested nine models on two GTX 1080 Ti under native Linux and [sent us the numbers](https://github.com/Hans-Kaufmann/Second-Wind/issues/1) on 30 December. Both cards were limited to 180 of 250 W. One run per model, llama.cpp in its fastest way:
+[jtablerd](https://github.com/jtablerd) tested nine models on two GTX 1080 Ti under native Linux and [sent us the numbers](https://github.com/Hans-Kaufmann/Second-Wind/issues/1) on 30 December. They had set both cards to 180 of 250 W. One run per model, llama.cpp in its fastest way:
 
 | Writing, tokens per second | GiB | llama.cpp | Second.Wind | gain |
 | --- | ---: | ---: | ---: | ---: |
@@ -229,6 +229,8 @@ About the nine pairs in the first chart:
 | Nemotron 3 Nano 30B, Q4_0 † | 17.0 | 101.4 | **135.3** | + 33 % |
 
 † With the pull request [#32220](https://github.com/ggml-org/llama.cpp/pull/32220), in both numbers.
+
+[The full table is here](docs/results.md#somebody-elses-cards).
 
 ### 55 minutes without a pause
 
