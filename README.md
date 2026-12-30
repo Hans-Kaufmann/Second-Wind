@@ -214,7 +214,7 @@ About the nine pairs in the first chart:
 
 ### The first results from somebody else
 
-[jtablerd](https://github.com/jtablerd) tested nine models on two 1080 Ti's under native Linux and [sent us the numbers](https://github.com/Hans-Kaufmann/Second-Wind/issues/1) on 30 December. One run per model, in its fastest way:
+[jtablerd](https://github.com/jtablerd) tested nine models on two 1080 Ti's under native Linux and [sent us the numbers](https://github.com/Hans-Kaufmann/Second-Wind/issues/1) on 30 December. One run per model, its fastest way:
 
 | Writing, tokens per second | GiB | llama.cpp | Second.Wind | gain |
 | --- | ---: | ---: | ---: | ---: |
