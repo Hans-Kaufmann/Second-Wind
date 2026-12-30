@@ -212,7 +212,7 @@ About the nine pairs in the first chart:
 - **The answers stayed the same** on all nine with patches 1 to 6, measured with Qwen 3.5 4B: mean KLD 0.000001 at most and the same most likely token in 100 %. On the P100 it was 99.8 %, one token of 510, and [that comes from the test, not from the patches](docs/results.md#rented-cards).
 - One run of three repetitions per number, on PCs we could not look into. [All modes, and the setup of each PC](docs/results.md#rented-cards).
 
-### The first results from somebody else
+### The first independent results
 
 [jtablerd](https://github.com/jtablerd) tested nine models on two 1080 Ti's under native Linux and [sent us the numbers](https://github.com/Hans-Kaufmann/Second-Wind/issues/1) on 30 December. One run per model, its fastest way:
 
