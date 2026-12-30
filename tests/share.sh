@@ -70,4 +70,4 @@ echo "**Writing speed in tokens per second, reading speed in brackets**"
 echo
 cat "$TMP/table"
 echo "----------------------------------------------------------------"
-echo "A dash in the table means that the model did not fit, or that llama.cpp stopped." >&2
+echo "A dash in the table means that the model did not fit, or that llama.cpp stopped. The reason is further up, above the block." >&2

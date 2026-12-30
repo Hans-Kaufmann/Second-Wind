@@ -6,6 +6,8 @@
 
 [Open questions](open-questions.md) is a new page: how NVIDIA's ChatRTX ran with two GTX 1080 Ti in the PC, what a small third card added, and why chats get faster with SLI switched on. It comes with a small script that lists which cards the CUDA code in a file was built for. No patch has changed.
 
+`compare.sh` and `share.sh` no longer leave an empty field when llama.cpp b13448 stops with `too many resources requested for launch`. They try again with `GGML_CUDA_DISABLE_FUSION=1` and put a star on that number. If a test gives no result for another reason, they now say why. jtablerd ran into it with the first results from someone else ([#1](https://github.com/Hans-Kaufmann/Second-Wind/issues/1)), thank you!
+
 ## 28 December 2026
 
 **Patch 10 is new, please use this one.** The first one could pick a word that was forbidden, if the same word had two biases. One way to get there is `ignore_eos` together with a small bias of your own on the word that ends an answer. llama.cpp gets this right without the patch, and now with it too. If you use no word biases, or only one for each word, nothing was wrong and nothing changes.
