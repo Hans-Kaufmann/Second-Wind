@@ -8,7 +8,7 @@
 
 `compare.sh` and `share.sh` no longer leave an empty field when llama.cpp b13448 stops with `too many resources requested for launch`. They try again with `GGML_CUDA_DISABLE_FUSION=1` and put a star on that number. If a test gives no result for another reason, they now say why. [jtablerd](https://github.com/jtablerd) ran into it with the first results from somebody else ([#1](https://github.com/Hans-Kaufmann/Second-Wind/issues/1)), thank you!
 
-Those results are [on the front page](../README.md#the-first-results-from-somebody-else) now, with [the details here](results.md#somebody-elses-cards): nine models on two GTX 1080 Ti under native Linux, 11 to 41 % faster than llama.cpp in its fastest way.
+Those results are [on the front page](../README.md#the-first-independent-results) now, with [the details here](results.md#somebody-elses-cards): nine models on two GTX 1080 Ti under native Linux, 11 to 41 % faster than llama.cpp in its fastest way.
 
 ## 28 December 2026
 

@@ -386,7 +386,7 @@ One command tests a model before and after the patches and prints a block that y
 LLAMA_BIN=build/bin bash ../Second-Wind/tests/share.sh model.gguf
 ```
 
-We own two 1080 Ti, and [the other cards](#on-other-gtx-10-cards) were rented. [jtablerd](https://github.com/jtablerd) was the first to [send us results](#the-first-results-from-somebody-else). What we would love to see most: two cards that do not match, and Windows without WSL2. "It did nothing" is a result too.
+We own two 1080 Ti, and [the other cards](#on-other-gtx-10-cards) were rented. [jtablerd](https://github.com/jtablerd) was the first to [send us results](#the-first-independent-results). What we would love to see most: two cards that do not match, and Windows without WSL2. "It did nothing" is a result too.
 
 ## Are the answers still right?
 
