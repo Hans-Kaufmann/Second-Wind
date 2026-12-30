@@ -14,7 +14,8 @@
   <a href="#on-native-linux">Native Linux</a> &nbsp;&bull;&nbsp;
   <a href="docs/results.md">All results</a> &nbsp;&bull;&nbsp;
   <a href="docs/what-we-learned.md">What went wrong</a> &nbsp;&bull;&nbsp;
-  <a href="docs/sli-bridge.md">The SLI bridge</a>
+  <a href="docs/sli-bridge.md">The SLI bridge</a> &nbsp;&bull;&nbsp;
+  <a href="docs/open-questions.md">Open questions</a>
 </p>
 
 ---
@@ -462,6 +463,7 @@ The patches change llama.cpp, which is made by Georgi Gerganov and the ggml auth
 | [What changed, and when](docs/changes.md) | Newest first |
 | [What we learned](docs/what-we-learned.md) | What didn't work, and two crashes in stock llama.cpp |
 | [The SLI bridge](docs/sli-bridge.md) | [Can it carry data?](docs/sli-bridge.md) Probably, the wires and connectors are there on both cards, but further testing is required. |
+| [Open questions](docs/open-questions.md) | What we can't explain yet: ChatRTX with two GTX 1080 Ti in the PC, and why SLI makes chats faster |
 | [Tests](tests) | The scripts behind the numbers here |
 
 Corrections are welcome, above all from somebody who can read CUDA.
