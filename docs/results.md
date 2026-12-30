@@ -989,7 +989,7 @@ Two other ideas are ruled out: keeping NCCL from going straight from card to car
 
 Two GTX 1080 Ti, an EVGA SC2 and a Founders Edition, each on PCIe 3.0 x8. Both set to 180 W and not overclocked. The highest single readings were 259 and 208 W, which they describe as short spikes. The script doesn't record the average, so we can't say how well the limit held. Intel Core i7-8700K, native Linux (Ubuntu 24.04 in a container), driver 580.196.11, llama.cpp b13448 with the patches. At most 71 C and 60 C.
 
-Writing speed in tokens per second, reading speed in brackets. "Gain" is Second.Wind against the fastest stock way. A dash means that the model does not fit on one card.
+Writing speed in tokens per second, reading speed in brackets. "Gain" is Second.Wind against the fastest stock way. A dash means that the model does not fit on one card. "Stock" in this table is the patched build with all switchable patches off. Patches 4 and 8 have no switch.
 
 | | one card, stock | one card, all patches | half the layers each, stock | both on every layer, stock | both on every layer, all patches | gain |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
