@@ -232,22 +232,13 @@ About the nine pairs in the first chart:
 
 [The full table is here](docs/results.md#somebody-elses-cards).
 
-### 55 minutes without a pause
+### Long runs
 
-Three pairs ran for 55 minutes each, one consumer card, one prosumer card and one server card: Gemma 4 12B Q6_K, four chats at once, patches 1 to 6 on. On 24 December a fourth pair did the same with all twelve. Every chat got its own code word and had to give it back, so mixed-up chats would show. Writing in tokens per second, the four chats together:
+**Three hours at full power** on our own cards, four chats at once, all thirteen patches: 8,388 chats, no errors, as fast in the third hour as in the first, 68.5 C at the hottest.
 
-| two of these | chats | errors | hottest, minute 10 / 55 | writing, minute 10 / 55 | llama.cpp / Second.Wind, warm |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| GTX 1080 Ti, limited to 180 of 250 W | 2,074 | 0 | 61 / 61 C | 58.2 / 58.7 | 48.9 / **58.4** (+ 19 %) |
-| GTX 1080 Ti, limited to 150 of 250 W, all twelve patches | 2,511 | 0 | 61 / 61 C | 73.3 / 70.2 | 50.7 / **70.8** (+ 40 %) |
-| Titan Xp, limited to 150 of 250 W | 1,964 | 0 | 74 / 75 C | 55.6 / 54.5 | 51.2 / **55.1** (+ 8 %) |
-| Tesla P100, limited to 175 of 250 W | 1,765 | 0 | 69 / 69 C | 50.0 / 49.6 | 44.1 / **49.5** (+ 12 %) |
+**55 minutes each on four rented pairs** (two pairs of GTX 1080 Ti, Titan Xp, Tesla P100, with lowered power limits): 8,314 chats, no errors, nothing drifted.
 
-- **Nothing drifted.** Speed, temperature and memory were about the same at the end as after ten minutes.
-- **One code word came back wrong, and that is Gemma's own mistake.** It happened once on the GTX 1080 Ti and once on the Titan Xp, in the same five minutes. We asked again on the Titan Xp: Gemma writes SODA-25559 instead of SODA-2559, with and without the patches. The pair with all twelve patches got every code word right.
-- **With a low power limit, expect less.** The Titan Xp gained the least, and one chat alone fell from 42.9 with cold cards to 36.0 with warm ones.
-- None of the rented cards ran at full power, so these four say little about heat. llama.cpp without the patches ran for three minutes only, right after the long run. [More rows](docs/results.md#the-longest-run).
-- **Three hours on our own cards, at full power.** On 26 December the same test ran for three hours with all thirteen patches: 8,388 chats, no errors, as fast in the third hour as in the first, 68.5 C at the hottest. Two code words came back wrong, SODA-2559 again and a new one. llama.cpp without our patches makes both slips too. [The numbers](docs/results.md#three-hours-on-our-own-cards).
+The few wrong code words also come up without our patches. [All the numbers](docs/results.md#the-longest-run).
 
 ### Four cards in one PC
 
@@ -425,7 +416,7 @@ No clear difference in these 464 questions: plain llama.cpp does not score the s
 - **AREX-2:** 0.000000 to 0.000001 on two cards, and the same most likely token in 100 %.
 - **On native Linux too:** Gemma 4 12B on one and two cards, and Nemotron, GPT-OSS and AREX-2 on two: 0.000000 to 0.000001 either way, and the same most likely token in 100 %. The crash with the helper file shows up there in plain llama.cpp as well, and patch 4 fixes it.
 - **Three hours of four chats at once** on our own cards with all thirteen patches: 8,388 chats, no errors, and [two questions that llama.cpp gets wrong without the patches too](docs/results.md#three-hours-on-our-own-cards).
-- **55 minutes of four chats at once** on a rented pair with all twelve patches: 2,511 chats, no errors, no wrong code word. On three more pairs with patches 1 to 6: 5,803 chats, no errors, and [one question that Gemma gets wrong without the patches too](#55-minutes-without-a-pause).
+- **55 minutes of four chats at once** on a rented pair with all twelve patches: 2,511 chats, no errors, no wrong code word. On three more pairs with patches 1 to 6: 5,803 chats, no errors, and [one question that Gemma gets wrong without the patches too](docs/results.md#the-longest-run).
 - **Thirteen minutes of four chats at once** on our own cards, with patches 1 to 5: 492 chats, no errors, no broken answers. Before that, nine minutes with patches 1 and 2: 348 chats, no errors.
 
 Splitting a model over two cards adds up numbers in a different order than one card does. So one card and two cards can word an answer differently, and so can guessing ahead, with a helper file or from the chat. With several chats at once, the same question can also come back worded differently from one time to the next. All of this happens without the patches too, and the last one even on one card. By default llama.cpp also shortens big sums to 16 bits when it sends them between the cards. `GGML_CUDA_AR_BF16_THRESHOLD=0` turns that off, and the comparisons above were made that way, except for Muse Glimmer and Qwen 3.6, which ran with the default on both sides. The speeds are measured with the default.
@@ -442,7 +433,7 @@ Splitting a model over two cards adds up numbers in a different order than one c
 - **Patches 7 to 13 are the newest** and have only run on two equal cards. Patch 13 has only run under WSL2, with up to four chats at once.
 - **LoRA files don't work with both cards on every layer.** llama.cpp b13448 stops when it starts, with and without our patches. With half the layers on each card (`-sm layer`) or on one card they work, [also with the patches](docs/results.md#lora-files-and-very-long-chats).
 - **Patch 2 with a part of the model on the processor is not tested here.** On one GTX 1070, with the experts on the processor and a helper model, kaswani29 [measured the same idea](https://github.com/ggml-org/llama.cpp/pull/27721#issuecomment-7979378141) 10 to 50 % slower for Qwen 4, and about level or a little faster for two other models. If you run it that way, compare with and without `GGML_CUDA_GRAPHS_PASCAL=1`.
-- **Three hours is the longest run,** once, with one model, on our own cards. On [four rented pairs](#55-minutes-without-a-pause) with lowered power limits it is 55 minutes. The cards' memory stayed flat, within about 10 MB. Whole days are not tested yet.
+- **Three hours is the longest run,** once, with one model, on our own cards. On [four rented pairs](docs/results.md#the-longest-run) with lowered power limits it is 55 minutes. The cards' memory stayed flat, within about 10 MB. Whole days are not tested yet.
 
 ## Standing on other people's shoulders
 

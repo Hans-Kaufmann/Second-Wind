@@ -608,6 +608,17 @@ Two of the three jobs came out right every time. The one with the comments left 
 
 On 23 December 2026 three rented pairs ran for 55 minutes each, with patches 1 to 6. A fourth one with all twelve [is below](#the-same-with-all-twelve-patches). The three were a consumer card, a prosumer card and a server card. Gemma 4 12B Q6_K on both cards, four chats at once without a pause, native Linux in a container. The questions had random topics, lengths and up to 1,500 characters of background text, the same ones in the same order on all three. Every chat got a code word like SODA-2559 and had to give it back. The numbers of a row are for the five minutes before it: the average speed, power and clock, and the highest temperature.
 
+All four pairs in short. Writing in tokens per second, the four chats together:
+
+| two of these | chats | errors | hottest, minute 10 / 55 | writing, minute 10 / 55 | llama.cpp / Second.Wind, warm |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| GTX 1080 Ti, limited to 180 of 250 W | 2,074 | 0 | 61 / 61 C | 58.2 / 58.7 | 48.9 / **58.4** (+ 19 %) |
+| GTX 1080 Ti, limited to 150 of 250 W, all twelve patches | 2,511 | 0 | 61 / 61 C | 73.3 / 70.2 | 50.7 / **70.8** (+ 40 %) |
+| Titan Xp, limited to 150 of 250 W | 1,964 | 0 | 74 / 75 C | 55.6 / 54.5 | 51.2 / **55.1** (+ 8 %) |
+| Tesla P100, limited to 175 of 250 W | 1,765 | 0 | 69 / 69 C | 50.0 / 49.6 | 44.1 / **49.5** (+ 12 %) |
+
+The three pairs of 23 December, row by row:
+
 | two of these | minutes | chats | errors | wrong code words | writing, four chats together | hottest | power | clock | memory of the program |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | GTX 1080 Ti | 5 | 181 | 0 | 0 | 55.8 | 62 / 62 C | 147 / 144 W | 1,684 / 1,626 MHz | 1.88 GiB |

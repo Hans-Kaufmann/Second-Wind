@@ -48,7 +48,7 @@ Patches 7 to 12 are new. 7, 9 and 11 each need their own switch, the others work
 
 ## 23 December 2026
 
-Six more kinds of rented cards, [GTX 1080, GTX 1070 Ti, GTX 1060 with 6 and with 3 GB, Quadro P4000 and Tesla P100](../README.md#on-other-gtx-10-cards), [55 minutes without a pause](../README.md#55-minutes-without-a-pause) on three pairs, and [four cards in one PC](../README.md#four-cards-in-one-pc).
+Six more kinds of rented cards, [GTX 1080, GTX 1070 Ti, GTX 1060 with 6 and with 3 GB, Quadro P4000 and Tesla P100](../README.md#on-other-gtx-10-cards), [55 minutes without a pause](results.md#the-longest-run) on three pairs, and [four cards in one PC](../README.md#four-cards-in-one-pc).
 
 ## 22 December 2026
 
