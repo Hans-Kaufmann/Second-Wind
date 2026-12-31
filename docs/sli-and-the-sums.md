@@ -13,7 +13,7 @@ When both cards work on every layer, they have to add up their halves 48 times p
 - **The sum rides along.** Until now every sum was started as a job of its own. In the prototype it is the last job of the recorded graph before it. For GPT-OSS that halves what the PC has to start, from 194 to 98 per word.
 - **More room and fewer marks.** The program sets a mark after a sum, so that it knows when a place in memory is free again. llama.cpp has two places and marks every sum. We use sixteen and mark every eighth.
 
-Tokens per second while writing, the middle of 12 rounds in random order:
+Tokens per second while writing, the middle of 12 rounds in random order. The gain is worked out round by round first, and then we take the middle one, so it can differ a little from what the two speeds in the table give:
 
 | | SLI | before | both changes | gain |
 | --- | --- | ---: | ---: | ---: |
@@ -32,7 +32,7 @@ Tokens per second while writing, the middle of 12 rounds in random order:
 - **Starting many small jobs makes it worse.** Extra empty jobs bring the same trouble on. The same jobs in one recorded graph don't.
 - **Setting a mark costs more with SLI off,** about 6 millionths of a second instead of 0.7. That is a real difference between SLI on and off, but not the whole reason.
 - **A mark costs more than its time.** With SLI off we left marks out and let the PC wait just as long instead. With Qwen, the lost time made new trouble start more often. Only the real marks made it last. With GPT-OSS the waiting alone did little harm.
-- **The clock of the Linux kernel gets in the way.** WSL2 interrupts each processor core 250 times a second. If that happens while the PC is handing out work, the cards get stuck in 34 to 40 % of the cases instead of 5 to 9 %. It explains only a small part, 6 to 8 % of the times it starts.
+- **The clock of the Linux kernel seems to get in the way.** The WSL2 kernel interrupts a busy processor core 250 times a second. We recorded these interruptions together with the work. When one fell into the moment the PC was handing out work, that took about 88 millionths of a second instead of 40, and the cards got stuck in 34 to 40 % of the cases. For the same interruptions moved to a wrong moment it was 5 to 9 %. That is strong evidence, but not proof: we have not tried a kernel with another clock. It would explain only a small part, 6 to 8 % of the times the trouble starts.
 
 ## What we don't know
 
