@@ -2,6 +2,10 @@
 
 [Back to the front page](../README.md)
 
+## 31 December 2026
+
+[SLI and the sums](sli-and-the-sums.md) is a new page. We looked for the reason why SLI makes chats faster, and found a change that helps with SLI on and off: 21 to 22 % faster with it off, in a prototype. It is not in the patches yet, and no patch has changed.
+
 ## 30 December 2026
 
 [Open questions](open-questions.md) is a new page: how NVIDIA's ChatRTX ran with two GTX 1080 Ti in the PC, what a small third card added, and why chats get faster with SLI switched on. It comes with a small script that lists which cards the CUDA code in a file was built for. No patch has changed.

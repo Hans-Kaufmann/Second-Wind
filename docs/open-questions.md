@@ -8,7 +8,7 @@ Things we ran into that we can't fully explain yet. For each one: what we saw, w
 | --- | --- |
 | [How did ChatRTX run with two GTX 1080 Ti in the PC?](#1-nvidias-chatrtx-with-two-gtx-1080-ti-in-the-pc) | partly explained |
 | [What does a small third card add?](#what-a-small-third-card-adds) | measured, for one simple job |
-| [Why do chats get faster with SLI switched on?](#2-why-do-chats-get-faster-with-sli-switched-on) | measured several times, cause unknown |
+| [Why do chats get faster with SLI switched on?](#2-why-do-chats-get-faster-with-sli-switched-on) | partly explained, what SLI does is still open |
 | [Can the SLI bridge carry data?](#3-can-the-sli-bridge-carry-data) | wires found on both cards, sending only simulated |
 
 ## "Not supported" can mean three things
@@ -95,13 +95,13 @@ Tokens per second while writing. [All the numbers](results.md#sli-on-or-off), al
 
 Half the layers on each card hardly changes. So it seems to have to do with the two cards working closely together.
 
-**Our guess, not tested:** SLI may change how the Windows driver groups the two cards, or how it queues and times the work for them. Nothing we measured says that the bridge itself carries any of our data.
+**What we know since 31 December 2026:** setting a mark after a sum costs the PC about 6 millionths of a second with SLI off and 0.7 with it on, and the cards get stuck more often with it off. That is not the whole reason. With fewer marks, and with the sums inside the recorded graphs, most of the difference is gone for GPT-OSS, and part of it for Qwen 3.6. [The whole story](sli-and-the-sums.md).
 
-**The tests:**
+**Still open:** what SLI changes in the driver to cause this. Nothing we measured says that the bridge itself carries any of our data.
+
+**The tests that are left:**
 
 - **The same runs on native Linux, SLI on and off.** If the difference is gone there, it has to do with Windows, WSL2 or their drivers.
-- **A timeline of both cards,** with SLI on and off. Do the calculations themselves get shorter, or only the waiting between them?
-- **The cost of starting a job on both cards at once,** with SLI on and off (`tests/launch_cost.cu`).
 - **The same runs with and without patch 2,** which starts the jobs in piles. If the difference is much bigger without it, the starting of jobs is the place to look.
 - **SLI switched on with the bridge taken off,** if the driver allows it.
 

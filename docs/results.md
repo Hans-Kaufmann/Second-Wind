@@ -1100,7 +1100,7 @@ And in turns with the simpler way, the middle one of 6 to 8 runs:
 
 - **It matters when both cards work on every layer.** They wrote 12 to 18 % slower with SLI off, both times. Phi-4, added later, lost 6 %: 40.3 with SLI on, 38.0 with it off. Half the layers on each card hardly changes.
 - **The first card alone is slower too,** by 4 %: Qwen 3.5 4B wrote 78.0 with SLI on and 75.0 with it off, the middle of four and five runs. This page used to say that one card alone does not change. We had only measured the second one, and Gemini, an AI by Google, noticed that.
-- **We don't know why.** The patches don't use the direct way between the cards, and a small program that only plays through the adding up shows almost no difference.
+- **We know only part of the reason.** The patches don't use the direct way between the cards, and a small program that only plays through the adding up shows almost no difference. [What we found on 31 December](sli-and-the-sums.md).
 - **Reading is not faster with SLI on.** With the patches it is about the same. Stock llama.cpp with both cards on every layer even read the 4B model faster with SLI off, 2,178 against 1,717 tokens per second.
 - **Two other things changed with SLI off:** the first card read its own memory at about 380 GB/s instead of 405, which fits the 4 % above, and the driver did not let the cards read each other's memory.
 - **An earlier, smaller test** on 21 December pointed the same way, but less: 7 % for the 4B model, 2 % for Gemma 4 12B Q6_K.

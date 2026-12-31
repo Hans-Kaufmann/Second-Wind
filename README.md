@@ -60,7 +60,7 @@ Both programs run in their fastest mode for that model: on one card, with half t
 
 **Speeds vary from run to run.** The Linux numbers are the middle of six measurements for both Qwen 3.5, both Gemma 4, Hermes, Devstral, GPT-OSS and Nemotron, the middle of nine for Phi-4, Dark Champion, Groot, Qwen 3.6 and Qwen 4, and one run for Relic. The two from WSL2 are the middle of six runs for AREX-2, and one clean run for Muse Glimmer. [All models under WSL2](docs/results.md#three-programs-sixteen-models).
 
-**SLI was switched on in the Windows driver for all the WSL2 numbers, and that matters when both cards work on every layer.** With it off, three models wrote 12 to 18 % slower, and a fourth one 6 %. We don't know why yet. [On and off, side by side](docs/results.md#sli-on-or-off).
+**SLI was switched on in the Windows driver for all the WSL2 numbers, and that matters when both cards work on every layer.** With it off, three models wrote 12 to 18 % slower, and a fourth one 6 %. [On and off, side by side](docs/results.md#sli-on-or-off). We have [a prototype](#next-a-faster-sum) that wins most of that back.
 
 <details>
 <summary><b>What exactly was compared</b></summary>
@@ -239,6 +239,10 @@ About the nine pairs in the first chart:
 **55 minutes each on four rented pairs** (two pairs of GTX 1080 Ti, Titan Xp, Tesla P100, with lowered power limits): 8,314 chats, no errors, nothing drifted.
 
 The few wrong code words also come up without our patches. [All the numbers](docs/results.md#the-longest-run).
+
+### Next: a faster sum
+
+We have a prototype that writes **21 to 22 % faster with SLI off** and 10 to 18 % faster with SLI on, on top of the other patches, with GPT-OSS 20B and Qwen 3.6 35B. The words stay the same. It is not in the patches yet, and so far it has only run on our two cards under WSL2. [How it works, and what we still don't know](docs/sli-and-the-sums.md).
 
 ### Four cards in one PC
 
@@ -474,7 +478,8 @@ The patches change llama.cpp, which is made by Georgi Gerganov and the ggml auth
 | [What changed, and when](docs/changes.md) | Newest first |
 | [What we learned](docs/what-we-learned.md) | What didn't work, and two crashes in stock llama.cpp |
 | [The SLI bridge](docs/sli-bridge.md) | [Can it carry data?](docs/sli-bridge.md) Probably, the wires and connectors are there on both cards, but further testing is required. |
-| [Open questions](docs/open-questions.md) | What we can't explain yet: ChatRTX with two GTX 1080 Ti in the PC, and why SLI makes chats faster |
+| [SLI and the sums](docs/sli-and-the-sums.md) | Why we looked into SLI, a faster prototype, and what is still unclear |
+| [Open questions](docs/open-questions.md) | What we can't explain yet: ChatRTX with two GTX 1080 Ti in the PC, and what SLI does |
 | [Tests](tests) | The scripts behind the numbers here |
 
 Corrections are welcome, above all from somebody who can read CUDA.
