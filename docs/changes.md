@@ -2,6 +2,16 @@
 
 [Back to the front page](../README.md)
 
+## 1 January 2027
+
+**[Patch 14](../patches/14-keep-the-plan.patch) is new.** llama.cpp made a new plan for the cards before every single word of Devstral, where most models keep theirs. Now Devstral keeps it too, and writes [17 % faster](results.md#what-patch-14-brings) under WSL2, with exactly the same scores. That is with both cards on every layer and our other patches. In plain llama.cpp with half the layers on each card it was only about 2 %. Not run on native Linux yet.
+
+**The chart on the front page is new, and three gains in it are much smaller.** It showed each model on the system where it ran fastest. For Muse Glimmer, AREX-2 and Inkling that was WSL2, where plain llama.cpp is very slow with them. On native Linux they are as fast or faster now, so the gain is 27, 27 and 9 %, not 118, 113 and 78 %. Each system has its own chart now. [Fourteen models ran on native Linux again](results.md#fifth-round-fourteen-models-in-one-night), against a newer llama.cpp, and Inkling ran there for the first time.
+
+**The faster sum is only for WSL2.** On native Linux [it costs about 1 %](sli-and-the-sums.md#on-native-linux).
+
+`bench.sh`, `chat.sh` and `compare.sh` switch patch 14 off for everything that is called "stock".
+
 ## 31 December 2026
 
 [SLI and the sums](sli-and-the-sums.md) is a new page. We looked for the reason why SLI makes chats faster, and found a change that helps with SLI on and off: 21 to 22 % faster with it off, in a prototype. It is not in the patches yet, and no patch has changed.

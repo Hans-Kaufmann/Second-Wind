@@ -1,17 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="960" height="53" viewBox="0 796 960 53"><g font-family="system-ui, -apple-system, Segoe UI, Arial, sans-serif">
-<rect x="1" y="1" width="958" height="1027" rx="18" fill="#f7f8fa" stroke="#d2d8df" />
-<rect x="27" y="797" width="905" height="51" rx="5" fill="#ffffff" />
-<line x1="264.0" y1="798" x2="264.0" y2="847" stroke="#d2d8df" stroke-width="0.8"/>
-<line x1="371.5" y1="798" x2="371.5" y2="847" stroke="#d2d8df" stroke-width="0.8"/>
-<line x1="479.0" y1="798" x2="479.0" y2="847" stroke="#d2d8df" stroke-width="0.8"/>
-<line x1="586.5" y1="798" x2="586.5" y2="847" stroke="#d2d8df" stroke-width="0.8"/>
-<line x1="694.0" y1="798" x2="694.0" y2="847" stroke="#d2d8df" stroke-width="0.8"/>
-<text x="38" y="817" font-size="17" fill="#0969da" font-weight="650" text-anchor="start" >Groot 19B-A3B</text>
-<text x="38" y="837" font-size="14" fill="#4e5965" font-weight="500" text-anchor="start" >Q8_0  ·  18.8 GiB</text>
-<rect x="264" y="806" width="209.4714285714286" height="10" rx="3" fill="#ee6c1e" />
-<rect x="264" y="825" width="270.2857142857143" height="13" rx="3" fill="#76b900" />
-<text x="773" y="816" font-size="15" fill="#4e5965" font-weight="550" text-anchor="end" >68.2</text>
-<text x="773" y="837" font-size="17" fill="#20262d" font-weight="700" text-anchor="end" >88.0</text>
-<rect x="802" y="808" width="113" height="30" rx="5" fill="#e6f0d5" />
-<text x="858.5" y="828" font-size="17" fill="#3a6300" font-weight="700" text-anchor="middle" >+29%</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="53" viewBox="0 902 960 53"><g font-family="system-ui, -apple-system, Segoe UI, Arial, sans-serif">
+<rect x="1" y="1" width="958" height="1155" rx="18" fill="#f7f8fa" stroke="#d2d8df" />
+<rect x="27" y="903" width="905" height="51" rx="5" fill="#ffffff" />
+<line x1="264.0" y1="904" x2="264.0" y2="953" stroke="#d2d8df" stroke-width="0.8"/>
+<line x1="371.5" y1="904" x2="371.5" y2="953" stroke="#d2d8df" stroke-width="0.8"/>
+<line x1="479.0" y1="904" x2="479.0" y2="953" stroke="#d2d8df" stroke-width="0.8"/>
+<line x1="586.5" y1="904" x2="586.5" y2="953" stroke="#d2d8df" stroke-width="0.8"/>
+<line x1="694.0" y1="904" x2="694.0" y2="953" stroke="#d2d8df" stroke-width="0.8"/>
+<text x="38" y="923" font-size="17" fill="#0969da" font-weight="650" text-anchor="start" >Groot 19B-A3B*</text>
+<text x="38" y="943" font-size="14" fill="#4e5965" font-weight="500" text-anchor="start" >Q8_0  ·  18.8 GiB</text>
+<rect x="264" y="912" width="209.47" height="10" rx="3" fill="#ee6c1e" />
+<rect x="264" y="931" width="270.29" height="13" rx="3" fill="#76b900" />
+<text x="773" y="922" font-size="15" fill="#4e5965" font-weight="550" text-anchor="end" >68.2</text>
+<text x="773" y="943" font-size="17" fill="#20262d" font-weight="700" text-anchor="end" >88.0</text>
+<rect x="802" y="914" width="113" height="30" rx="5" fill="#e6f0d5" />
+<text x="858.5" y="934" font-size="17" fill="#3a6300" font-weight="700" text-anchor="middle" >+29%</text>
 </g></svg>

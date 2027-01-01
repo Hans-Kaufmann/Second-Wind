@@ -7,7 +7,7 @@
 #   LLAMA_BIN=/path/to/build/bin MODEL=/path/to/model.gguf TEXT=some_text.txt ./answers.sh
 # TEXT needs at least 1024 tokens, for example: find llama.cpp/docs -name '*.md' | sort | xargs cat > text.txt
 set -u
-unset "${!GGML_CUDA_@}" "${!GGML_META_@}" LLAMA_TIED_SPLIT LLAMA_SHARE_KV LLAMA_QUICK_PICK LLAMA_GRAPH_REUSE_DISABLE # switches that are still set in your terminal
+unset "${!GGML_CUDA_@}" "${!GGML_META_@}" LLAMA_TIED_SPLIT LLAMA_SHARE_KV LLAMA_QUICK_PICK LLAMA_KEEP_PLAN LLAMA_GRAPH_REUSE_DISABLE # switches that are still set in your terminal
 : "${LLAMA_BIN:?set LLAMA_BIN to the folder with llama-perplexity}" "${MODEL:?set MODEL to a .gguf file}" "${TEXT:?set TEXT to a text file}"
 export LD_LIBRARY_PATH="$LLAMA_BIN:${LD_LIBRARY_PATH:-}"
 export GGML_CUDA_ALLREDUCE=internal # patch 1. Without this, llama.cpp uses NVIDIA's NCCL by itself if it was built with it

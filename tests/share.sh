@@ -64,6 +64,7 @@ echo "| Patch 9 in this build | $(has LLAMA_SHARE_KV) |"
 echo "| Patch 11 in this build | $(has GGML_CUDA_Q6K_PLANES) |"
 echo "| Patch 12 in this build | $(has GGML_CUDA_Q6K_MERGE) |"
 echo "| Patch 13 in this build | $(has GGML_META_BUNDLE) |"
+echo "| Patch 14 in this build | $(has LLAMA_KEEP_PLAN) |"
 echo "| Split | ${TS:-1/1} |"
 echo
 echo "**Writing speed in tokens per second, reading speed in brackets**"

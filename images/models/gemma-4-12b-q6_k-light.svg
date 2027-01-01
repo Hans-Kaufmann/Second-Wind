@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="960" height="53" viewBox="0 266 960 53"><g font-family="system-ui, -apple-system, Segoe UI, Arial, sans-serif">
-<rect x="1" y="1" width="958" height="1027" rx="18" fill="#f7f8fa" stroke="#d2d8df" />
+<rect x="1" y="1" width="958" height="1155" rx="18" fill="#f7f8fa" stroke="#d2d8df" />
 <rect x="27" y="267" width="905" height="51" rx="5" fill="#ffffff" />
 <line x1="264.0" y1="268" x2="264.0" y2="317" stroke="#d2d8df" stroke-width="0.8"/>
 <line x1="371.5" y1="268" x2="371.5" y2="317" stroke="#d2d8df" stroke-width="0.8"/>
@@ -8,10 +8,10 @@
 <line x1="694.0" y1="268" x2="694.0" y2="317" stroke="#d2d8df" stroke-width="0.8"/>
 <text x="38" y="287" font-size="17" fill="#0969da" font-weight="650" text-anchor="start" >Gemma 4 12B</text>
 <text x="38" y="307" font-size="14" fill="#4e5965" font-weight="500" text-anchor="start" >Q6_K  ·  9.1 GiB</text>
-<rect x="264" y="276" width="109.65000000000002" height="10" rx="3" fill="#ee6c1e" />
-<rect x="264" y="295" width="161.86428571428573" height="13" rx="3" fill="#76b900" />
-<text x="773" y="286" font-size="15" fill="#4e5965" font-weight="550" text-anchor="end" >35.7</text>
-<text x="773" y="307" font-size="17" fill="#20262d" font-weight="700" text-anchor="end" >52.7</text>
+<rect x="264" y="276" width="109.96" height="10" rx="3" fill="#ee6c1e" />
+<rect x="264" y="295" width="160.94" height="13" rx="3" fill="#76b900" />
+<text x="773" y="286" font-size="15" fill="#4e5965" font-weight="550" text-anchor="end" >35.8</text>
+<text x="773" y="307" font-size="17" fill="#20262d" font-weight="700" text-anchor="end" >52.4</text>
 <rect x="802" y="278" width="113" height="30" rx="5" fill="#e6f0d5" />
-<text x="858.5" y="298" font-size="17" fill="#3a6300" font-weight="700" text-anchor="middle" >+48%</text>
+<text x="858.5" y="298" font-size="17" fill="#3a6300" font-weight="700" text-anchor="middle" >+46%</text>
 </g></svg>

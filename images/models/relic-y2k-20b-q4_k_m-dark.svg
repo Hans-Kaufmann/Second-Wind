@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="960" height="53" viewBox="0 425 960 53"><g font-family="system-ui, -apple-system, Segoe UI, Arial, sans-serif">
-<rect x="1" y="1" width="958" height="1027" rx="18" fill="#161b22" stroke="#353e47" />
+<rect x="1" y="1" width="958" height="1155" rx="18" fill="#161b22" stroke="#353e47" />
 <rect x="27" y="426" width="905" height="51" rx="5" fill="#191f26" />
 <line x1="264.0" y1="427" x2="264.0" y2="476" stroke="#353e47" stroke-width="0.8"/>
 <line x1="371.5" y1="427" x2="371.5" y2="476" stroke="#353e47" stroke-width="0.8"/>
@@ -8,10 +8,10 @@
 <line x1="694.0" y1="427" x2="694.0" y2="476" stroke="#353e47" stroke-width="0.8"/>
 <text x="38" y="446" font-size="17" fill="#4493f8" font-weight="650" text-anchor="start" >Relic-Y2K 20B</text>
 <text x="38" y="466" font-size="14" fill="#b0bac4" font-weight="500" text-anchor="start" >Q4_K_M  ·  13.9 GiB</text>
-<rect x="264" y="435" width="89.07142857142858" height="10" rx="3" fill="#ee6c1e" />
-<rect x="264" y="454" width="100.4357142857143" height="13" rx="3" fill="#76b900" />
-<text x="773" y="445" font-size="15" fill="#b0bac4" font-weight="550" text-anchor="end" >29.0</text>
-<text x="773" y="466" font-size="17" fill="#f0f4f8" font-weight="700" text-anchor="end" >32.7</text>
+<rect x="264" y="435" width="92.76" height="10" rx="3" fill="#ee6c1e" />
+<rect x="264" y="454" width="105.35" height="13" rx="3" fill="#76b900" />
+<text x="773" y="445" font-size="15" fill="#b0bac4" font-weight="550" text-anchor="end" >30.2</text>
+<text x="773" y="466" font-size="17" fill="#f0f4f8" font-weight="700" text-anchor="end" >34.3</text>
 <rect x="802" y="437" width="113" height="30" rx="5" fill="#26351d" />
-<text x="858.5" y="457" font-size="17" fill="#a8d859" font-weight="700" text-anchor="middle" >+13%</text>
+<text x="858.5" y="457" font-size="17" fill="#a8d859" font-weight="700" text-anchor="middle" >+14%</text>
 </g></svg>

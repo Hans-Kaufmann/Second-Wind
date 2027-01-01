@@ -51,28 +51,33 @@ All of this is under WSL2. [Native Linux](#native-linux) is further down. Six of
 
 ### Both systems side by side
 
-Writing, in tokens per second, with Second.Wind against llama.cpp in brackets. The front page shows, for each model, the pair from the system where it wrote fastest.
+Writing, in tokens per second, with Second.Wind against llama.cpp in brackets. The front page has a chart for each system.
 
 | model | GiB | WSL2, llama.cpp | WSL2, Second.Wind | Linux, llama.cpp | Linux, Second.Wind |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Qwen 3.5 4B, Q6_K | 3.2 | 62.2 | **93.0** (x 1.5) | 81.0 | **118.5** (x 1.5) |
-| Gemma 4 12B, Q4_K_M | 6.9 | 29.9 | **54.3** (x 1.8) | 40.5 | **58.3** (x 1.4) |
-| Gemma 4 12B, Q6_K | 9.1 | 25.4 | **48.9** (x 1.9) | 35.7 | **52.7** (x 1.5) |
-| Hermes 4 14B, Q6_K | 11.3 | 21.0 \* | **48.9** (x 2.3) | 37.2 | **50.2** (x 1.3) |
-| GPT-OSS 20B, MXFP4 | 11.3 | 67.9 | **107.2** (x 1.6) | 103.9 | **129.6** (x 1.2) |
-| Relic-Y2K 20B, Q4_K_M | 13.9 | 17.4 \* | **32.2** (x 1.9) | 29.0 | **32.7** (x 1.1) |
-| Phi-4 14B, Q8_0 | 14.5 | 19.6 \* | **38.4** (x 2.0) | 33.2 | **38.7** (x 1.2) |
-| Muse Glimmer 1.5 30B, Q4_K_M | 15.8 | 14.6 \* | **31.8** (x 2.2) | 25.3 | **30.5** (x 1.2) |
-| AREX-2 27B, Q4_K_M | 16.0 | 14.1 \* | **30.0** (x 2.1) | 22.9 | **28.8** (x 1.3) |
-| Nemotron 3 Nano 30B, Q4_0 † | 17.0 | 67.3 | **99.3** (x 1.5) | 100.7 | **131.1** (x 1.3) |
-| Qwen 3.5 9B, BF16 | 17.1 | 21.8 | **38.5** (x 1.8) | 37.1 | **40.2** (x 1.1) |
-| Devstral Small 2 24B, Q6_K | 18.0 | 13.7 \* | **28.7** (x 2.1) | 23.1 | **29.6** (x 1.3) |
-| Dark Champion 8X3B, Q8_0 | 18.6 | 45.5 | **82.0** (x 1.8) | 71.9 | **84.3** (x 1.2) |
+| Qwen 3.5 4B, Q6_K | 3.2 | 62.2 | **93.0** (x 1.5) | 83.9 | **117.4** (x 1.4) |
+| Gemma 4 12B, Q4_K_M | 6.9 | 29.9 | **54.3** (x 1.8) | 40.3 | **57.5** (x 1.4) |
+| Gemma 4 12B, Q6_K | 9.1 | 25.4 | **48.9** (x 1.9) | 35.8 | **52.4** (x 1.5) |
+| Hermes 4 14B, Q6_K | 11.3 | 21.0 \* | **48.9** (x 2.3) | 36.9 | **50.0** (x 1.4) |
+| GPT-OSS 20B, MXFP4 | 11.3 | 67.9 | **107.2** (x 1.6) | 113.2 | **141.3** (x 1.2) |
+| Relic-Y2K 20B, Q4_K_M | 13.9 | 17.4 \* | **32.2** (x 1.9) | 30.2 | **34.3** (x 1.1) |
+| Phi-4 14B, Q8_0 | 14.5 | 19.6 \* | **38.4** (x 2.0) | 33.1 | **38.4** (x 1.2) |
+| Muse Glimmer 1.5 30B, Q4_K_M | 15.8 | 14.6 \* | **31.8** (x 2.2) | 25.0 | **31.8** (x 1.3) |
+| AREX-2 27B, Q4_K_M | 16.0 | 14.1 \* | **30.0** (x 2.1) | 24.1 | **30.6** (x 1.3) |
+| Inkling 2 Mini 26B, Q4_K_M ¶ | 16.3 | 20.6 | **36.7** (x 1.8) | 43.4 | **47.4** (x 1.1) |
+| Nemotron 3 Nano 30B, Q4_0 † | 17.0 | 67.3 | **99.3** (x 1.5) | 104.6 | **140.7** (x 1.3) |
+| Qwen 3.5 9B, BF16 | 17.1 | 21.8 | **38.5** (x 1.8) | 37.2 | **40.0** (x 1.1) |
+| Devstral Small 2 24B, Q6_K | 18.0 | 13.7 \* | **33.5** (x 2.4) | 22.6 | **29.4** (x 1.3) |
+| Dark Champion 8X3B, Q8_0 | 18.6 | 45.5 | **82.0** (x 1.8) | 71.9 | **83.3** (x 1.2) |
 | Groot 19B-A3B, Q8_0 | 18.8 | 23.9 | **57.3** (x 2.4) | 68.2 | **88.0** (x 1.3) |
-| Qwen 3.6 35B-A3B, Q4_K_S | 19.0 | 38.7 | **54.7** (x 1.4) | 81.4 | **92.0** (x 1.1) |
+| Qwen 3.6 35B-A3B, Q4_K_S | 19.0 | 38.7 | **54.7** (x 1.4) | 80.8 | **91.5** (x 1.1) |
 | Qwen 4 35B-A3B, Q4_K_S | 39.5 | 16.5 | **36.3** (x 2.2) | 63.6 | **67.5** (x 1.1) |
 
-\* and † as above. On native Linux llama.cpp shares every layer, except for Groot, Qwen 3.6 and Qwen 4 (half the layers each). The two Linux numbers of Qwen 4 are within the spread of the runs. Both Qwen 3.5, both Gemma 4, Hermes and Devstral have all twelve patches here, except Qwen 3.5 9B under WSL2, which has six and [gains nothing from the others](#a-9b-model-at-full-size). The others gain 1 % or nothing from patches 7 to 12, and Groot was not tested with them. Where the numbers there come from is in [its own section](#native-linux).
+\* and † as above. ¶ Inkling has the pull request [#33058](https://github.com/ggml-org/llama.cpp/pull/33058) in both numbers, and llama.cpp b13735.
+
+**Native Linux:** the [fifth round](#fifth-round-fourteen-models-in-one-night), with llama.cpp b13735 and our first thirteen patches on b13448. Groot and Qwen 4 are from the third round, both on b13448. llama.cpp shares every layer, except for Groot, Inkling, Qwen 3.6 and Qwen 4 (half the layers each). The two numbers of Qwen 4 are within the spread of the runs.
+
+**WSL2:** llama.cpp b13448. Devstral has all fourteen patches. Qwen 3.5 4B, both Gemma 4 and Hermes have twelve, Qwen 3.5 9B has six and [gains nothing from the others](#a-9b-model-at-full-size). The others gain 1 % or nothing from patches 7 to 12, and Groot was not tested with them.
 
 ### The files
 
@@ -237,7 +242,18 @@ This is llama.cpp b13735, a newer version than everywhere else on this page, wit
 - **Leave patch 11 off** (no `GGML_CUDA_Q6K_PLANES`). It makes this model no faster, and without it the answers stay closer to plain llama.cpp: KLD 0.000000 and the same most likely token in 100 % of 511. With it, 0.0043 and 97.2 %. Plain llama.cpp with its joining of small steps switched off gives 0.0029 and 98.2 %.
 - **Longer texts now get the same scores too.** With the patch 8 of 28 December, ours and plain llama.cpp matched in every digit at all six lengths we tried, from 193 to 8,289 tokens, reading in portions of 128 and of 512. With the first patch 8 they differed from 193 on.
 - **llama.cpp's own split did not start,** one card ran out of memory. So we set it by hand.
-- **Not tested:** native Linux and other cards. The gain there is probably smaller, because starting a job costs far less.
+- **Not tested:** other cards.
+
+**On native Linux** (1 January 2027, two runs each) the gain is much smaller, because starting a job costs far less there:
+
+| | writing | reading |
+| --- | ---: | ---: |
+| llama.cpp, split over both cards by hand (`-ts 12/36`) | 31.0 | 512 |
+| with #33058, half the layers each | 43.4 | 845 |
+| with #33058 and Second Wind, half the layers each | 43.4 | 845 |
+| with both pull requests and Second Wind, both cards on every layer | **47.4** | **887** |
+
+With half the layers each, our patches add nothing there. With both cards on every layer it is 9 % more. Answers: 0.000000 and the same most likely token in 100 % with half the layers each, 0.0030 and 97.5 % on every layer, where plain llama.cpp against itself gives 0.0029 and 98.2 %.
 
 ## GPT-OSS 20B
 
@@ -534,6 +550,37 @@ WSL2, 25 December, with all the other patches on. Twelve questions from those te
 - **The missing one is a refusal.** GPT-OSS would not repeat what it had just been told. It did that more often when the question called it a code, with patch 13 on and off. No chat got another chat's code word.
 - **Nemotron, one chat after the other and then back to the old ones:** the same words in 12 of 12 answers with patch 13 on and off.
 
+## What patch 14 brings
+
+Measured on 1 January 2027 under WSL2, SLI on, Devstral Small 2 24B Q6_K, b13448 with all the other patches. Before every word, llama.cpp makes a plan of the jobs for the cards, and normally keeps it for the next word. In Mistral 3 models the attention is scaled by a value that depends on the position in the chat. llama.cpp does not let these models keep their plan. But it works the value out again before every word anyway, whether the plan is new or not. That is why danielhanchen let another model with such a value, Beam, keep its plan ([#30670](https://github.com/ggml-org/llama.cpp/pull/30670)), and left the older models as they were. Patch 14 does the same for the older ones.
+
+| writing, tokens per second | without patch 14 | with patch 14 | gain |
+| --- | ---: | ---: | ---: |
+| all other patches, both cards on every layer | 28.7 | **33.5** | + 17 % |
+| all switches off, half the layers each | 13.7 | **13.8** | + 1 % |
+| real chats, both cards on every layer | 28.4 | **33.4** | + 17 % |
+
+The first two rows are `llama-bench`, 512 tokens read and 128 written, four repetitions. The chats are two questions with two seeds, 200 tokens each, four rounds in turns. The words were the same in all 16.
+
+**Are the answers still right?** The value only changes when a chat passes a multiple of 8,192 tokens. So we compared all scores of every word, bit by bit, with and without the patch. For nine of the ten cases we told the model that its border is 64, so that short chats cross it often:
+
+| | words | different |
+| --- | ---: | ---: |
+| pieces of 17 tokens across the border | 340 | 0 |
+| one chat above and one below the border, in turns | 120 | 0 |
+| two chats at once, three variants | 680 | 0 |
+| a chat cut off, restored, or shifted | 420 | 0 |
+| pieces of 1, 7 and 16 tokens in turns | 364 | 0 |
+| two chats at 8,190 and 8,194, and pieces across the real border | 348 | 0 |
+
+To see that this test notices a mistake, we planted two: a kept plan that also keeps the old values, and one value for a whole piece. Both were caught in every case.
+
+**In plain llama.cpp the gain is small.** We also put only this line into an unchanged b13735 and asked its `llama-server`, with half the layers on each card. Twelve chats, four at a time, one of them crossing 8,192 tokens: 26.3 instead of 25.9 tokens per second together, and 12.7 instead of 12.4 for one chat alone, about 2 %. The text was the same in all twelve. Five of them one after the other also gave the same probabilities for the five best words. With both cards on every layer, `llama-bench` wrote 11.0 instead of 10.1, but those runs are shaky, from 9.1 to 10.6 without the line.
+
+**Why it helps us more:** a new plan costs about 5 milliseconds per word with both cards on every layer, and about 2 with half the layers each. That is a lot when a word takes 30 milliseconds, and little when it takes 80.
+
+**Not tested:** native Linux, and other models of this kind. By reading the code, Llama 4 and some DeepSeek models have the same line in their way.
+
 ## Guessing ahead
 
 llama.cpp can guess the next words from text that is already in the chat (`--spec-type ngram-simple`), and the model then checks many guesses at once. It needs no helper file and no extra card memory. **This is llama.cpp's own feature, we only measured it.** `tests/guess.sh` repeats it.
@@ -675,7 +722,7 @@ On 24 December 2026, two rented GTX 1080 Ti, limited to 150 of 250 W, 16 lanes e
 
 ### Three hours on our own cards
 
-On 26 December 2026, with all thirteen patches and no lowered power limit. The same kind of test: Gemma 4 12B Q6_K on both cards, four chats at once without a pause, every chat with its own code word. The run had low priority and four processor threads, next to an idle game server.
+On 26 December 2026, with patches 1 to 13 and no lowered power limit. The same kind of test: Gemma 4 12B Q6_K on both cards, four chats at once without a pause, every chat with its own code word. The run had low priority and four processor threads, next to an idle game server.
 
 | hour | chats | errors | wrong code words | writing, four chats together | average temperature | power | clock |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -879,6 +926,35 @@ The other nine, only patches 1 to 6 against all twelve:
 - **Muse Glimmer and AREX-2 are now level with WSL2 or a little faster,** 32.0 against 31.8 and 30.9 against 30.0. They wrote twice as many tokens per measurement here as in the second round, which is the likely reason. The front page keeps their WSL2 numbers, because stock llama.cpp did not run beside them this time.
 - **Reading got slower for three:** Qwen 3.5 4B by 2.5 %, Hermes by 3.5 % and Devstral by 5 %. That was the first version of patch 11.
 - **At most 68 C and 63 C,** and no card slowed itself down for heat.
+
+### Fifth round: fourteen models in one night
+
+In the night to 1 January 2027. 512 tokens read and 256 written, six measurements in two passes. This time llama.cpp is the newer b13735, which no longer stops with the wide models, and Second.Wind is b13448 with the first thirteen patches as they are here. The cards were hardly overclocked, up to 1,974 MHz instead of about 2,020 in the second to fourth round, with the memory at 1251 MHz. Kernel 6.8.0-163, driver 580.196.11. Writing in tokens per second, the middle one, with the lowest and highest in brackets, and reading speed at the end. llama.cpp in its fastest way, which is both cards on every layer, and half the layers each for Qwen 3.6:
+
+| | llama.cpp b13735 | Second.Wind | gain |
+| --- | ---: | ---: | ---: |
+| Qwen 3.5 4B Q6_K | 83.9 (83.6 to 84.2), 2,165 | **117.4** (117.2 to 117.5), 2,734 | + 40 % |
+| Gemma 4 12B Q4_K_M | 40.3 (40.3 to 40.3), 933 | **57.5** (57.5 to 57.5), 1,111 | + 43 % |
+| Gemma 4 12B Q6_K | 35.8 (35.7 to 35.8), 860 | **52.4** (52.4 to 52.4), 1,045 | + 46 % |
+| Hermes 4 14B Q6_K | 36.9 (36.9 to 36.9), 810 | **50.0** (49.9 to 50.0), 922 | + 36 % |
+| GPT-OSS 20B MXFP4 | 113.2 (110.6 to 115.3), 2,307 | **141.3** (141.0 to 141.5), 2,723 | + 25 % |
+| Relic-Y2K 20B Q4_K_M | 30.2 (30.2 to 30.3), 712 | **34.3** (34.3 to 34.4), 805 | + 14 % |
+| Phi-4 14B Q8_0 | 33.1 (33.0 to 33.1), 1,044 | **38.4** (38.2 to 38.4), 1,244 | + 16 % |
+| Muse Glimmer 1.5 30B Q4_K_M | 25.0 (25.0 to 25.0), 505 | **31.8** (31.8 to 31.8), 547 | + 27 % |
+| AREX-2 27B Q4_K_M | 24.1 (24.1 to 24.2), 494 | **30.6** (30.6 to 30.7), 539 | + 27 % |
+| Nemotron 3 Nano 30B Q4_0 † | 104.6 (102.5 to 105.8), 2,248 | **140.7** (140.0 to 140.7), 2,496 | + 35 % |
+| Qwen 3.5 9B BF16 | 37.2 (37.2 to 37.3), 874 | **40.0** (40.0 to 40.2), 990 | + 8 % |
+| Devstral Small 2 24B Q6_K | 22.6 (22.6 to 22.7), 557 | **29.4** (29.4 to 29.5), 612 | + 30 % |
+| Dark Champion 8X3B Q8_0 | 71.9 (71.8 to 72.1), 2,209 | **83.3** (83.3 to 83.3), 2,622 | + 16 % |
+| Qwen 3.6 35B-A3B Q4_K_S | 80.8 (80.7 to 80.8), 1,579 | **91.5** (91.0 to 91.5), 2,270 | + 13 % |
+
+† with the pull request [#32220](https://github.com/ggml-org/llama.cpp/pull/32220), in both.
+
+- **Five of our older numbers were too low:** GPT-OSS, Nemotron, Muse Glimmer, AREX-2 and Relic. They were from the first two rounds, with fewer patches and shorter measurements.
+- **The renewed patch 11:** Qwen 3.5 4B reads 2,734 tokens per second, Hermes 922 and Devstral 612. With the first one it was 2,707, 913 and 601, with faster clocks.
+- **The patch 8 of 28 December** gives the same answers as plain llama.cpp here too: 0.000000 and the same most likely token in 100 % of 1,024 for Phi-4 and Relic, which differed a little before. That was measured with our patches moved to b13735.
+- **Groot and Qwen 4** were not on the disk.
+- **At most 67 C and 65 C,** and no card slowed itself down.
 
 ## Rented cards
 

@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="960" height="53" viewBox="0 637 960 53"><g font-family="system-ui, -apple-system, Segoe UI, Arial, sans-serif">
-<rect x="1" y="1" width="958" height="1027" rx="18" fill="#f7f8fa" stroke="#d2d8df" />
+<rect x="1" y="1" width="958" height="1155" rx="18" fill="#f7f8fa" stroke="#d2d8df" />
 <rect x="27" y="638" width="905" height="51" rx="5" fill="#eef1f3" />
 <line x1="264.0" y1="639" x2="264.0" y2="688" stroke="#d2d8df" stroke-width="0.8"/>
 <line x1="371.5" y1="639" x2="371.5" y2="688" stroke="#d2d8df" stroke-width="0.8"/>
@@ -8,12 +8,10 @@
 <line x1="694.0" y1="639" x2="694.0" y2="688" stroke="#d2d8df" stroke-width="0.8"/>
 <text x="38" y="658" font-size="17" fill="#0969da" font-weight="650" text-anchor="start" >Inkling 2 Mini 26B¶</text>
 <text x="38" y="678" font-size="14" fill="#4e5965" font-weight="500" text-anchor="start" >Q4_K_M  ·  16.3 GiB</text>
-<rect x="264" y="647" width="63.27142857142858" height="10" rx="3" fill="#ee6c1e" />
-<rect x="264" y="666" width="112.72142857142859" height="13" rx="3" fill="#76b900" />
-<text x="773" y="657" font-size="15" fill="#4e5965" font-weight="550" text-anchor="end" >20.6</text>
-<text x="773" y="678" font-size="17" fill="#20262d" font-weight="700" text-anchor="end" >36.7</text>
+<rect x="264" y="647" width="133.30" height="10" rx="3" fill="#ee6c1e" />
+<rect x="264" y="666" width="145.59" height="13" rx="3" fill="#76b900" />
+<text x="773" y="657" font-size="15" fill="#4e5965" font-weight="550" text-anchor="end" >43.4</text>
+<text x="773" y="678" font-size="17" fill="#20262d" font-weight="700" text-anchor="end" >47.4</text>
 <rect x="802" y="649" width="113" height="30" rx="5" fill="#e6f0d5" />
-<text x="858.5" y="669" font-size="17" fill="#3a6300" font-weight="700" text-anchor="middle" >+78%</text>
-<rect x="190" y="664" width="57" height="18" rx="4" fill="#e6f0d5" />
-<text x="218.5" y="677" font-size="10" fill="#3a6300" font-weight="700" text-anchor="middle" >WSL2*</text>
+<text x="858.5" y="669" font-size="17" fill="#3a6300" font-weight="700" text-anchor="middle" >+9%</text>
 </g></svg>

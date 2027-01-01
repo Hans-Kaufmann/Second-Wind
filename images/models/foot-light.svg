@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="960" height="96" viewBox="0 955 960 96"><g font-family="system-ui, -apple-system, Segoe UI, Arial, sans-serif">
-<rect x="1" y="1" width="958" height="1049" rx="18" fill="#f7f8fa" stroke="#d2d8df" />
-<line x1="38" y1="962" x2="922" y2="962" stroke="#d2d8df" />
-<text x="38" y="983" font-size="14" fill="#4e5965" font-weight="400" text-anchor="start" >* WSL2 (‡ baseline workaround); otherwise native Linux. † Nemotron: PR #32220 in both runs.</text>
-<text x="38" y="1005" font-size="14" fill="#4e5965" font-weight="400" text-anchor="start" >◇ Qwen 4 gain within run-to-run spread; 20 GiB lookup table off GPUs.</text>
-<text x="38" y="1027" font-size="14" fill="#4e5965" font-weight="400" text-anchor="start" >¶ Inkling: WSL2 only, llama.cpp b13735, PR #33058 in both runs. Without the PR 12.6 at best.</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="96" viewBox="0 1061 960 96"><g font-family="system-ui, -apple-system, Segoe UI, Arial, sans-serif">
+<rect x="1" y="1" width="958" height="1155" rx="18" fill="#f7f8fa" stroke="#d2d8df" />
+<line x1="38" y1="1068" x2="922" y2="1068" stroke="#d2d8df" />
+<text x="38" y="1089" font-size="14" fill="#4e5965" font-weight="400" text-anchor="start" >* Groot and Qwen 4: 22 December 2026, llama.cpp b13448. Everything else: the night to 1 January 2027.</text>
+<text x="38" y="1111" font-size="14" fill="#4e5965" font-weight="400" text-anchor="start" >◇ Qwen 4 gain within run-to-run spread; 20 GiB lookup table off GPUs. † Nemotron: PR #32220 in both runs.</text>
+<text x="38" y="1133" font-size="14" fill="#4e5965" font-weight="400" text-anchor="start" >¶ Inkling: PR #33058 in both runs, patched on llama.cpp b13735. Without the PR 31.0.</text>
 </g></svg>

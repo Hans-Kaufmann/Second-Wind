@@ -1,0 +1,16 @@
+diff --git a/src/llama-graph.cpp b/src/llama-graph.cpp
+index 167a136..d61d290 100644
+--- a/src/llama-graph.cpp
++++ b/src/llama-graph.cpp
+@@ -338,8 +338,9 @@ void llm_graph_input_attn_temp::set_input(const llama_ubatch * ubatch) {
+ }
+ 
+ bool llm_graph_input_attn_temp::can_reuse(const llm_graph_params & params) {
+-    // only the power form opts in; the log form keeps no reuse
+-    return attn_temp_pow && attn_scale != nullptr && attn_scale->ne[2] == params.ubatch.n_tokens;
++    // set_input works the scale out from the positions of every batch, so only the size has to match
++    static const char * keep = getenv("LLAMA_KEEP_PLAN"); // 0 = make a new graph every time for the log form
++    return (attn_temp_pow || keep == nullptr || atoi(keep) != 0) && attn_scale != nullptr && attn_scale->ne[2] == params.ubatch.n_tokens;
+ }
+ 
+ void llm_graph_input_pos_bucket::set_input(const llama_ubatch * ubatch) {

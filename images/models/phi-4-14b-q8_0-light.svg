@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="960" height="53" viewBox="0 478 960 53"><g font-family="system-ui, -apple-system, Segoe UI, Arial, sans-serif">
-<rect x="1" y="1" width="958" height="1027" rx="18" fill="#f7f8fa" stroke="#d2d8df" />
+<rect x="1" y="1" width="958" height="1155" rx="18" fill="#f7f8fa" stroke="#d2d8df" />
 <rect x="27" y="479" width="905" height="51" rx="5" fill="#ffffff" />
 <line x1="264.0" y1="480" x2="264.0" y2="529" stroke="#d2d8df" stroke-width="0.8"/>
 <line x1="371.5" y1="480" x2="371.5" y2="529" stroke="#d2d8df" stroke-width="0.8"/>
@@ -8,10 +8,10 @@
 <line x1="694.0" y1="480" x2="694.0" y2="529" stroke="#d2d8df" stroke-width="0.8"/>
 <text x="38" y="499" font-size="17" fill="#0969da" font-weight="650" text-anchor="start" >Phi-4 14B</text>
 <text x="38" y="519" font-size="14" fill="#4e5965" font-weight="500" text-anchor="start" >Q8_0  ·  14.5 GiB</text>
-<rect x="264" y="488" width="101.97142857142859" height="10" rx="3" fill="#ee6c1e" />
-<rect x="264" y="507" width="118.86428571428573" height="13" rx="3" fill="#76b900" />
-<text x="773" y="498" font-size="15" fill="#4e5965" font-weight="550" text-anchor="end" >33.2</text>
-<text x="773" y="519" font-size="17" fill="#20262d" font-weight="700" text-anchor="end" >38.7</text>
+<rect x="264" y="488" width="101.66" height="10" rx="3" fill="#ee6c1e" />
+<rect x="264" y="507" width="117.94" height="13" rx="3" fill="#76b900" />
+<text x="773" y="498" font-size="15" fill="#4e5965" font-weight="550" text-anchor="end" >33.1</text>
+<text x="773" y="519" font-size="17" fill="#20262d" font-weight="700" text-anchor="end" >38.4</text>
 <rect x="802" y="490" width="113" height="30" rx="5" fill="#e6f0d5" />
-<text x="858.5" y="510" font-size="17" fill="#3a6300" font-weight="700" text-anchor="middle" >+17%</text>
+<text x="858.5" y="510" font-size="17" fill="#3a6300" font-weight="700" text-anchor="middle" >+16%</text>
 </g></svg>

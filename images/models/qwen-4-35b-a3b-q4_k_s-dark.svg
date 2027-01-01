@@ -1,17 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="960" height="53" viewBox="0 902 960 53"><g font-family="system-ui, -apple-system, Segoe UI, Arial, sans-serif">
-<rect x="1" y="1" width="958" height="1027" rx="18" fill="#161b22" stroke="#353e47" />
-<rect x="27" y="903" width="905" height="51" rx="5" fill="#1d242c" />
-<line x1="264.0" y1="904" x2="264.0" y2="953" stroke="#353e47" stroke-width="0.8"/>
-<line x1="371.5" y1="904" x2="371.5" y2="953" stroke="#353e47" stroke-width="0.8"/>
-<line x1="479.0" y1="904" x2="479.0" y2="953" stroke="#353e47" stroke-width="0.8"/>
-<line x1="586.5" y1="904" x2="586.5" y2="953" stroke="#353e47" stroke-width="0.8"/>
-<line x1="694.0" y1="904" x2="694.0" y2="953" stroke="#353e47" stroke-width="0.8"/>
-<text x="38" y="923" font-size="17" fill="#4493f8" font-weight="650" text-anchor="start" >Qwen 4 35B-A3B</text>
-<text x="38" y="943" font-size="14" fill="#b0bac4" font-weight="500" text-anchor="start" >Q4_K_S  ·  39.5 GiB</text>
-<rect x="264" y="912" width="195.34285714285716" height="10" rx="3" fill="#ee6c1e" />
-<rect x="264" y="931" width="207.32142857142858" height="13" rx="3" fill="#76b900" />
-<text x="773" y="922" font-size="15" fill="#b0bac4" font-weight="550" text-anchor="end" >63.6</text>
-<text x="773" y="943" font-size="17" fill="#f0f4f8" font-weight="700" text-anchor="end" >67.5</text>
-<rect x="802" y="914" width="113" height="30" rx="5" fill="#26351d" />
-<text x="858.5" y="934" font-size="17" fill="#a8d859" font-weight="700" text-anchor="middle" >+6% ◇</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="53" viewBox="0 1008 960 53"><g font-family="system-ui, -apple-system, Segoe UI, Arial, sans-serif">
+<rect x="1" y="1" width="958" height="1155" rx="18" fill="#161b22" stroke="#353e47" />
+<rect x="27" y="1009" width="905" height="51" rx="5" fill="#1d242c" />
+<line x1="264.0" y1="1010" x2="264.0" y2="1059" stroke="#353e47" stroke-width="0.8"/>
+<line x1="371.5" y1="1010" x2="371.5" y2="1059" stroke="#353e47" stroke-width="0.8"/>
+<line x1="479.0" y1="1010" x2="479.0" y2="1059" stroke="#353e47" stroke-width="0.8"/>
+<line x1="586.5" y1="1010" x2="586.5" y2="1059" stroke="#353e47" stroke-width="0.8"/>
+<line x1="694.0" y1="1010" x2="694.0" y2="1059" stroke="#353e47" stroke-width="0.8"/>
+<text x="38" y="1029" font-size="17" fill="#4493f8" font-weight="650" text-anchor="start" >Qwen 4 35B-A3B*</text>
+<text x="38" y="1049" font-size="14" fill="#b0bac4" font-weight="500" text-anchor="start" >Q4_K_S  ·  39.5 GiB</text>
+<rect x="264" y="1018" width="195.34" height="10" rx="3" fill="#ee6c1e" />
+<rect x="264" y="1037" width="207.32" height="13" rx="3" fill="#76b900" />
+<text x="773" y="1028" font-size="15" fill="#b0bac4" font-weight="550" text-anchor="end" >63.6</text>
+<text x="773" y="1049" font-size="17" fill="#f0f4f8" font-weight="700" text-anchor="end" >67.5</text>
+<rect x="802" y="1020" width="113" height="30" rx="5" fill="#26351d" />
+<text x="858.5" y="1040" font-size="17" fill="#a8d859" font-weight="700" text-anchor="middle" >+6% ◇</text>
 </g></svg>

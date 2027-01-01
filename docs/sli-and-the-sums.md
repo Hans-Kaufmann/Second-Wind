@@ -4,7 +4,7 @@
 
 On 31 December 2026 we tried to find out why two GTX 1080 Ti write faster with SLI switched on. We still don't know what SLI does. But we found out what the cards lose time with, and a change that makes them faster with SLI on **and** off.
 
-**It is a prototype and not in the patches yet.** Everything here is from one PC under WSL2, with a newer llama.cpp (b13735) than the patches in this repo, one chat, 160 words per answer. Our other patches are in every number. Long chats, other cards and native Linux are not tested.
+**It is a prototype and not in the patches yet.** Everything here is from one PC under WSL2, with a newer llama.cpp (b13735) than the patches in this repo, one chat, 160 words per answer. Our other patches are in every number. Long chats and other cards are not tested. **On native Linux it does not help,** [see below](#on-native-linux).
 
 ## The result
 
@@ -34,15 +34,31 @@ Tokens per second while writing, the middle of 12 rounds in random order. The ga
 - **A mark costs more than its time.** With SLI off we left marks out and let the PC wait just as long instead. With Qwen, the lost time made new trouble start more often. Only the real marks made it last. With GPT-OSS the waiting alone did little harm.
 - **The clock of the Linux kernel seems to get in the way.** The WSL2 kernel interrupts a busy processor core 250 times a second. We recorded these interruptions together with the work. When one fell into the moment the PC was handing out work, that took about 88 millionths of a second instead of 40, and the cards got stuck in 34 to 40 % of the cases. For the same interruptions moved to a wrong moment it was 5 to 9 %. That is strong evidence, but not proof: we have not tried a kernel with another clock. It would explain only a small part, 6 to 8 % of the times the trouble starts.
 
+## On native Linux
+
+In the night to 1 January 2027 we ran the same versions there, on the same PC. Tokens per second while writing, the middle of 12 rounds:
+
+| | before | more room, fewer marks | the sum rides along | both |
+| --- | ---: | ---: | ---: | ---: |
+| GPT-OSS 20B | **131.0** | 131.0 | 129.4 | 129.7 |
+| Qwen 3.6 35B-A3B | **90.2** | 90.1 | 89.3 | 89.4 |
+
+- **The cards practically never get stuck there.** In 1,860 words the recorder saw 3 such pieces with GPT-OSS and 4 with Qwen 3.6, each of them alone.
+- **Extra jobs don't bring the trouble on.** With up to 48 extra empty jobs per piece, each one only costs its own 1.2 millionths of a second. Under WSL2, 8 were enough to make the pieces almost three times as long.
+- **A mark costs half a millionth of a second,** less than under WSL2 with SLI on.
+- **Handing over the work of one word** takes the processor 0.9 milliseconds there, 3.2 under WSL2 with SLI on and 3.6 with it off.
+
+So the old way stays the best one on native Linux, and the prototype is only for WSL2.
+
 ## What we don't know
 
 - **What SLI itself does.** We only ever switched it in the driver, never the bridge on its own. Nothing we measured says that our data goes over the bridge.
-- **Where the work gets stuck.** Between the program and the card there are Windows, WSL2 and NVIDIA's driver. Native Linux could narrow that down.
+- **Where the work gets stuck.** The same cards don't do it on native Linux. So it very likely has to do with Windows, WSL2 or NVIDIA's driver for them, but we can't tell which.
 - **Why a real mark keeps the trouble going.**
 - **A second rhythm,** about 63 times a second, that also makes the cards get stuck. It is there with both models, and we have not found where it comes from.
 
 ## Next
 
-The same four versions on native Linux. If it holds up, the change becomes patch 14, with a switch.
+If the change becomes a patch, it will be for WSL2 only, with a switch.
 
 <sub>Hans Kaufmann, Claude Opus, GPT Astra.</sub>

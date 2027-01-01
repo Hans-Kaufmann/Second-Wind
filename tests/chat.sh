@@ -2,7 +2,7 @@
 # Real chats through llama-server: one chat, four at once, and with a draft model (MTP) if you have one.
 #   LLAMA_BIN=/path/to/build/bin MODEL=/path/to/model.gguf [DRAFT=/path/to/mtp.gguf] ./chat.sh
 set -u
-unset "${!GGML_CUDA_@}" "${!GGML_META_@}" LLAMA_TIED_SPLIT LLAMA_SHARE_KV LLAMA_QUICK_PICK LLAMA_GRAPH_REUSE_DISABLE # switches that are still set in your terminal
+unset "${!GGML_CUDA_@}" "${!GGML_META_@}" LLAMA_TIED_SPLIT LLAMA_SHARE_KV LLAMA_QUICK_PICK LLAMA_KEEP_PLAN LLAMA_GRAPH_REUSE_DISABLE # switches that are still set in your terminal
 : "${LLAMA_BIN:?set LLAMA_BIN to the folder with llama-server}" "${MODEL:?set MODEL to a .gguf file}"
 export LD_LIBRARY_PATH="$LLAMA_BIN:${LD_LIBRARY_PATH:-}"
 export GGML_CUDA_ALLREDUCE=internal # patch 1. Without this, llama.cpp uses NVIDIA's NCCL by itself if it was built with it
@@ -10,8 +10,8 @@ HERE=$(cd "$(dirname "$0")" && pwd); PORT=${PORT:-11557}; TMP=$(mktemp -d); P=
 trap '[ -n "$P" ] && kill "$P" 2> /dev/null; rm -rf "$TMP"' EXIT
 GRAPHS=GGML_CUDA_GRAPHS_PASCAL=1; STAGED=GGML_CUDA_STAGED_MATVEC=1; NOREUSE=LLAMA_GRAPH_REUSE_DISABLE=1; NOTONCE=GGML_CUDA_SRC1_REUSE=0; FIRST=CUDA_VISIBLE_DEVICES=0
 NEW=(LLAMA_TIED_SPLIT=1 LLAMA_SHARE_KV=1 GGML_CUDA_Q6K_PLANES=1) # patches 7, 9 and 11, and 12 with them
-export LLAMA_QUICK_PICK=0 GGML_META_BUNDLE=0 # patches 10 and 13 are on by themselves, so everything but "all patches" switches them off
-LAST=(LLAMA_QUICK_PICK=1 GGML_META_BUNDLE=1)
+export LLAMA_QUICK_PICK=0 GGML_META_BUNDLE=0 LLAMA_KEEP_PLAN=0 # patches 10, 13 and 14 are on by themselves, so everything but "all patches" switches them off
+LAST=(LLAMA_QUICK_PICK=1 GGML_META_BUNDLE=1 LLAMA_KEEP_PLAN=1)
 
 try() { # label, number of chats, environment variables, --, llama-server arguments
   local label=$1 chats=$2; shift 2; local e=(); while [ "$1" != -- ]; do e+=("$1"); shift; done; shift

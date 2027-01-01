@@ -2,7 +2,7 @@
 # Before and after for any number of models: one line per model, ready to paste into a table.
 #   LLAMA_BIN=/path/to/build/bin ./compare.sh model1.gguf model2.gguf ...
 # "before" = the best that stock llama.cpp does with one chat, on one card or split by layers.
-# Patch 5 is on by itself, so "before" switches it off with GGML_CUDA_SRC1_REUSE=0.
+# Patches 5 and 14 are on by themselves, so "before" switches them off with GGML_CUDA_SRC1_REUSE=0 and LLAMA_KEEP_PLAN=0.
 # Patch 8 has no switch, so it is in "before" too. It only matters for Gemma in long chats. Patch 10 plays no part here.
 # Stock llama.cpp adds up in its slow way here (GGML_CUDA_ALLREDUCE=none), without NCCL.
 # "after"  = both cards on every layer with all patches. A model that does not fit on one card shows "-" there.
@@ -11,12 +11,13 @@
 # PAUSE = seconds between runs (default 8), REPS = repetitions per run (default 3), EXTRA = more llama-bench arguments.
 # TS = how the work is split, for two different cards for example 3/2 (default 1/1).
 set -u
-unset "${!GGML_CUDA_@}" "${!GGML_META_@}" LLAMA_TIED_SPLIT LLAMA_SHARE_KV LLAMA_QUICK_PICK LLAMA_GRAPH_REUSE_DISABLE # switches that are still set in your terminal
+unset "${!GGML_CUDA_@}" "${!GGML_META_@}" LLAMA_TIED_SPLIT LLAMA_SHARE_KV LLAMA_QUICK_PICK LLAMA_KEEP_PLAN LLAMA_GRAPH_REUSE_DISABLE # switches that are still set in your terminal
 : "${LLAMA_BIN:?set LLAMA_BIN to the folder with llama-bench}"
 PAUSE=${PAUSE:-8}; REPS=${REPS:-3}; TS=${TS:-1/1}; ONCE=GGML_CUDA_SRC1_REUSE
 export LD_LIBRARY_PATH="$LLAMA_BIN:${LD_LIBRARY_PATH:-}"
 export GGML_CUDA_ALLREDUCE=internal # patch 1. Without this, llama.cpp uses NVIDIA's NCCL by itself if it was built with it
-PATCHED="GGML_CUDA_GRAPHS_PASCAL=1 GGML_CUDA_STAGED_MATVEC=1 LLAMA_TIED_SPLIT=1 LLAMA_SHARE_KV=1 GGML_CUDA_Q6K_PLANES=1"
+export LLAMA_KEEP_PLAN=0 # patch 14 is on by itself, so "before" switches it off
+PATCHED="GGML_CUDA_GRAPHS_PASCAL=1 GGML_CUDA_STAGED_MATVEC=1 LLAMA_TIED_SPLIT=1 LLAMA_SHARE_KV=1 GGML_CUDA_Q6K_PLANES=1 LLAMA_KEEP_PLAN=1"
 
 TMP=$(mktemp -d); trap 'rm -rf "$TMP"' EXIT
 

@@ -101,7 +101,7 @@ Half the layers on each card hardly changes. So it seems to have to do with the 
 
 **The tests that are left:**
 
-- **The same runs on native Linux, SLI on and off.** If the difference is gone there, it has to do with Windows, WSL2 or their drivers.
+- **Native Linux is done, but it can't answer this.** NVIDIA's driver there has no such SLI mode to switch on, only "off" and one for joining monitors. What it does show: [the cards hardly ever get stuck there](sli-and-the-sums.md#on-native-linux), and they can read each other's memory without SLI. Under Windows they only can with SLI on.
 - **The same runs with and without patch 2,** which starts the jobs in piles. If the difference is much bigger without it, the starting of jobs is the place to look.
 - **SLI switched on with the bridge taken off,** if the driver allows it.
 
